@@ -1,0 +1,291 @@
+import "server-only";
+import { cache } from "react";
+
+/* ==========================================================================
+   Koppeling met WooCommerce.
+
+   De preview haalt de catalogus rechtstreeks uit de Store API van
+   ryanfashionshop.com. Dat is precies de headless koppeling die we later
+   willen: prijzen, voorraad en foto's komen live uit WordPress, de etalage
+   staat hier. Niets wordt teruggeschreven, dit leest alleen.
+
+   Het antwoord wordt een uur bewaard, dus de winkel krijgt hooguit acht
+   verzoeken per uur te verwerken. Valt de API weg, dan draait de preview
+   door op een kleine meegeleverde set.
+   ========================================================================== */
+
+const BASE = "https://ryanfashionshop.com/wp-json/wc/store/v1";
+const MEDIA_HOST = "https://ryanfashionshop.com";
+const PAGES = 8;
+const PER_PAGE = 100;
+const TTL = 3600;
+
+const FIELDS = [
+  "id",
+  "name",
+  "slug",
+  "permalink",
+  "type",
+  "prices",
+  "images",
+  "categories",
+  "brands",
+  "attributes",
+  "is_in_stock",
+  "on_sale",
+  "short_description",
+  "variations",
+].join(",");
+
+export type Img = { s: string; c: string };
+
+export type Product = {
+  id: number;
+  slug: string;
+  name: string;
+  brand: string;
+  cats: string[];
+  catNames: string[];
+  price: number;
+  regular: number;
+  images: Img[];
+  sizes: string[];
+  sizeKind: string;
+  inStock: boolean;
+  desc: string;
+};
+
+export type Facets = {
+  brands: { name: string; count: number }[];
+  cats: { slug: string; name: string; count: number }[];
+  priceMin: number;
+  priceMax: number;
+};
+
+/* ----------------------------------------------------------------- vormen */
+
+type WooImage = { src?: string; srcset?: string };
+type WooTerm = { name: string; slug: string };
+type WooAttr = { name: string; has_variations?: boolean; terms?: WooTerm[] };
+type WooVariation = { attributes?: { name: string; value: string }[] };
+type WooCat = { name: string; slug: string };
+type WooProduct = {
+  id: number;
+  name: string;
+  slug: string;
+  type?: string;
+  prices?: { price?: string; regular_price?: string };
+  images?: WooImage[];
+  categories?: WooCat[];
+  brands?: { name: string }[];
+  attributes?: WooAttr[];
+  variations?: WooVariation[];
+  is_in_stock?: boolean;
+  short_description?: string;
+};
+
+/* ------------------------------------------------------------- hulpjes */
+
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL", "5XL"];
+
+function sizeKey(s: string): [number, number, string] {
+  const u = s.trim().toUpperCase();
+  const i = SIZE_ORDER.indexOf(u);
+  if (i !== -1) return [0, i, ""];
+  const n = Number(s.replace(",", "."));
+  if (!Number.isNaN(n)) return [1, n, ""];
+  return [2, 0, u];
+}
+
+function sortSizes(list: string[]) {
+  return [...list].sort((a, b) => {
+    const ka = sizeKey(a);
+    const kb = sizeKey(b);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2].localeCompare(kb[2]);
+  });
+}
+
+function strip(html?: string) {
+  if (!html) return "";
+  const text = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#8211;/g, "–")
+    .replace(/&#8217;/g, "’")
+    .replace(/&[a-z]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= 700) return text;
+  const cut = text.slice(0, 700);
+  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return stop > 120 ? cut.slice(0, stop + 1) : cut.trimEnd() + "…";
+}
+
+/** WordPress maakt zelf al kleinere versies. Daar pakken we de kleinste uit
+ *  die breed genoeg is voor een kaart, zodat we geen foto van 1200 pixels
+ *  laden in een vakje van 400. */
+function cardSrc(img: WooImage, want = 500) {
+  const options: [number, string][] = [];
+  for (const part of (img.srcset ?? "").split(",")) {
+    const m = part.trim().match(/(\S+)\s+(\d+)w/);
+    if (m) options.push([Number(m[2]), m[1]]);
+  }
+  options.sort((a, b) => a[0] - b[0]);
+  const hit = options.find(([w]) => w >= want);
+  return hit?.[1] ?? options.at(-1)?.[1] ?? img.src ?? "";
+}
+
+function toCents(v?: string) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function shape(p: WooProduct): Product | null {
+  const raw = p.images ?? [];
+  if (!raw.length) return null;
+
+  const sized = (p.attributes ?? []).find((a) => a.has_variations);
+  let sizes: string[] = [];
+  if (sized) {
+    const all = (sized.terms ?? []).map((t) => t.name);
+    const have = new Set(
+      (p.variations ?? []).flatMap((v) => (v.attributes ?? []).map((a) => a.value))
+    );
+    const found = all.filter((s) => have.has(s));
+    sizes = sortSizes(found.length ? found : all);
+  }
+
+  const price = toCents(p.prices?.price);
+  const regular = toCents(p.prices?.regular_price) || price;
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    brand: p.brands?.[0]?.name ?? "",
+    cats: (p.categories ?? []).map((c) => c.slug),
+    catNames: (p.categories ?? []).map((c) => c.name),
+    price,
+    regular,
+    images: raw.slice(0, 8).map((im) => ({
+      s: im.src ?? "",
+      c: cardSrc(im),
+    })),
+    sizes,
+    sizeKind: sized?.name ?? "",
+    inStock: p.is_in_stock !== false,
+    desc: strip(p.short_description),
+  };
+}
+
+/* -------------------------------------------------------------- ophalen */
+
+async function grab(page: number): Promise<WooProduct[]> {
+  const url = `${BASE}/products?per_page=${PER_PAGE}&page=${page}&_fields=${FIELDS}`;
+  const res = await fetch(url, {
+    next: { revalidate: TTL, tags: ["catalogus"] },
+    headers: { accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`Store API gaf ${res.status} op pagina ${page}`);
+  const json = await res.json();
+  return Array.isArray(json) ? json : [];
+}
+
+function build(list: Product[]) {
+  const brandCount = new Map<string, number>();
+  const catCount = new Map<string, number>();
+  const catLabel = new Map<string, string>();
+
+  for (const p of list) {
+    if (p.brand) brandCount.set(p.brand, (brandCount.get(p.brand) ?? 0) + 1);
+    p.cats.forEach((slug, i) => {
+      catCount.set(slug, (catCount.get(slug) ?? 0) + 1);
+      catLabel.set(slug, p.catNames[i]);
+    });
+  }
+
+  const prices = list.map((p) => p.price).filter(Boolean);
+  // Drempels meebewegen met de omvang. Bij een kleine terugvalset haalt
+  // anders geen enkel merk of categorie de grens en staat de navigatie leeg.
+  const groot = list.length > 120;
+  const minMerk = groot ? 2 : 1;
+  const minCat = groot ? 5 : 1;
+  const facets: Facets = {
+    brands: [...brandCount.entries()]
+      .filter(([, n]) => n >= minMerk)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    cats: [...catCount.entries()]
+      .filter(([, n]) => n >= minCat)
+      .map(([slug, count]) => ({ slug, name: catLabel.get(slug) ?? slug, count }))
+      .sort((a, b) => b.count - a.count),
+    priceMin: prices.length ? Math.min(...prices) : 0,
+    priceMax: prices.length ? Math.max(...prices) : 0,
+  };
+
+  return { products: list, facets };
+}
+
+/** Eén keer per render-pass, daarna uit de cache van Next. */
+export const getCatalog = cache(async () => {
+  try {
+    const pages = await Promise.all(
+      Array.from({ length: PAGES }, (_, i) => grab(i + 1).catch(() => []))
+    );
+
+    const seen = new Map<number, Product>();
+    for (const page of pages) {
+      for (const raw of page) {
+        const p = shape(raw);
+        if (p && !seen.has(p.id)) seen.set(p.id, p);
+      }
+    }
+
+    if (seen.size < 20) throw new Error("te weinig producten terug van de Store API");
+
+    const list = [...seen.values()].sort(
+      (a, b) => Number(b.inStock) - Number(a.inStock) || b.images.length - a.images.length
+    );
+    return build(list);
+  } catch (err) {
+    // De winkel is even niet bereikbaar. De preview draait door op een
+    // handvol artikelen, zodat er nooit een lege pagina staat.
+    console.error("[catalogus] terugval op noodset:", err);
+    return build(SPARE.map(unpack));
+  }
+});
+
+/* -------------------------------------------------------------- noodset */
+
+type Spare = [number, string, string, string, string, number, number, string[], string[], string];
+
+const SPARE: Spare[] = [
+  [35653, "brunello-cucinelli-slim-fit-jeans-grey", "Brunello Cucinelli Slim Fit Jeans Grey", "Brunello Cucinelli", "broeken", 8999, 8999, ["2026/10/IMG_8237-Photoroom.png", "2026/10/IMG_8238-Photoroom.png"], ["44", "46", "48", "50", "52", "54"], "Broekmaat"],
+  [35487, "canada-goose-lightweight-killarney-jacket-black", "Canada Goose Lightweight Killarney Jacket Black", "Canada Goose", "jassen", 14999, 14999, ["2026/10/IMG_8318-Photoroom.png", "2026/10/IMG_8319-Photoroom.png"], ["S", "M", "L", "XL", "XXL"], "Maat"],
+  [29845, "dior-technical-zwembroek-grey", "Dior Technical Zwembroek Grey", "Dior", "broeken", 3999, 5999, ["2026/05/P81-Dior-Technical-Zwembroek-Grey.jpeg", "2026/05/P81-Dior-Technical-Zwembroek-Grey-1.jpeg"], ["S", "M", "L", "XL", "XXL"], "Maat"],
+  [30224, "essentials-fear-of-god-textured-nylon-hooded-jacket-black", "Essentials Fear Of God Textured Nylon Hooded Jacket Black", "Fear Of God", "jassen", 12999, 12999, ["2026/06/IMG_1153-2-scaled.jpg", "2026/06/IMG_1145-1-scaled.jpg"], ["S", "M", "L", "XL", "XXL", "3XL"], "Maat"],
+  [35273, "loro-piana-clearwater-quilted-storm-system-shell-hooded-down-jacket-beige", "Loro Piana Clearwater Quilted Storm System Shell Hooded Down Jacket Beige", "Loro Piana", "jassen", 26999, 26999, ["2026/10/d2054c60-2d51-4430-aa8d-537fad66cd69-scaled.jpg", "2026/10/e2608bfe-8ed0-41d1-aab6-35abb5369446-scaled.jpg"], ["S", "M", "L", "XL", "XXL"], "Maat"],
+  [33408, "louis-vuitton-vanity-chain-pouch-bag", "Louis Vuitton Vanity Chain Pouch Bag", "Louis Vuitton", "dames", 11199, 13999, ["2026/08/IMG_5398.png", "2026/08/IMG_5399.jpg"], ["XS", "S", "M", "L", "XL", "XXL"], "Maat"],
+];
+
+function unpack(r: Spare): Product {
+  const [id, slug, name, brand, cat, price, regular, imgs, sizes, sizeKind] = r;
+  const full = (path: string) => `${MEDIA_HOST}/wp-content/uploads/${path}`;
+  return {
+    id,
+    slug,
+    name,
+    brand,
+    cats: [cat, "heren"],
+    catNames: [cat[0].toUpperCase() + cat.slice(1), "Heren"],
+    price,
+    regular,
+    images: imgs.map((p) => ({ s: full(p), c: full(p) })),
+    sizes,
+    sizeKind,
+    inStock: true,
+    desc: "",
+  };
+}

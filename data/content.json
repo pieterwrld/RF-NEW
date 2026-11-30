@@ -1,0 +1,109 @@
+{
+  "shop": {
+    "name": "Ryanfashion",
+    "domain": "ryanfashionshop.com",
+    "rating": 4.9,
+    "ratingLabel": "Uitstekend",
+    "customers": "1.250+",
+    "whatsapp": "https://wa.me/31644659393",
+    "freeShipping": 25000,
+    "currency": "EUR"
+  },
+  "usps": [
+    "Voor 17:00 besteld, morgen in huis",
+    "Gratis verzending vanaf €250",
+    "Veilig betalen met iDEAL",
+    "14 dagen garantie"
+  ],
+  "payments": [
+    "iDEAL",
+    "Bancontact",
+    "Mastercard",
+    "Visa",
+    "PayPal",
+    "Klarna"
+  ],
+  "reviews": [
+    {
+      "name": "Bilal A.",
+      "title": "Beste prijzen",
+      "body": "Mijn hele outfit is van Ryan Fashion en mensen denken dat het echt is. Ik heb de latest aan en bespaar duizenden.",
+      "verified": true
+    },
+    {
+      "name": "Bryan M.",
+      "title": "Goede pasvorm",
+      "body": "Broek sluit goed aan en valt precies op maat. Kwaliteit voel je meteen. Ryan Fashion stelt niet teleur.",
+      "verified": true
+    },
+    {
+      "name": "Jesse R.",
+      "title": "Snelle service",
+      "body": "Had wat twijfel over de maat maar support via WhatsApp was snel en duidelijk. Alles top geregeld.",
+      "verified": true
+    },
+    {
+      "name": "Mo D.",
+      "title": "Ongekende kwaliteit",
+      "body": "Beste kwaliteit die ik ooit 1 op 1 heb gekocht. Ik ben vanaf heden vaste klant.",
+      "verified": true
+    },
+    {
+      "name": "Kevin R.",
+      "title": "Mooie kwaliteit",
+      "body": "Trui voelt premium aan en zit perfect. Stof is dik en blijft mooi na wassen. Ga hier zeker vaker bestellen.",
+      "verified": true
+    },
+    {
+      "name": "Jamal K.",
+      "title": "LV zomerjas",
+      "body": "Bestelling was snel binnen en netjes verpakt. Jas zit top en ziet er precies uit zoals op de foto's. Aanrader.",
+      "verified": true
+    },
+    {
+      "name": "Mo B.",
+      "title": "Dior B30's",
+      "body": "Schoenen zijn echt perfect. Zitten comfortabel en vallen lowkey op, precies wat ik wilde.",
+      "verified": true
+    },
+    {
+      "name": "Samir T.",
+      "title": "Topkwaliteit jeans",
+      "body": "Broek zit echt goed man. Dikke stof, goede fit. Gelijk mn nieuwe favoriete jeans geworden.",
+      "verified": true
+    },
+    {
+      "name": "Levi J.",
+      "title": "LV zomerjas",
+      "body": "Bestelling was er snel en die jas is echt dik. Veel mensen vragen waar ik 'm vandaan heb.",
+      "verified": true
+    }
+  ],
+  "lifestyle": [
+    "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5807.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5808.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_8990-2.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_8995-4.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_9013.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_7008.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_6373_Original.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/10/IMG_6414_Original.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2328.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_4339-2.jpg",
+    "https://ryanfashionshop.com/wp-content/uploads/2026/09/IMG_6162.jpg"
+  ],
+  "tiktok": {
+    "handle": "",
+    "url": ""
+  },
+  "marquee": [
+    "Voor 17:00 besteld, morgen in huis",
+    "Gratis verzending vanaf €250",
+    "4,9 op Trustpilot",
+    "Veilig betalen met iDEAL",
+    "14 dagen bedenktijd",
+    "1.250+ klanten gingen je voor"
+  ]
+}

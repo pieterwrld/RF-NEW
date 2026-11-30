@@ -1,0 +1,237 @@
+import contentRaw from "@/data/content.json";
+import { getCatalog, type Facets, type Img, type Product } from "./woo";
+
+export type { Product, Img, Facets };
+export { getCatalog };
+
+export const content = contentRaw as {
+  shop: {
+    name: string;
+    domain: string;
+    rating: number;
+    ratingLabel: string;
+    customers: string;
+    whatsapp: string;
+    freeShipping: number;
+    currency: string;
+  };
+  usps: string[];
+  payments: string[];
+  reviews: { name: string; title: string; body: string; verified: boolean }[];
+  lifestyle: string[];
+  marquee: string[];
+  tiktok: { handle: string; url: string };
+};
+
+/* ------------------------------------------------------------ opzoeken */
+
+export async function getProduct(slug: string) {
+  const { products } = await getCatalog();
+  return products.find((p) => p.slug === slug) ?? null;
+}
+
+/** Categorieën die eerder een etiket zijn dan een afdeling. Die horen niet
+ *  in de navigatie thuis, maar wel als filter. */
+const LABEL_CATS = new Set(["nieuw", "bestsellers", "sale", "kleding", "accessories"]);
+
+export async function navCats(limit = 10) {
+  const { facets } = await getCatalog();
+  return facets.cats.filter((c) => !LABEL_CATS.has(c.slug)).slice(0, limit);
+}
+
+export async function pickBrands(n = 24) {
+  const { facets } = await getCatalog();
+  return facets.brands.slice(0, n);
+}
+
+export async function catName(slug: string) {
+  const { facets } = await getCatalog();
+  return facets.cats.find((c) => c.slug === slug)?.name ?? slug;
+}
+
+/** Alle maten die in de catalogus voorkomen, gesplitst in kleding en
+ *  schoenen omdat een 42 iets heel anders betekent dan een L. */
+export async function sizeGroups() {
+  const { products } = await getCatalog();
+  const kleding = new Set<string>();
+  const schoenen = new Set<string>();
+  for (const p of products) {
+    if (!p.sizes.length) continue;
+    const bucket = p.sizeKind === "Schoenmaat" ? schoenen : kleding;
+    p.sizes.forEach((s) => bucket.add(s));
+  }
+  const ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL"];
+  const byOrder = (a: string, b: string) => {
+    const ia = ORDER.indexOf(a.toUpperCase());
+    const ib = ORDER.indexOf(b.toUpperCase());
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b, "nl", { numeric: true });
+  };
+  return {
+    kleding: [...kleding].sort(byOrder).slice(0, 18),
+    schoenen: [...schoenen].sort((a, b) => Number(a) - Number(b)).slice(0, 20),
+  };
+}
+
+/* -------------------------------------------------------------- filteren */
+
+export type Query = {
+  cat?: string;
+  brand?: string[];
+  size?: string[];
+  min?: number;
+  max?: number;
+  sort?: string;
+  q?: string;
+};
+
+export function apply(all: Product[], q: Query) {
+  let list = all;
+
+  if (q.cat) list = list.filter((p) => p.cats.includes(q.cat!));
+  if (q.brand?.length) {
+    const set = new Set(q.brand);
+    list = list.filter((p) => set.has(p.brand));
+  }
+  if (q.size?.length) {
+    const set = new Set(q.size);
+    list = list.filter((p) => p.sizes.some((s) => set.has(s)));
+  }
+  if (q.min != null) list = list.filter((p) => p.price >= q.min!);
+  if (q.max != null) list = list.filter((p) => p.price <= q.max!);
+  if (q.q) {
+    const needle = q.q.toLowerCase().trim();
+    if (needle) {
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(needle) ||
+          p.brand.toLowerCase().includes(needle) ||
+          p.catNames.some((c) => c.toLowerCase().includes(needle))
+      );
+    }
+  }
+
+  const sorted = [...list];
+  switch (q.sort) {
+    case "nieuw":
+      sorted.sort((a, b) => b.id - a.id);
+      break;
+    case "prijs-op":
+      sorted.sort((a, b) => a.price - b.price);
+      break;
+    case "prijs-af":
+      sorted.sort((a, b) => b.price - a.price);
+      break;
+    case "korting":
+      sorted.sort(
+        (a, b) =>
+          (b.regular - b.price) / (b.regular || 1) - (a.regular - a.price) / (a.regular || 1)
+      );
+      break;
+    case "naam":
+      sorted.sort((a, b) => a.name.localeCompare(b.name, "nl"));
+      break;
+    default:
+      sorted.sort(
+        (a, b) => Number(b.inStock) - Number(a.inStock) || b.images.length - a.images.length
+      );
+  }
+  return sorted;
+}
+
+export async function filter(q: Query) {
+  const { products } = await getCatalog();
+  return apply(products, q);
+}
+
+/** Merken die binnen de huidige selectie nog iets opleveren, zodat je niet
+ *  op een leeg resultaat uitkomt. */
+export function brandsIn(list: Product[]) {
+  const c = new Map<string, number>();
+  for (const p of list) if (p.brand) c.set(p.brand, (c.get(p.brand) ?? 0) + 1);
+  return [...c.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export function relatedTo(all: Product[], p: Product, n = 8) {
+  const sameBrand = all.filter((x) => x.brand === p.brand && x.id !== p.id);
+  const sameCat = all.filter(
+    (x) => x.id !== p.id && x.brand !== p.brand && x.cats.some((c) => p.cats.includes(c))
+  );
+  return [...sameBrand, ...sameCat].slice(0, n);
+}
+
+/* ------------------------------------------------------------ kaartdata */
+
+/** Alleen de velden die een kaart nodig heeft. Scheelt flink wat data op weg
+ *  naar de browser, want een volledig product sleept acht foto's mee. */
+export type CardData = Pick<
+  Product,
+  "id" | "slug" | "name" | "brand" | "price" | "regular" | "images" | "sizes" | "inStock"
+>;
+
+export function toCard(p: Product): CardData {
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    brand: p.brand,
+    price: p.price,
+    regular: p.regular,
+    images: p.images.slice(0, 2),
+    sizes: p.sizes.slice(0, 8),
+    inStock: p.inStock,
+  };
+}
+
+/* ======================================================= beeld bij navigatie
+   De header, de ronde tegels en de collectiebanner hebben allemaal een echt
+   beeld nodig. WooCommerce levert dat maar bij een handvol categorieen, dus
+   de rest komt uit de voorraad zelf. */
+
+import { bannerBeeld, besteFoto, getCatImages, rondeTegels, type Tegel } from "./cats";
+
+export type { Tegel };
+
+/** Zes ingangen voor het headerpaneel. Vaste reeks, want dit is de route die
+ *  het meeste oplevert, en niet simpelweg de zes grootste categorieen. */
+const MENU = ["heren", "dames", "jassen", "truien", "sneakers", "tassen"];
+
+export async function menuTegels(): Promise<Tegel[]> {
+  const [{ products, facets }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  const uit: Tegel[] = [];
+  for (const slug of MENU) {
+    const cat = facets.cats.find((c) => c.slug === slug);
+    if (!cat) continue;
+    const img = beelden.get(slug) || besteFoto(products, slug);
+    if (img) uit.push({ slug, name: cat.name, count: cat.count, img });
+  }
+  return uit;
+}
+
+/** Merken met een beeld erbij. Zonder aantallen, dat leest mager bij een
+ *  merk met drie artikelen terwijl het assortiment prima is. */
+export async function merkTegels(n = 32): Promise<{ name: string; img: string }[]> {
+  const { products, facets } = await getCatalog();
+  return facets.brands.slice(0, n).map((b) => {
+    const beste =
+      products.find((p) => p.brand === b.name && p.inStock && p.images.length >= 3) ??
+      products.find((p) => p.brand === b.name && p.inStock) ??
+      products.find((p) => p.brand === b.name);
+    return { name: b.name, img: beste?.images[0]?.s ?? "" };
+  });
+}
+
+export async function rondeCats(): Promise<Tegel[]> {
+  const [{ products, facets }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  return rondeTegels(products, facets.cats, beelden);
+}
+
+export async function bannerVoor(slug: string): Promise<string> {
+  const [{ products }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  const in_cat = slug ? products.filter((p) => p.cats.includes(slug)) : products;
+  return bannerBeeld(products, slug, beelden, in_cat);
+}
