@@ -241,13 +241,26 @@ export async function navData(slugs: string[]): Promise<{
   bestaat: Record<string, string>;
   beeld: Record<string, string>;
 }> {
-  const [{ products, facets }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  const [{ products }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+
+  /* Bewust niet via facets.cats geteld. Die lijst laat alles onder vijf
+     artikelen vallen, wat klopt voor een filterbalk maar niet voor een menu:
+     een afdeling met drie horloges moet gewoon bereikbaar blijven. Hier telt
+     dus elk artikel mee. */
+  const aantal = new Map<string, number>();
+  const naam = new Map<string, string>();
+  for (const p of products) {
+    p.cats.forEach((slug, i) => {
+      aantal.set(slug, (aantal.get(slug) ?? 0) + 1);
+      if (!naam.has(slug)) naam.set(slug, p.catNames[i] ?? slug);
+    });
+  }
+
   const bestaat: Record<string, string> = {};
   const beeld: Record<string, string> = {};
   for (const slug of slugs) {
-    const cat = facets.cats.find((c) => c.slug === slug);
-    if (!cat || cat.count === 0) continue;
-    bestaat[slug] = cat.name;
+    if (!aantal.get(slug)) continue;
+    bestaat[slug] = naam.get(slug) ?? slug;
     const img = beelden.get(slug) || besteFoto(products, slug);
     if (img) beeld[slug] = img;
   }
