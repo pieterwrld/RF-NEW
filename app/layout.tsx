@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { commuters, sans } from "./fonts";
+import { archivo } from "./fonts";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import Header from "@/components/Header";
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     .map(toCard);
 
   return (
-    <html lang="nl" className={`${sans.variable} ${commuters.variable}`}>
+    <html lang="nl" className={archivo.variable}>
       <body>
         <CartProvider>
           <a className="skip" href="#main">

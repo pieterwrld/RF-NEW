@@ -63,7 +63,7 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
       aria-roledescription="carousel"
       aria-label="Uitgelicht"
       className="on-dark relative isolate grid overflow-hidden bg-bos lg:grid-cols-[minmax(0,47%)_minmax(0,53%)]"
-      style={{ minHeight: "min(calc(100svh - var(--kop-h)), 820px)" }}
+      style={{ minHeight: "min(calc(100svh - var(--kop-h)), 740px)" }}
       onMouseEnter={() => setPauze(true)}
       onMouseLeave={() => setPauze(false)}
       onTouchStart={(e) => {
@@ -151,7 +151,7 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
 
           <h1
             className="display text-white"
-            style={{ fontSize: "clamp(2.1rem, 6.2vw, 4.6rem)" }}
+            style={{ fontSize: "clamp(1.95rem, 4.4vw, 3.5rem)" }}
             aria-live="polite"
           >
             {woorden.map((w, n) => (

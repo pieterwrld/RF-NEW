@@ -388,10 +388,12 @@ function MobielMenu({
                           >
                             <span className="ul-draw">Alles van {n.label.toLowerCase()}</span>
                           </Link>
+                          {/* Ook hier met beeld erbij: op een telefoon kies
+                              je nog sneller op een foto dan op een woord. */}
                           {groepen.map((g) => (
-                            <div key={g.label} className="mb-3.5">
-                              <p className="micro mb-1.5 text-mute">{g.label}</p>
-                              <ul className="flex flex-wrap gap-1.5">
+                            <div key={g.label} className="mb-5">
+                              <p className="micro mb-2 text-mute">{g.label}</p>
+                              <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
                                 {g.items
                                   .filter((i) => info.bestaat[i.slug])
                                   .map((i) => (
@@ -399,9 +401,19 @@ function MobielMenu({
                                       <Link
                                         href={catHref(i.slug)}
                                         onClick={onSluit}
-                                        className="block rounded-full border border-line px-3 py-1.5 text-[12.5px]"
+                                        className="flex items-center gap-2.5 py-1"
                                       >
-                                        {i.label}
+                                        <span
+                                          className="shot block h-10 w-10 shrink-0 overflow-hidden rounded-md"
+                                          data-label=""
+                                        >
+                                          {info.beeld[i.slug] && (
+                                            <img src={info.beeld[i.slug]} alt="" loading="lazy" />
+                                          )}
+                                        </span>
+                                        <span className="min-w-0 flex-1 truncate text-[13px]">
+                                          {i.label}
+                                        </span>
                                       </Link>
                                     </li>
                                   ))}

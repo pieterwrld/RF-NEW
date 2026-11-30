@@ -10,7 +10,13 @@
    ========================================================================== */
 
 import Link from "next/link";
-import { Clock, Lock, Retour, Shield, Support, Truck } from "./icons";
+import Logo from "./Logo";
+import { Clock, Instagram, Lock, Retour, Shield, Support, Tiktok, Truck } from "./icons";
+
+const SOCIAL = {
+  tiktok: "https://www.tiktok.com/@ryanfashion_",
+  instagram: "https://www.instagram.com/ryanfashion_",
+};
 
 const BELOFTES = [
   { icoon: Truck, titel: "Morgen in huis", sub: "Voor 17:00 besteld op werkdagen" },
@@ -103,8 +109,45 @@ export default function Footer({
           </div>
         </div>
 
-        {/* ------------------------------------------------------- kolommen */}
-        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        {/* ------------------------------------------------------- kolommen
+            Het woordmerk staat hier, niet alleen als waterteken onderaan.
+            Dat waterteken is sfeer; dit is het logo. */}
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.15fr_repeat(4,minmax(0,1fr))]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Link href="/" aria-label="Ryanfashion, naar de homepage" className="inline-block">
+              <Logo size={30} tagline />
+            </Link>
+            <p className="mt-6 max-w-[30ch] text-[14px] leading-relaxed text-white/55">
+              Merkkleding uit eigen voorraad. Wat je hier ziet ligt in het magazijn en gaat
+              vandaag nog mee.
+            </p>
+            <ul className="mt-6 flex gap-2.5">
+              {[
+                /* TikTok is een gevuld merkteken, Instagram een lijntekening.
+                   Dezelfde klasse op allebei maakt van Instagram een blokje. */
+                { naam: "TikTok", href: SOCIAL.tiktok, Icoon: Tiktok, vorm: "fill-current" },
+                {
+                  naam: "Instagram",
+                  href: SOCIAL.instagram,
+                  Icoon: Instagram,
+                  vorm: "stroke-current",
+                },
+              ].map(({ naam, href, Icoon, vorm }) => (
+                <li key={naam}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={naam}
+                    className="glas-groen grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/20"
+                  >
+                    <Icoon className={`h-[18px] w-[18px] ${vorm}`} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div>
             <p className="micro mb-4 text-white/40">Shop</p>
             <ul className="space-y-2">
@@ -195,7 +238,7 @@ export default function Footer({
             lengthAdjust="spacingAndGlyphs"
             fontSize="100"
             fontWeight="700"
-            fill="rgba(255,255,255,0.09)"
+            fill="rgba(255,255,255,0.14)"
             style={{ fontFamily: "var(--font-display)", textTransform: "uppercase" }}
           >
             RYANFASHION

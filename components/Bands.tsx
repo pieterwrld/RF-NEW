@@ -12,7 +12,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Tegelje, Usp } from "@/lib/catalog";
-import Kop from "./Kop";
+import SectieKop from "./SectieKop";
 import {
   Arrow,
   Clock,
@@ -89,19 +89,28 @@ export function Marquee({ regels }: { regels: { icoon: string; tekst: string }[]
 
 /* ------------------------------------------------- ronde categorietegels */
 
-export function RondeCats({ tegels }: { tegels: Required<Tegelje>[] }) {
+export function RondeCats({
+  tegels,
+  eyebrow,
+  kop,
+}: {
+  tegels: Required<Tegelje>[];
+  eyebrow: string;
+  kop: string;
+}) {
   return (
     <section className="pt-16 sm:pt-24">
       <div className="wrap">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="micro mb-2.5 text-mute">Shop per categorie</p>
-            <Kop dun="Waar wil je" vet="heen" className="text-[clamp(1.6rem,3.6vw,2.5rem)]" />
-          </div>
-          <Link href="/collectie" className="pb-1 text-[13px] font-semibold text-bos">
-            <span className="ul-draw">Alle categorieen</span>
-          </Link>
-        </div>
+        <SectieKop
+          eyebrow={eyebrow}
+          kop={kop}
+          className="mb-8"
+          actie={
+            <Link href="/collectie" className="pb-1 text-[13px] font-semibold text-bos">
+              <span className="ul-draw">Alle categorieën</span>
+            </Link>
+          }
+        />
       </div>
 
       <div className="no-bar flex gap-5 overflow-x-auto px-[var(--gut)] pb-2 sm:gap-7 lg:justify-center">
@@ -142,41 +151,97 @@ export function RondeCats({ tegels }: { tegels: Required<Tegelje>[] }) {
    De brede beelden die de winkel zelf per afdeling gebruikt. Twee op een
    rij op breed, onder elkaar op een telefoon. */
 
-export function Banners({ items }: { items: Required<Tegelje>[] }) {
+/** Eén tegel van het bento-raster. De foto staat ruimer dan het vak en
+ *  schuift mee met het scrollen; daardoor leeft het beeld zonder dat er iets
+ *  springt. */
+function Tegel({
+  b,
+  breed,
+  i,
+}: {
+  b: Required<Tegelje>;
+  breed?: boolean;
+  i: number;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
+      className={breed ? "sm:col-span-2" : ""}
+    >
+      <Link
+        ref={ref}
+        href={`/collectie?cat=${b.slug}`}
+        className="group relative block overflow-hidden rounded-2xl"
+      >
+        <span
+          className={`shot dark block ${breed ? "aspect-[16/9] sm:aspect-[21/8]" : "aspect-[4/5] sm:aspect-[3/2]"}`}
+          data-label={b.label}
+        >
+          <motion.img
+            src={b.img}
+            alt=""
+            loading="lazy"
+            style={{ y }}
+            className="!h-[116%] transition-transform duration-[1100ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
+          />
+        </span>
+
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos/90 via-bos/20 to-transparent" />
+
+        <span className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 sm:inset-x-6 sm:bottom-5">
+          <span>
+            <span
+              className="display block text-white"
+              style={{
+                fontSize: breed
+                  ? "clamp(1.35rem,3.2vw,2.6rem)"
+                  : "clamp(1.05rem,1.9vw,1.5rem)",
+              }}
+            >
+              {b.label}
+            </span>
+            {/* De pijl schuift bij hover vooruit, de streep tekent mee */}
+            <span className="mt-1.5 block h-px w-0 bg-white/70 transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:w-14" />
+          </span>
+          <span className="glas-groen grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1 group-hover:bg-white group-hover:text-bos sm:h-12 sm:w-12">
+            <Arrow className="h-[17px] w-[17px] stroke-current" />
+          </span>
+        </span>
+      </Link>
+    </motion.div>
+  );
+}
+
+/** De afdelingen als bento: de belangrijkste over de volle breedte, de rest
+ *  eronder in een raster van twee bij twee. Zo valt meteen op waar de winkel
+ *  het zwaartepunt legt, in plaats van zes even grote vakken naast elkaar. */
+export function Afdelingen({
+  items,
+  eyebrow,
+  kop,
+}: {
+  items: Required<Tegelje>[];
+  eyebrow: string;
+  kop: string;
+}) {
+  const [breed, ...rest] = items;
+  if (!breed) return null;
+
   return (
     <section className="wrap pt-16 sm:pt-24">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((b, i) => (
-          <motion.div
-            key={b.slug + b.label}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65, ease: EASE, delay: (i % 3) * 0.07 }}
-          >
-            <Link
-              href={`/collectie?cat=${b.slug}`}
-              className="group relative block overflow-hidden rounded-2xl"
-            >
-              <span className="shot dark block aspect-[16/9]" data-label={b.label}>
-                <img
-                  src={b.img}
-                  alt=""
-                  loading="lazy"
-                  className="transition-transform duration-[1000ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.07]"
-                />
-              </span>
-              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos/85 via-bos/15 to-transparent" />
-              <span className="absolute inset-x-5 bottom-4 flex items-center justify-between gap-3">
-                <span className="display text-[clamp(1rem,1.9vw,1.35rem)] text-white">
-                  {b.label}
-                </span>
-                <span className="glas-groen grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1">
-                  <Arrow className="h-[17px] w-[17px] stroke-current" />
-                </span>
-              </span>
-            </Link>
-          </motion.div>
+      <SectieKop eyebrow={eyebrow} kop={kop} className="mb-7" />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Tegel b={breed} breed i={0} />
+        {rest.slice(0, 4).map((b, n) => (
+          <Tegel key={b.slug + b.label} b={b} i={n + 1} />
         ))}
       </div>
     </section>
@@ -188,7 +253,17 @@ export function Banners({ items }: { items: Required<Tegelje>[] }) {
    lijn is een eigen element achter de bollen: hij tekent van links naar
    rechts op breed, en van boven naar onder op een telefoon. */
 
-export function Stappen({ stappen }: { stappen: Usp[] }) {
+export function Stappen({
+  stappen,
+  eyebrow,
+  kop,
+  lead,
+}: {
+  stappen: Usp[];
+  eyebrow: string;
+  kop: string;
+  lead: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -199,18 +274,7 @@ export function Stappen({ stappen }: { stappen: Usp[] }) {
   return (
     <section className="mt-20 bg-zand py-16 sm:mt-28 sm:py-24">
       <div className="wrap">
-        <div className="mb-12 max-w-[52ch]">
-          <p className="micro mb-3 text-bos">Zo gaat het</p>
-          <Kop
-            dun="Van jouw maat"
-            vet="naar jouw deur"
-            className="text-[clamp(1.6rem,3.6vw,2.5rem)]"
-          />
-          <p className="mt-4 text-[15px] leading-relaxed text-mute">
-            Geen voorraad die ergens anders ligt en geen levertijd van weken. Wat je hier ziet
-            ligt in het magazijn en gaat vandaag nog mee.
-          </p>
-        </div>
+        <SectieKop eyebrow={eyebrow} kop={kop} lead={lead} className="mb-12" />
 
         <div ref={ref} className="relative">
           {/* de lijn: horizontaal op breed, verticaal op smal */}

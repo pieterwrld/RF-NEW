@@ -1,17 +1,16 @@
 "use client";
 
 /* ==========================================================================
-   Collecties.
+   De collectie.
 
-   Een sectie waarin meerdere afdelingen onder elkaar passen zonder dat de
-   pagina drie keer zo lang wordt. Je kiest bovenin waar je naar kijkt, en
-   de rij eronder wisselt mee.
+   Twee filters die tegelijk aanstaan, niet twee standen van dezelfde knop.
+   Bovenin kies je de afdeling, daaronder het merk, en de rij past zich aan
+   allebei aan. Dat is hoe mensen werkelijk zoeken: een jas van Stone Island,
+   niet eerst het een en dan het ander.
 
-   Twee ingangen, want mensen zoeken op twee manieren: de een weet welk
-   soort stuk hij zoekt, de ander weet welk merk. Allebei klikbaar.
-
-   De producten reizen een keer mee als platte lijst; de tabbladen bewaren
-   alleen nummers. Anders staat hetzelfde artikel vijf keer in de pagina.
+   De merkknoppen volgen de gekozen afdeling. Zit er in Dames geen Prada, dan
+   staat Prada er niet bij. Zo loop je nooit tegen een lege rij aan, en hoeft
+   er geen melding te komen dat er niets gevonden is.
    ========================================================================== */
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,133 +18,194 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CardData } from "@/lib/catalog";
 import ProductRail from "./ProductRail";
-import Kop from "./Kop";
-import { Arrow } from "./icons";
+import Reveal from "./Reveal";
+import SectieKop from "./SectieKop";
+import { Arrow, Close } from "./icons";
 
-export type Tab = { key: string; label: string; ids: number[]; href: string };
+export type PoolItem = CardData & { cats: string[] };
+export type CatTab = { slug: string; label: string };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+const ALLES = "alles";
 
 export default function Collecties({
-  producten,
+  pool,
   cats,
-  merken,
+  eyebrow,
+  kop,
+  lead,
 }: {
-  producten: CardData[];
-  cats: Tab[];
-  merken: Tab[];
+  pool: PoolItem[];
+  cats: CatTab[];
+  eyebrow: string;
+  kop: string;
+  lead: string;
 }) {
-  const [modus, setModus] = useState<"cat" | "merk">("cat");
-  const tabs = modus === "cat" ? cats : merken;
-  const [gekozen, setGekozen] = useState(0);
+  const [cat, setCat] = useState(ALLES);
+  const [merk, setMerk] = useState<string | null>(null);
 
-  const index = useMemo(() => {
-    const m = new Map<number, CardData>();
-    for (const p of producten) m.set(p.id, p);
-    return m;
-  }, [producten]);
-
-  const tab = tabs[Math.min(gekozen, tabs.length - 1)];
-  const items = useMemo(
-    () => (tab ? tab.ids.map((id) => index.get(id)).filter(Boolean) as CardData[] : []),
-    [tab, index]
+  /* Eerst op afdeling, want dat bepaalt welke merken er nog toe doen. */
+  const inCat = useMemo(
+    () => (cat === ALLES ? pool : pool.filter((p) => p.cats.includes(cat))),
+    [pool, cat]
   );
 
-  const wissel = (m: "cat" | "merk") => {
-    setModus(m);
-    setGekozen(0);
+  const merken = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const p of inCat) if (p.brand) n.set(p.brand, (n.get(p.brand) ?? 0) + 1);
+    return [...n.entries()]
+      .map(([naam, aantal]) => ({ naam, aantal }))
+      .sort((a, b) => b.aantal - a.aantal || a.naam.localeCompare(b.naam))
+      .slice(0, 14);
+  }, [inCat]);
+
+  const items = useMemo(
+    () => (merk ? inCat.filter((p) => p.brand === merk) : inCat).slice(0, 16),
+    [inCat, merk]
+  );
+
+  /* Een merk dat door de nieuwe afdeling niets meer oplevert, laten we los. */
+  const kiesCat = (slug: string) => {
+    setCat(slug);
+    if (merk) {
+      const nog = (slug === ALLES ? pool : pool.filter((p) => p.cats.includes(slug))).some(
+        (p) => p.brand === merk
+      );
+      if (!nog) setMerk(null);
+    }
   };
 
-  if (!tab) return null;
+  const catLabel = cats.find((c) => c.slug === cat)?.label;
+  const href =
+    `/collectie?` +
+    [cat !== ALLES ? `cat=${cat}` : "", merk ? `brand=${encodeURIComponent(merk)}` : ""]
+      .filter(Boolean)
+      .join("&");
 
   return (
     <section className="wrap pt-16 sm:pt-24">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="micro mb-2.5 text-mute">De collectie</p>
-          <Kop dun="Kies je" vet="ingang" className="text-[clamp(1.6rem,3.6vw,2.5rem)]" />
-          <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-mute">
-            Zoek op het soort stuk of meteen op het merk. Kies je maat op de kaart, dan ligt het
-            direct in je winkelwagen.
-          </p>
-        </div>
+      <SectieKop eyebrow={eyebrow} kop={kop} lead={lead} className="mb-7" />
 
-        {/* schakelaar tussen de twee ingangen */}
-        <div className="flex rounded-full bg-surf-2 p-1" role="tablist" aria-label="Filter op">
-          {(["cat", "merk"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={modus === m}
-              onClick={() => wissel(m)}
-              className="relative rounded-full px-5 py-2 text-[13px] font-semibold"
-            >
-              {modus === m && (
-                <motion.span
-                  layoutId="modus-vlak"
-                  className="absolute inset-0 rounded-full bg-bos"
-                  transition={{ duration: 0.35, ease: EASE }}
-                />
-              )}
-              <span className={`relative ${modus === m ? "text-white" : "text-mute"}`}>
-                {m === "cat" ? "Per categorie" : "Per merk"}
-              </span>
-            </button>
-          ))}
+      {/* ------------------------------------------------------- afdelingen */}
+      <Reveal>
+        <div className="no-bar -mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1">
+          {[{ slug: ALLES, label: "Alles" }, ...cats].map((c) => {
+            const aan = c.slug === cat;
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => kiesCat(c.slug)}
+                aria-pressed={aan}
+                className="relative shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold transition"
+              >
+                {aan && (
+                  <motion.span
+                    layoutId="cat-vlak"
+                    className="absolute inset-0 rounded-full bg-bos"
+                    transition={{ duration: 0.4, ease: EASE }}
+                  />
+                )}
+                <span className={`relative ${aan ? "text-white" : "text-ink hover:text-bos"}`}>
+                  {c.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Reveal>
 
-      {/* ------------------------------------------------------------ pills */}
-      <div className="no-bar -mx-[var(--gut)] mb-8 flex gap-2 overflow-x-auto px-[var(--gut)] pb-1">
-        {tabs.map((t, i) => {
-          const aan = i === Math.min(gekozen, tabs.length - 1);
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setGekozen(i)}
-              aria-pressed={aan}
-              className={`relative shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-medium transition ${
-                aan
-                  ? "border-bos bg-bos text-white"
-                  : "border-line text-ink hover:border-bos/45 hover:bg-surf-2"
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* ------------------------------------------------------------ merken
+          Dunner vormgegeven dan de afdelingen, zodat je ziet dat dit de
+          tweede stap is en niet een tweede keuze van hetzelfde soort. */}
+      <Reveal className="mt-3 border-t border-line pt-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <span className="micro mr-1 text-mute-2">Merk</span>
+
+          <AnimatePresence mode="popLayout">
+            {merken.map((m) => {
+              const aan = m.naam === merk;
+              return (
+                <motion.button
+                  key={m.naam}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3, ease: EASE }}
+                  type="button"
+                  onClick={() => setMerk(aan ? null : m.naam)}
+                  aria-pressed={aan}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[12.5px] transition ${
+                    aan
+                      ? "border-bos bg-bos/[0.07] font-semibold text-bos"
+                      : "border-line text-mute hover:border-bos/40 hover:text-ink"
+                  }`}
+                >
+                  {m.naam}
+                  <span className="tnum ml-1.5 text-[11px] opacity-45">{m.aantal}</span>
+                </motion.button>
+              );
+            })}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {merk && (
+              <motion.button
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: "auto" }}
+                exit={{ opacity: 0, width: 0 }}
+                transition={{ duration: 0.25, ease: EASE }}
+                type="button"
+                onClick={() => setMerk(null)}
+                className="ml-1 flex shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap text-[12px] font-medium text-mute hover:text-ink"
+              >
+                <Close className="h-3.5 w-3.5 stroke-current" />
+                wissen
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      </Reveal>
 
       {/* -------------------------------------------------------------- rij */}
-      <div className="min-w-0">
+      <div className="mt-8 min-w-0">
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${modus}-${tab.key}`}
-            initial={{ opacity: 0, y: 12 }}
+            key={`${cat}-${merk ?? ""}`}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: EASE }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4, ease: EASE }}
           >
             {items.length > 0 ? (
               <ProductRail items={items} />
             ) : (
-              <p className="py-10 text-[14px] text-mute">
-                Hier ligt op dit moment niets op voorraad.
+              <p className="py-12 text-[14px] text-mute">
+                Hier ligt nu niets. Kies een andere afdeling of een ander merk.
               </p>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <Link
-        href={tab.href}
-        className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-bos"
-      >
-        <span className="ul-draw">Alles van {tab.label.toLowerCase()}</span>
-        <Arrow className="h-4 w-4 stroke-current" />
-      </Link>
+      {items.length > 0 && (
+        <Link
+          href={href}
+          className="mt-7 inline-flex items-center gap-2 text-[13px] font-semibold text-bos"
+        >
+          <span className="ul-draw">
+            {merk && catLabel
+              ? `Alle ${merk} in ${catLabel.toLowerCase()}`
+              : merk
+                ? `Alles van ${merk}`
+                : catLabel
+                  ? `Alles uit ${catLabel.toLowerCase()}`
+                  : "Alles in de collectie"}
+          </span>
+          <Arrow className="h-4 w-4 stroke-current" />
+        </Link>
+      )}
     </section>
   );
 }

@@ -31,11 +31,10 @@
   --color-blad: #1c7a5e;
   --color-trust: #00b67a;
 
-  /* Een familie voor alles. Geist staat er alleen achter als vangnet voor
-     de tekens die de demo van Commuters Sans mist, zoals het euroteken en
-     elke letter met een accent. */
-  --font-sans: var(--font-commuters), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-commuters), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Een familie voor alles: Archivo. Het verschil tussen een kop en lopende
+     tekst zit in de breedte-as, niet in een tweede lettertype. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-glas: cubic-bezier(0.32, 0.72, 0, 1);
@@ -147,40 +146,45 @@ img { display: block; max-width: 100%; }
 
 /* ------------------------------------------------------------ typografie */
 
-/* Commuters Sans is een geometrische schreefloze, geen smalle letter. In
-   kapitalen wordt hij daardoor een stuk breder dan de vorige kop-letter.
-   Vandaar negatieve spatiering en een iets ruimere regelafstand: anders
-   lopen de stokken van twee regels tegen elkaar. */
+/* Koppen staan op de uitgerekte versie van Archivo, breedte 125. Dat is wat
+   Archivo Expanded heet. Uitgerekt en in kapitalen wordt de letter breed,
+   dus de spatiering gaat strak naar binnen en de regels mogen dicht op
+   elkaar. Zo wordt een kop een blok in plaats van een rij losse woorden. */
 
 .display {
   font-family: var(--font-display);
-  font-weight: 900;
-  letter-spacing: -0.012em;
-  line-height: 0.92;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 0.9;
   text-transform: uppercase;
 }
 
 .display-500 {
   font-family: var(--font-display);
+  font-variation-settings: "wdth" 118;
   font-weight: 600;
-  letter-spacing: -0.004em;
+  letter-spacing: -0.012em;
   line-height: 0.98;
   text-transform: uppercase;
 }
 
-/* Het dunne tegenwicht. Een kop waarin een deel op 200 staat en de rest op
-   900 leest als een ontwerp; dat verschil is precies waar deze familie het
-   van moet hebben. Alleen groot gebruiken, want op klein formaat valt 200
-   weg tegen de achtergrond. */
+/* Het dunne tegenwicht binnen een kop. Breedte blijft 125, alleen het
+   gewicht zakt. Zo blijft de regel een geheel en springt alleen het woord
+   eruit dat ertoe doet. */
 .dun {
-  font-weight: 200;
-  letter-spacing: 0.006em;
+  font-weight: 300;
+  letter-spacing: -0.012em;
 }
 
+/* Kleine kapitalen boven een sectie. Hier juist smal, zodat het label naast
+   een brede kop niet met hem gaat concurreren. */
 .micro {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 100;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 

@@ -173,10 +173,49 @@
       "label": "Dames"
     }
   ],
+  "secties": {
+    "collectie": {
+      "eyebrow": "De collectie",
+      "kop": "Wat er nu ligt",
+      "lead": "Kies een afdeling, of ga meteen op het merk af. Je maat kies je op de kaart zelf."
+    },
+    "cirkels": {
+      "eyebrow": "Shop per categorie",
+      "kop": "Door de rekken"
+    },
+    "afdelingen": {
+      "eyebrow": "De afdelingen",
+      "kop": "Begin bij je eigen hoek"
+    },
+    "tiktok": {
+      "eyebrow": "TikTok",
+      "kop": "Zo valt het in het echt",
+      "lead": "Elke drop komt eerst op TikTok. Daar zie je de stof, de pasvorm en hoe het valt."
+    },
+    "stappen": {
+      "eyebrow": "Zo gaat het",
+      "kop": "Van bestellen tot aan je deur",
+      "lead": "Niets ligt in een ver magazijn te wachten. Wat je hier ziet staat hier, en gaat vandaag nog mee."
+    },
+    "bestsellers": {
+      "eyebrow": "Het loopt hard",
+      "kop": "Waar iedereen op afkomt"
+    },
+    "sale": {
+      "eyebrow": "Afgeprijsd",
+      "kop": "Nu goedkoper dan gisteren",
+      "lead": "Alleen stukken waar de oude prijs echt hoger lag."
+    }
+  },
   "banners": [
     {
       "slug": "heren",
       "label": "Shop heren"
+    },
+    {
+      "slug": "dames",
+      "label": "Shop dames",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg"
     },
     {
       "slug": "sneakers",
@@ -189,18 +228,8 @@
       "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/macmillan-parka-grey.webp"
     },
     {
-      "slug": "tassen",
-      "label": "Tassen",
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/48.jpg"
-    },
-    {
       "slug": "accessoires",
       "label": "Accessoires"
-    },
-    {
-      "slug": "dames",
-      "label": "Shop dames",
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/64.jpeg"
     }
   ],
   "reviews": [

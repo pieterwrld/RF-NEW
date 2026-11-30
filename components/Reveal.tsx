@@ -5,10 +5,17 @@ import type { ReactNode } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Tekst en blokken komen rustig omhoog. */
+/** Tekst en blokken komen omhoog en zetten zich tegelijk recht. Die laatste
+ *  slag is klein, maar hij maakt het verschil tussen iets dat verschijnt en
+ *  iets dat aan komt lopen. */
 const rise: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+  hidden: { opacity: 0, y: 36, scale: 0.985 },
+  shown: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.9, ease: EASE },
+  },
 };
 
 /** Beeld wordt onthuld door een gordijn dat omhoog trekt, niet door een

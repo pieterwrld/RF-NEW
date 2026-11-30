@@ -8,7 +8,7 @@
    zodra iemand het veld opent, dus hij reist niet mee met elke paginalading.
    ========================================================================== */
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { euroShort } from "@/lib/format";
@@ -58,94 +58,148 @@ function ShopPaneel({
     .map((g) => ({ ...g, items: g.items.filter((i) => info.bestaat[i.slug]) }))
     .filter((g) => g.items.length > 0);
 
-  const uitSlug = top.uitgelicht && info.beeld[top.uitgelicht] ? top.uitgelicht : null;
+  /* Welke foto staat er rechts. Standaard de uitgelichte categorie van deze
+     afdeling; zodra je ergens overheen gaat, die van dat item. */
+  const standaard =
+    (top.uitgelicht && info.beeld[top.uitgelicht] ? top.uitgelicht : null) ??
+    (top.slug && info.beeld[top.slug] ? top.slug : null) ??
+    groepen.flatMap((g) => g.items).find((i) => info.beeld[i.slug])?.slug ??
+    null;
+
+  const [actief, setActief] = useState<string | null>(null);
+  const toon = actief ?? standaard;
 
   return (
     <div className="wrap h-full overflow-y-auto overscroll-contain py-8">
-      <div className="grid h-full gap-10 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0">
-          <div className="mb-6 flex items-baseline gap-4">
-            <Link
-              href={catHref(top.slug!)}
-              onClick={onSluit}
-              className="display text-[clamp(1.25rem,2.2vw,1.75rem)] text-bos"
-            >
+      <div className="grid h-full gap-10 lg:grid-cols-[1fr_minmax(0,330px)]">
+        <div className="min-w-0" onMouseLeave={() => setActief(null)}>
+          <Link
+            href={catHref(top.slug!)}
+            onClick={onSluit}
+            className="group mb-7 inline-flex items-baseline gap-3 text-bos"
+          >
+            <span className="display text-[clamp(1.25rem,2.2vw,1.75rem)]">
               Alles van {top.label.toLowerCase()}
-            </Link>
-            <Arrow className="h-5 w-5 shrink-0 stroke-bos" />
-          </div>
+            </span>
+            <Arrow className="h-5 w-5 shrink-0 stroke-current transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1.5" />
+          </Link>
 
           <div
-            className="grid gap-x-8 gap-y-7"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(0, 150px))" }}
+            className="grid gap-x-7 gap-y-7"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(0, 186px))" }}
           >
             {groepen.map((g, n) => (
               <motion.div
                 key={g.label}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, ease: EASE, delay: n * 0.035 }}
+                transition={{ duration: 0.45, ease: EASE, delay: n * 0.04 }}
                 className="min-w-0"
               >
                 {info.bestaat[g.slug] ? (
                   <Link
                     href={catHref(g.slug)}
                     onClick={onSluit}
-                    className="display-500 mb-2.5 block text-[15px] hover:text-bos"
+                    onMouseEnter={() => info.beeld[g.slug] && setActief(g.slug)}
+                    className="display-500 mb-3 block text-[14px] text-bos"
                   >
                     {g.label}
                   </Link>
                 ) : (
-                  <p className="display-500 mb-2.5 text-[15px]">{g.label}</p>
+                  <p className="display-500 mb-3 text-[14px] text-bos">{g.label}</p>
                 )}
-                <ul className="space-y-[3px]">
-                  {g.items.map((i) => (
-                    <li key={i.slug}>
-                      <Link
-                        href={catHref(i.slug)}
-                        onClick={onSluit}
-                        className="block py-[3px] text-[13.5px] text-mute hover:text-ink"
-                      >
-                        <span className="ul-draw">{i.label}</span>
-                      </Link>
-                    </li>
-                  ))}
+
+                {/* Elk item met zijn eigen thumbnail. Dat is wat een menu van
+                    een kledingwinkel onderscheidt van een lijst met woorden. */}
+                <ul className="space-y-1">
+                  {g.items.map((i) => {
+                    const aan = toon === i.slug;
+                    return (
+                      <li key={i.slug}>
+                        <Link
+                          href={catHref(i.slug)}
+                          onClick={onSluit}
+                          onMouseEnter={() => info.beeld[i.slug] && setActief(i.slug)}
+                          className="group/item flex items-center gap-2.5 rounded-lg py-1 pr-2 transition-colors hover:bg-ink/[0.04]"
+                        >
+                          <span
+                            className={`shot block h-9 w-9 shrink-0 overflow-hidden rounded-md transition duration-500 ${
+                              aan ? "ring-2 ring-bos/35" : ""
+                            }`}
+                            data-label=""
+                          >
+                            {info.beeld[i.slug] && (
+                              <img
+                                src={info.beeld[i.slug]}
+                                alt=""
+                                loading="lazy"
+                                className="transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/item:scale-110"
+                              />
+                            )}
+                          </span>
+                          <span
+                            className={`min-w-0 flex-1 truncate text-[13.5px] transition-colors ${
+                              aan ? "text-ink" : "text-mute group-hover/item:text-ink"
+                            }`}
+                          >
+                            {i.label}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </motion.div>
             ))}
           </div>
         </div>
 
-        {/* uitgelicht beeld, alleen als er een echte foto bij hoort */}
-        {uitSlug && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="hidden lg:block"
-          >
-            <Link
-              href={catHref(uitSlug)}
-              onClick={onSluit}
-              className="group relative block overflow-hidden rounded-2xl"
-            >
-              <span className="shot dark block aspect-[4/5]" data-label={info.bestaat[uitSlug]}>
-                <img
-                  src={info.beeld[uitSlug]}
-                  alt=""
-                  loading="lazy"
-                  className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
-                />
-              </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bos/90 to-transparent p-4">
-                <span className="micro block text-white/60">Uitgelicht</span>
-                <span className="display-500 mt-1 block text-[19px] text-white">
-                  {info.bestaat[uitSlug]}
-                </span>
-              </span>
-            </Link>
-          </motion.div>
-        )}
+        {/* -------------------------------------------------- het podium ---
+            Eén groot vlak dat meeloopt met waar je muis is. De foto wisselt
+            met een veeg, zodat je ziet dat hij hoort bij wat je aanwijst. */}
+        <div className="hidden lg:block">
+          <div className="sticky top-0">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-bos">
+              <AnimatePresence mode="popLayout">
+                {toon && info.beeld[toon] && (
+                  <motion.div
+                    key={toon}
+                    initial={{ opacity: 0, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.55, ease: EASE }}
+                    className="absolute inset-0"
+                  >
+                    <span className="shot dark block h-full w-full" data-label="">
+                      <img src={info.beeld[toon]} alt="" />
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos/90 via-transparent to-transparent" />
+
+              <div className="absolute inset-x-5 bottom-5">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={toon ?? "leeg"}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3, ease: EASE }}
+                  >
+                    <p className="micro text-white/55">
+                      {actief ? "Je kijkt naar" : "Uitgelicht"}
+                    </p>
+                    <p className="display mt-1.5 text-[22px] text-white">
+                      {toon ? info.bestaat[toon] : top.label}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

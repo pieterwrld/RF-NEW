@@ -16,6 +16,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TikTokProfiel, TikTokVideo } from "@/lib/tiktok";
+import SectieKop from "./SectieKop";
 import { Arrow, Close, Heart, Oog, Play, Tiktok } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -28,7 +29,17 @@ function kort(n: number): string {
   return String(n);
 }
 
-export default function TikTok({ p }: { p: TikTokProfiel }) {
+export default function TikTok({
+  p,
+  eyebrow,
+  kop,
+  lead,
+}: {
+  p: TikTokProfiel;
+  eyebrow: string;
+  kop: string;
+  lead: string;
+}) {
   const baan = useRef<HTMLDivElement>(null);
   const [rand, setRand] = useState({ begin: true, eind: false });
   const [speelt, setSpeelt] = useState<TikTokVideo | null>(null);
@@ -141,15 +152,7 @@ export default function TikTok({ p }: { p: TikTokProfiel }) {
           </div>
         </div>
 
-        <div className="mb-7 max-w-[46ch]">
-          <h2 className="display text-[clamp(1.5rem,3.4vw,2.2rem)] text-white">
-            <span className="dun">Zo zit het</span> in het echt
-          </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/60">
-            Elke drop komt eerst op TikTok. Daar zie je de stof, de pasvorm en hoe het valt,
-            voordat je iets besluit.
-          </p>
-        </div>
+        <SectieKop eyebrow={eyebrow} kop={kop} lead={lead} donker className="mb-7" />
       </div>
 
       {/* --------------------------------------------------------- de rij */}

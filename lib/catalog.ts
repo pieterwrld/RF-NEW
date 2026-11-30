@@ -24,6 +24,7 @@ export const content = contentRaw as {
     currency: string;
   };
   socials: { tiktok: string; instagram: string; snapchat: string };
+  secties: Record<string, { eyebrow: string; kop: string; lead?: string }>;
   tiktok: { handle: string; url: string };
   over: {
     kop: { dun: string; vet: string };

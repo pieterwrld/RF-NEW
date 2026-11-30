@@ -16,6 +16,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Usp } from "@/lib/catalog";
+import SectieKop from "./SectieKop";
 import { Arrow, Lock, Retour, Support, Truck } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -52,35 +53,7 @@ export default function Over({
       <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         {/* ------------------------------------------------------- tekst */}
         <div>
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="micro mb-4 text-bos"
-          >
-            Over ons
-          </motion.p>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.05 }}
-            className="display text-[clamp(1.7rem,4vw,2.9rem)]"
-          >
-            <span className="dun">{kop.dun}</span> {kop.vet}
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-            className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-ink"
-          >
-            {lead}
-          </motion.p>
+          <SectieKop eyebrow="Over ons" kop={`${kop.dun} ${kop.vet}`} lead={lead} />
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
