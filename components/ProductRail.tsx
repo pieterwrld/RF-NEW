@@ -44,7 +44,11 @@ export default function ProductRail({ items }: { items: CardData[] }) {
     <div className="relative">
       <div
         ref={ref}
-        className="no-bar -mx-[var(--gut)] flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-[var(--gut)] pb-1"
+        /* scroll-pl hoort hier echt bij: zonder die regel legt de browser de
+           eerste kaart tegen de rand van het scrollvak en negeert hij de
+           padding, waardoor de rij meteen 52 pixels verschoven staat en de
+           eerste kaart half buiten beeld begint. */
+        className="no-bar -mx-[var(--gut)] flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-pl-[var(--gut)] px-[var(--gut)] pb-1"
       >
         {items.map((p, i) => (
           <div

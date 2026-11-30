@@ -1,19 +1,103 @@
 {
   "shop": {
     "name": "Ryanfashion",
+    "tagline": "Nr. 1 in merkkleding",
     "domain": "ryanfashionshop.com",
     "rating": 4.9,
     "ratingLabel": "Uitstekend",
-    "customers": "1.250+",
-    "whatsapp": "https://wa.me/31644659393",
+    "customers": "4.500+",
+    "email": "support@ryanfashionshop.com",
     "freeShipping": 25000,
     "currency": "EUR"
   },
+  "socials": {
+    "tiktok": "https://www.tiktok.com/@ryanfashion_",
+    "instagram": "https://www.instagram.com/ryanfashion_",
+    "snapchat": "https://www.snapchat.com/add/ryanfashion1"
+  },
+  "tiktok": {
+    "handle": "@ryanfashion_",
+    "url": "https://www.tiktok.com/@ryanfashion_"
+  },
+  "over": {
+    "kop": {
+      "dun": "Wij zijn",
+      "vet": "Ryanfashion"
+    },
+    "lead": "Bij Ryanfashion draait het niet alleen om kleding, maar om zelfvertrouwen, klasse en identiteit.",
+    "tekst": "Wat begon als een handvol stukken die we zelf wilden dragen, is uitgegroeid tot een vaste voorraad merkkleding die klaarligt in het magazijn. Geen wachttijd van weken, geen verrassingen bij de deur. Je ziet wat je krijgt, en je krijgt wat je ziet.",
+    "slot": "Kwaliteit die je ziet en voelt.",
+    "foto": "https://ryanfashionshop.com/wp-content/uploads/2026/10/67c3508b-994e-4a92-86b9-0747d560e3b6.webp"
+  },
   "usps": [
-    "Voor 17:00 besteld, morgen in huis",
-    "Gratis verzending vanaf €250",
-    "Veilig betalen met iDEAL",
-    "14 dagen garantie"
+    {
+      "icoon": "truck",
+      "titel": "Snelle levering",
+      "tekst": "Voor 17:00 besteld op werkdagen, dan gaat je pakket dezelfde dag de deur uit."
+    },
+    {
+      "icoon": "lock",
+      "titel": "Veilig betalen",
+      "tekst": "Af te rekenen met iDEAL, Bancontact, Klarna of creditcard. Altijd via een beveiligde verbinding."
+    },
+    {
+      "icoon": "retour",
+      "titel": "14 dagen garantie",
+      "tekst": "Past het niet of valt het tegen, dan stuur je het ongedragen binnen veertien dagen terug."
+    },
+    {
+      "icoon": "support",
+      "titel": "Altijd bereikbaar",
+      "tekst": "Een vraag over de maat of je bestelling? Je krijgt antwoord van iemand die de voorraad kent."
+    }
+  ],
+  "stappen": [
+    {
+      "icoon": "hanger",
+      "titel": "Kies je stuk",
+      "tekst": "Alles op de site ligt in het magazijn. Staat een maat erbij, dan is die er ook echt."
+    },
+    {
+      "icoon": "clock",
+      "titel": "Bestel voor 17:00",
+      "tekst": "Op werkdagen pakken we je bestelling dezelfde middag nog in."
+    },
+    {
+      "icoon": "truck",
+      "titel": "Morgen in huis",
+      "tekst": "Je krijgt een track en trace, zodat je weet waar het pakket is."
+    },
+    {
+      "icoon": "retour",
+      "titel": "Niet goed, terug",
+      "tekst": "Veertien dagen bedenktijd. Ongedragen retour, zonder gedoe."
+    }
+  ],
+  "marquee": [
+    {
+      "icoon": "clock",
+      "tekst": "Voor 17:00 besteld, morgen in huis"
+    },
+    {
+      "icoon": "truck",
+      "tekst": "Gratis verzending vanaf €250"
+    },
+    {
+      "icoon": "ster",
+      "tekst": "Uitstekend beoordeeld op Trustpilot"
+    },
+    {
+      "icoon": "lock",
+      "tekst": "Veilig betalen met iDEAL"
+    },
+    {
+      "icoon": "retour",
+      "tekst": "14 dagen bedenktijd"
+    },
+    {
+      "icoon": "doos",
+      "tekst": "Alles uit eigen voorraad"
+    }
   ],
   "payments": [
     "iDEAL",
@@ -22,6 +106,102 @@
     "Visa",
     "PayPal",
     "Klarna"
+  ],
+  "hero": [
+    {
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5808.jpg",
+      "eyebrow": "Herfst winter",
+      "titel": "Klaar voor de kou",
+      "sub": "Jassen, knitwear en setjes die je de hele winter doordragen. Uit eigen voorraad, dus morgen in huis.",
+      "cta": "Shop heren",
+      "href": "/collectie?cat=heren"
+    },
+    {
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg",
+      "eyebrow": "Dames",
+      "titel": "Statement voor haar",
+      "sub": "Van tassen tot tailoring. De stukken waar je op straat op wordt aangesproken.",
+      "cta": "Shop dames",
+      "href": "/collectie?cat=dames"
+    },
+    {
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5807.jpg",
+      "eyebrow": "Net binnen",
+      "titel": "Vers uit de doos",
+      "sub": "De nieuwste binnenkomst ligt klaar in het magazijn. Op is op, en de beste maten gaan het eerst.",
+      "cta": "Shop nieuw",
+      "href": "/collectie?cat=nieuw"
+    }
+  ],
+  "cirkels": [
+    {
+      "slug": "sneakers",
+      "label": "Sneakers",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/8ad40ffdd28ca32839a95c6524a27e8d.jpg"
+    },
+    {
+      "slug": "truien",
+      "label": "Truien",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/Casablanca.jpeg"
+    },
+    {
+      "slug": "jassen",
+      "label": "Jassen",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/5.png"
+    },
+    {
+      "slug": "t-shirts",
+      "label": "T-shirts",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/07/IMG_3571-2.jpg"
+    },
+    {
+      "slug": "petten",
+      "label": "Petten",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/4.png"
+    },
+    {
+      "slug": "trainingspakken",
+      "label": "Tracksuits",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-14-at-18.32.47-1.jpeg"
+    },
+    {
+      "slug": "tassen",
+      "label": "Tassen"
+    },
+    {
+      "slug": "dames",
+      "label": "Dames"
+    }
+  ],
+  "banners": [
+    {
+      "slug": "heren",
+      "label": "Shop heren"
+    },
+    {
+      "slug": "sneakers",
+      "label": "Sneakers",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/52.jpg"
+    },
+    {
+      "slug": "jassen",
+      "label": "Jassen",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/macmillan-parka-grey.webp"
+    },
+    {
+      "slug": "tassen",
+      "label": "Tassen",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/48.jpg"
+    },
+    {
+      "slug": "accessoires",
+      "label": "Accessoires"
+    },
+    {
+      "slug": "dames",
+      "label": "Shop dames",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/64.jpeg"
+    }
   ],
   "reviews": [
     {
@@ -39,7 +219,7 @@
     {
       "name": "Jesse R.",
       "title": "Snelle service",
-      "body": "Had wat twijfel over de maat maar support via WhatsApp was snel en duidelijk. Alles top geregeld.",
+      "body": "Had wat twijfel over de maat maar de support was snel en duidelijk. Alles top geregeld.",
       "verified": true
     },
     {
@@ -93,17 +273,5 @@
     "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg",
     "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_4339-2.jpg",
     "https://ryanfashionshop.com/wp-content/uploads/2026/09/IMG_6162.jpg"
-  ],
-  "tiktok": {
-    "handle": "",
-    "url": ""
-  },
-  "marquee": [
-    "Voor 17:00 besteld, morgen in huis",
-    "Gratis verzending vanaf €250",
-    "4,9 op Trustpilot",
-    "Veilig betalen met iDEAL",
-    "14 dagen bedenktijd",
-    "1.250+ klanten gingen je voor"
   ]
 }

@@ -229,13 +229,13 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
                   </tbody>
                 </table>
                 <p className="mt-6 text-[13px] text-mute">
-                  Kom je er niet uit? Stuur een bericht via WhatsApp, dan kijken we mee.
+                  Kom je er niet uit? Mail ons, dan kijken we met je mee.
                 </p>
                 <a
-                  href="https://wa.me/31644659393"
+                  href="mailto:support@ryanfashionshop.com"
                   className="mt-4 inline-grid h-12 place-items-center rounded-full border border-line px-6 text-[14px] font-medium transition hover:border-bos"
                 >
-                  Vraag via WhatsApp
+                  Stel je vraag
                 </a>
               </div>
             </motion.div>

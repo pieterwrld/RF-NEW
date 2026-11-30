@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import Link from "next/link";
-import { Clock, Lock, Retour, Shield, Truck, Whatsapp } from "./icons";
+import { Clock, Lock, Retour, Shield, Support, Truck } from "./icons";
 
 const BELOFTES = [
   { icoon: Truck, titel: "Morgen in huis", sub: "Voor 17:00 besteld op werkdagen" },
@@ -66,7 +66,7 @@ export default function Footer({
         {/* ---------------------------------------------------- inschrijven */}
         <div className="grid gap-10 border-b border-white/12 py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <div>
-            <h2 className="display max-w-[20ch] text-[clamp(1.9rem,4.4vw,2.9rem)]">
+            <h2 className="display max-w-[20ch] text-[clamp(1.55rem,3.4vw,2.3rem)]">
               Weet het eerst, koop het eerst
             </h2>
             <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/65">
@@ -147,13 +147,13 @@ export default function Footer({
           <div>
             <p className="micro mb-4 text-white/40">Contact</p>
             <a
-              href="https://wa.me/31644659393"
+              href="mailto:support@ryanfashionshop.com"
               className="glas-groen inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-medium text-white transition hover:bg-white/20"
             >
-              <Whatsapp className="h-[18px] w-[18px] stroke-current text-trust" />
+              <Support className="h-[18px] w-[18px] stroke-current text-trust" />
               Stuur een bericht
             </a>
-            <p className="mt-4 text-[14px] text-white/80">info@ryanfashionshop.com</p>
+            <p className="mt-4 text-[14px] text-white/80">support@ryanfashionshop.com</p>
             <p className="mt-3 max-w-[24ch] text-[13px] leading-relaxed text-white/45">
               Elke dag bereikbaar van 9:00 tot 22:00. Meestal binnen het uur antwoord.
             </p>

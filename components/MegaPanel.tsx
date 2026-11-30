@@ -3,19 +3,24 @@
 /* ==========================================================================
    Inhoud van het geopende headerpaneel.
 
-   Drie varianten in hetzelfde vlak: categorieen met beeld, merken met
-   beeld, en zoeken. De zoekindex komt pas binnen zodra iemand het veld
-   opent, dus hij reist niet mee met elke paginalading.
+   Twee varianten in hetzelfde vlak: de categorieboom van de gekozen afdeling
+   met een uitgelicht beeld ernaast, en zoeken. De zoekindex komt pas binnen
+   zodra iemand het veld opent, dus hij reist niet mee met elke paginalading.
    ========================================================================== */
 
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { euroShort } from "@/lib/format";
+import { href as catHref, type NavTop } from "@/lib/nav";
 import { Arrow, Search } from "./icons";
 
-export type Cat = { slug: string; name: string; count: number; img: string };
-export type Merk = { name: string; img: string };
+export type NavInfo = {
+  /** slug -> naam, alleen voor categorieen die echt voorraad hebben */
+  bestaat: Record<string, string>;
+  /** slug -> beeld */
+  beeld: Record<string, string>;
+};
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const MEDIA = "https://ryanfashionshop.com/wp-content/uploads/";
@@ -23,157 +28,124 @@ const MEDIA = "https://ryanfashionshop.com/wp-content/uploads/";
 type Treffer = { s: string; n: string; b: string; i: string; p: number };
 
 export default function MegaPanel({
-  soort,
-  cats,
-  brands,
+  top,
+  zoek,
+  info,
   onSluit,
 }: {
-  soort: "shop" | "merken" | "zoek";
-  cats: Cat[];
-  brands: Merk[];
+  top: NavTop | null;
+  zoek: boolean;
+  info: NavInfo;
   onSluit: () => void;
 }) {
-  if (soort === "zoek") return <ZoekPaneel onSluit={onSluit} />;
-  if (soort === "merken") return <MerkPaneel brands={brands} onSluit={onSluit} />;
-  return <ShopPaneel cats={cats} onSluit={onSluit} />;
+  if (zoek) return <ZoekPaneel onSluit={onSluit} />;
+  if (!top) return null;
+  return <ShopPaneel top={top} info={info} onSluit={onSluit} />;
 }
 
 /* ------------------------------------------------------------------- shop */
 
-const SNEL = [
-  { label: "Nieuw binnen", href: "/collectie?cat=nieuw" },
-  { label: "Bestsellers", href: "/collectie?cat=bestsellers" },
-  { label: "Hoogste korting", href: "/collectie?sort=korting" },
-  { label: "Onder 100 euro", href: "/collectie?max=100" },
-  { label: "Alles bekijken", href: "/collectie" },
-];
+function ShopPaneel({
+  top,
+  info,
+  onSluit,
+}: {
+  top: NavTop;
+  info: NavInfo;
+  onSluit: () => void;
+}) {
+  const groepen = (top.groepen ?? [])
+    .map((g) => ({ ...g, items: g.items.filter((i) => info.bestaat[i.slug]) }))
+    .filter((g) => g.items.length > 0);
 
-function ShopPaneel({ cats, onSluit }: { cats: Cat[]; onSluit: () => void }) {
-  const tegels = cats.slice(0, 6);
-
-  return (
-    <div className="wrap h-full overflow-y-auto overscroll-contain py-7">
-      <div className="grid h-full gap-8 lg:grid-cols-[220px_1fr]">
-        <div>
-          <p className="micro mb-4 text-mute">Snel naar</p>
-          <ul className="space-y-0.5">
-            {SNEL.map((s) => (
-              <li key={s.label}>
-                <Link
-                  href={s.href}
-                  onClick={onSluit}
-                  className="group flex items-center justify-between gap-3 py-1.5 text-[15px] font-medium hover:text-bos"
-                >
-                  {s.label}
-                  <Arrow className="h-4 w-4 -translate-x-1 stroke-current opacity-0 transition group-hover:translate-x-0 group-hover:opacity-60" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <p className="micro mb-4 text-mute">Categorieen</p>
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-            {tegels.map((c, i) => (
-              <motion.li
-                key={c.slug}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE, delay: i * 0.04 }}
-              >
-                <Link href={`/collectie?cat=${c.slug}`} onClick={onSluit} className="group block">
-                  <span
-                    className="shot block aspect-[3/4] overflow-hidden rounded-xl"
-                    data-label={c.name}
-                  >
-                    <img
-                      src={c.img}
-                      alt=""
-                      loading="lazy"
-                      className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.07]"
-                    />
-                  </span>
-                  <span className="display-500 mt-2 block text-[15px] group-hover:text-bos">
-                    {c.name}
-                  </span>
-                </Link>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ merken
-   Bewust zonder aantallen: een merk met drie artikelen ziet er met een
-   cijfertje erachter mager uit, terwijl het assortiment dat niet is. */
-
-function MerkPaneel({ brands, onSluit }: { brands: Merk[]; onSluit: () => void }) {
-  const metBeeld = brands.filter((b) => b.img).slice(0, 4);
-  const lijst = brands.slice(0, 32);
+  const uitSlug = top.uitgelicht && info.beeld[top.uitgelicht] ? top.uitgelicht : null;
 
   return (
-    <div className="wrap h-full overflow-y-auto overscroll-contain py-7">
-      <div className="grid h-full gap-8 lg:grid-cols-[1fr_380px]">
-        <div>
-          <p className="micro mb-4 text-mute">Alle merken</p>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 sm:grid-cols-3 xl:grid-cols-4">
-            {lijst.map((b) => (
-              <li key={b.name}>
-                <Link
-                  href={`/collectie?brand=${encodeURIComponent(b.name)}`}
-                  onClick={onSluit}
-                  className="block py-1.5 text-[14px] hover:text-bos"
-                >
-                  <span className="ul-draw">{b.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/collectie"
-            onClick={onSluit}
-            className="mt-5 inline-flex items-center gap-2 text-[13px] font-semibold text-bos"
+    <div className="wrap h-full overflow-y-auto overscroll-contain py-8">
+      <div className="grid h-full gap-10 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0">
+          <div className="mb-6 flex items-baseline gap-4">
+            <Link
+              href={catHref(top.slug!)}
+              onClick={onSluit}
+              className="display text-[clamp(1.25rem,2.2vw,1.75rem)] text-bos"
+            >
+              Alles van {top.label.toLowerCase()}
+            </Link>
+            <Arrow className="h-5 w-5 shrink-0 stroke-bos" />
+          </div>
+
+          <div
+            className="grid gap-x-8 gap-y-7"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(0, 150px))" }}
           >
-            Alle artikelen
-            <Arrow className="h-4 w-4 stroke-current" />
-          </Link>
+            {groepen.map((g, n) => (
+              <motion.div
+                key={g.label}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.42, ease: EASE, delay: n * 0.035 }}
+                className="min-w-0"
+              >
+                {info.bestaat[g.slug] ? (
+                  <Link
+                    href={catHref(g.slug)}
+                    onClick={onSluit}
+                    className="display-500 mb-2.5 block text-[15px] hover:text-bos"
+                  >
+                    {g.label}
+                  </Link>
+                ) : (
+                  <p className="display-500 mb-2.5 text-[15px]">{g.label}</p>
+                )}
+                <ul className="space-y-[3px]">
+                  {g.items.map((i) => (
+                    <li key={i.slug}>
+                      <Link
+                        href={catHref(i.slug)}
+                        onClick={onSluit}
+                        className="block py-[3px] text-[13.5px] text-mute hover:text-ink"
+                      >
+                        <span className="ul-draw">{i.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
         </div>
 
-        <div className="hidden lg:block">
-          <p className="micro mb-4 text-mute">Uitgelicht</p>
-          <ul className="grid grid-cols-2 gap-3">
-            {metBeeld.map((b, i) => (
-              <motion.li
-                key={b.name}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE, delay: i * 0.05 }}
-              >
-                <Link
-                  href={`/collectie?brand=${encodeURIComponent(b.name)}`}
-                  onClick={onSluit}
-                  className="group relative block overflow-hidden rounded-xl"
-                >
-                  <span className="shot dark block aspect-[4/5]" data-label={b.name}>
-                    <img
-                      src={b.img}
-                      alt=""
-                      loading="lazy"
-                      className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.07]"
-                    />
-                  </span>
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bos/85 to-transparent p-3">
-                    <span className="display-500 text-[15px] text-white">{b.name}</span>
-                  </span>
-                </Link>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
+        {/* uitgelicht beeld, alleen als er een echte foto bij hoort */}
+        {uitSlug && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="hidden lg:block"
+          >
+            <Link
+              href={catHref(uitSlug)}
+              onClick={onSluit}
+              className="group relative block overflow-hidden rounded-2xl"
+            >
+              <span className="shot dark block aspect-[4/5]" data-label={info.bestaat[uitSlug]}>
+                <img
+                  src={info.beeld[uitSlug]}
+                  alt=""
+                  loading="lazy"
+                  className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
+                />
+              </span>
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bos/90 to-transparent p-4">
+                <span className="micro block text-white/60">Uitgelicht</span>
+                <span className="display-500 mt-1 block text-[19px] text-white">
+                  {info.bestaat[uitSlug]}
+                </span>
+              </span>
+            </Link>
+          </motion.div>
+        )}
       </div>
     </div>
   );
@@ -278,7 +250,7 @@ function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
             </ul>
             {treffers.length > 0 && (
               <Link
-                href={`/collectie`}
+                href="/collectie"
                 onClick={onSluit}
                 className="mt-4 inline-flex items-center gap-2 text-[13px] font-semibold text-bos"
               >

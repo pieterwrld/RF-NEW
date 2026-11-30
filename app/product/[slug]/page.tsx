@@ -82,7 +82,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {p.brand}
               </Link>
             )}
-            <h1 className="display-500 mt-2 text-[clamp(1.5rem,3vw,2.15rem)]">{titel}</h1>
+            <h1 className="display-500 mt-2 text-[clamp(1.3rem,2.5vw,1.8rem)]">{titel}</h1>
 
             <div className="tnum mt-4 flex flex-wrap items-baseline gap-3">
               <span className="display text-[30px] text-bos">{euro(p.price)}</span>
@@ -192,7 +192,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {zelfdeMerk.length > 0 && (
         <section className="wrap pt-20 sm:pt-28">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="display text-[clamp(1.9rem,4.6vw,3.1rem)]">Meer van {p.brand}</h2>
+            <h2 className="display text-[clamp(1.6rem,3.6vw,2.5rem)]">Meer van {p.brand}</h2>
             <Link
               href={`/collectie?brand=${encodeURIComponent(p.brand)}`}
               className="pb-1 text-[13px] font-semibold text-bos"
@@ -208,7 +208,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {meer.length > 0 && (
         <section className="wrap pt-20 sm:pt-28">
           <Reveal className="mb-8">
-            <h2 className="display text-[clamp(1.9rem,4.6vw,3.1rem)]">Maak het af</h2>
+            <h2 className="display text-[clamp(1.6rem,3.6vw,2.5rem)]">Maak het af</h2>
           </Reveal>
           <ProductRail items={meer.map(toCard)} />
         </section>

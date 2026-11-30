@@ -152,7 +152,7 @@ export default function Trust({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="no-bar -mx-[var(--gut)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gut)] pb-1 lg:mx-0 lg:px-0"
+              className="no-bar -mx-[var(--gut)] flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-[var(--gut)] px-[var(--gut)] pb-1 lg:mx-0 lg:scroll-pl-0 lg:px-0"
             >
               {reviews.map((r) => (
                 <article

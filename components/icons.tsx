@@ -177,10 +177,69 @@ export const Tag = ({ className }: P) => (
   </svg>
 );
 
-export const Whatsapp = ({ className }: P) => (
+/** Klantenservice. Een headset, want dat leest sneller als hulp dan een
+ *  spraakballon die ook een reactie kan zijn. */
+export const Support = ({ className }: P) => (
   <svg {...g} className={className ?? base}>
-    <path d="M20.2 11.6a8.2 8.2 0 0 1-12.2 7.2L3.8 20.2l1.4-4.2A8.2 8.2 0 1 1 20.2 11.6Z" />
-    <path d="M9.2 9.4c0 3 2.4 5.4 5.4 5.4.5 0 .9-.4.9-.9v-.8l-1.9-.6-.8.9a4.4 4.4 0 0 1-2.2-2.2l.9-.8-.6-1.9h-.8c-.5 0-.9.4-.9.9Z" />
+    <path d="M4.6 14.2v-2a7.4 7.4 0 0 1 14.8 0v2" />
+    <path d="M4.6 13.1h1.6a1 1 0 0 1 1 1v3.1a1 1 0 0 1-1 1H5.8a1.2 1.2 0 0 1-1.2-1.2z" />
+    <path d="M19.4 13.1h-1.6a1 1 0 0 0-1 1v3.1a1 1 0 0 0 1 1h.4a1.2 1.2 0 0 0 1.2-1.2z" />
+    <path d="M17.8 18.2v.5a2 2 0 0 1-2 2h-2.4" />
+  </svg>
+);
+
+/** Kleding uit voorraad. Een hanger, niet nog een doos. */
+export const Hanger = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <path d="M12 8.4a2.1 2.1 0 1 1 2.1-2.1" />
+    <path d="M12 8.4v1.8" />
+    <path d="m12 10.2 7.8 5.2a1.4 1.4 0 0 1-.8 2.6H5a1.4 1.4 0 0 1-.8-2.6z" />
+  </svg>
+);
+
+/** De ster van een beoordeling, met een vlag eronder zodat hij ook los van
+ *  een rij sterren als keurmerk leest. */
+export const TrustStar = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" aria-hidden className={className ?? "h-4 w-4 fill-current"}>
+    <path d="M12 2.6 14.7 8l6.1.9-4.4 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.2 8.9 9.3 8z" />
+  </svg>
+);
+
+/** Vuur, voor wat hard loopt. */
+export const Vuur = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <path d="M12 20.4c3.1 0 5.4-2.1 5.4-5 0-3.6-3.4-5.1-2.9-9-2 .6-3.6 2.4-3.6 4.4 0 1.1.4 1.8.4 2.4 0 .9-.6 1.5-1.4 1.5-.9 0-1.5-.8-1.5-2-1.1 1.1-1.8 2.6-1.8 4.3 0 2.4 2.3 3.4 5.4 3.4Z" />
+  </svg>
+);
+
+export const Oog = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <path d="M2.6 12S6 6.4 12 6.4 21.4 12 21.4 12 18 17.6 12 17.6 2.6 12 2.6 12Z" />
+    <circle cx="12" cy="12" r="2.9" />
+  </svg>
+);
+
+export const Raster = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <path d="M4.2 4.2h6v6h-6zM13.8 4.2h6v6h-6zM4.2 13.8h6v6h-6zM13.8 13.8h6v6h-6z" />
+  </svg>
+);
+
+/* ------------------------------------------------------------- sociaal ---
+   Hier wel het echte merkteken, want een zelfbedacht logo voor TikTok of
+   Instagram herkent niemand en dan werkt de knop niet. */
+
+export const Tiktok = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" aria-hidden className={className ?? "h-[18px] w-[18px] fill-current"}>
+    <path d="M16.6 2.4h-3.1v13.1a2.4 2.4 0 1 1-2.4-2.4c.2 0 .4 0 .6.1v-3.1a6 6 0 0 0-.6 0 5.5 5.5 0 1 0 5.5 5.5V9a6.8 6.8 0 0 0 4 1.3V7.2a3.9 3.9 0 0 1-4-3.9z" />
+  </svg>
+);
+
+export const Instagram = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.8" />
+    <circle cx="12" cy="12" r="3.9" />
+    <circle cx="16.9" cy="7.1" r="1" fill="currentColor" stroke="none" />
   </svg>
 );
 

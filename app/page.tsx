@@ -1,123 +1,157 @@
 import Link from "next/link";
-import HeroSlides, { type Slide } from "@/components/HeroSlides";
-import { Marquee, RondeCats, ZoWerktHet } from "@/components/Bands";
+import HeroSlides from "@/components/HeroSlides";
+import { Banners, Marquee, RondeCats, Stappen } from "@/components/Bands";
+import Collecties, { type Tab } from "@/components/Collecties";
 import ProductRail from "@/components/ProductRail";
-import ProductCard from "@/components/ProductCard";
-import Editorial from "@/components/Editorial";
+import Over from "@/components/Over";
 import Trust from "@/components/Trust";
 import TikTok from "@/components/TikTok";
-import Reveal, { Stagger, StaggerItem } from "@/components/Reveal";
+import Reveal from "@/components/Reveal";
+import Kop from "@/components/Kop";
 import { Arrow } from "@/components/icons";
-import { content, getCatalog, rondeCats, toCard } from "@/lib/catalog";
+import {
+  content,
+  getCatalog,
+  navData,
+  toCard,
+  type CardData,
+  type Product,
+  type Tegelje,
+} from "@/lib/catalog";
+import { getTikTok } from "@/lib/tiktok";
+
+/** De tabbladen van de collectiesectie. Categorieen eerst, want zo zoeken
+ *  de meeste mensen; merken ernaast voor wie al weet wat hij wil. */
+const TAB_CATS = [
+  "heren",
+  "dames",
+  "jassen",
+  "truien",
+  "t-shirts",
+  "broeken",
+  "sneakers",
+  "trainingspakken",
+  "accessoires",
+  "sale",
+];
+
+const PER_TAB = 12;
 
 export default async function Home() {
-  const [{ products, facets }, ronde] = await Promise.all([getCatalog(), rondeCats()]);
+  const tegelSlugs = [...content.cirkels, ...content.banners].map((t) => t.slug);
+  const [{ products, facets }, tiktok, beelden] = await Promise.all([
+    getCatalog(),
+    getTikTok(),
+    navData(tegelSlugs),
+  ]);
 
-  const tel = (slug: string) => facets.cats.find((c) => c.slug === slug)?.count ?? 0;
-  const foto = (n: number) => content.lifestyle[n % content.lifestyle.length];
+  /* Een tegel zonder eigen foto krijgt het beeld van zijn categorie. Levert
+     dat niets op, dan valt de tegel weg: een lege tegel is erger dan een
+     tegel minder. */
+  const metBeeld = (lijst: Tegelje[]) =>
+    lijst
+      .map((t) => ({ ...t, img: t.img || beelden.beeld[t.slug] || "" }))
+      .filter((t): t is Required<Tegelje> => t.img !== "");
 
-  const nieuw = products.filter((p) => p.cats.includes("nieuw") && p.inStock).slice(0, 14);
-  const sale = products
-    .filter((p) => p.regular > p.price && p.inStock)
+  /* ------------------------------------------------------- collectietabs
+     De producten reizen een keer mee als platte lijst. Elk tabblad bewaart
+     alleen de nummers, anders staat hetzelfde artikel in vijf tabbladen en
+     wordt de pagina onnodig zwaar. */
+  const gekozen = new Map<number, CardData>();
+  const neem = (lijst: Product[]) => {
+    const ids: number[] = [];
+    for (const p of lijst.slice(0, PER_TAB)) {
+      if (!gekozen.has(p.id)) gekozen.set(p.id, toCard(p));
+      ids.push(p.id);
+    }
+    return ids;
+  };
+
+  const opVoorraad = products.filter((p) => p.inStock);
+
+  const catTabs: Tab[] = TAB_CATS.flatMap((slug) => {
+    const cat = facets.cats.find((c) => c.slug === slug);
+    if (!cat) return [];
+    const lijst = opVoorraad.filter((p) => p.cats.includes(slug));
+    if (lijst.length < 4) return [];
+    return [{ key: slug, label: cat.name, ids: neem(lijst), href: `/collectie?cat=${slug}` }];
+  });
+
+  const merkTabs: Tab[] = facets.brands.slice(0, 10).flatMap((b) => {
+    const lijst = opVoorraad.filter((p) => p.brand === b.name);
+    if (lijst.length < 4) return [];
+    return [
+      {
+        key: b.name,
+        label: b.name,
+        ids: neem(lijst),
+        href: `/collectie?brand=${encodeURIComponent(b.name)}`,
+      },
+    ];
+  });
+
+  /* ----------------------------------------------------------- de rijen */
+  const bestsellers = (() => {
+    const echt = opVoorraad.filter((p) => p.cats.includes("bestsellers"));
+    return (echt.length >= 8 ? echt : opVoorraad).slice(0, 14).map(toCard);
+  })();
+
+  const sale = opVoorraad
+    .filter((p) => p.regular > p.price)
     .sort((a, b) => (b.regular - b.price) / b.regular - (a.regular - a.price) / a.regular)
-    .slice(0, 14);
-  const best = products.filter((p) => p.cats.includes("bestsellers")).slice(0, 8);
-  const vulling = products.filter((p) => p.inStock).slice(0, 8);
-  const bestsellers = best.length >= 8 ? best : vulling;
-
-  /* De slides komen uit de echte cijfers. Verandert de voorraad, dan
-     verandert de tekst mee en staat er nooit een getal dat niet klopt. */
-  const slides: Slide[] = [
-    {
-      img: foto(0),
-      eyebrow: "Herfst winter 26",
-      titel: "Morgen in huis",
-      sub: `${products.length} artikelen van ${facets.brands.length} merken, uit eigen voorraad. Voor 17:00 besteld op werkdagen is het de volgende dag bij je thuis.`,
-      cta: "Shop de collectie",
-      href: "/collectie",
-    },
-    {
-      img: foto(3),
-      eyebrow: "Net toegevoegd",
-      titel: "Nieuw binnen",
-      sub: `${tel("nieuw")} stukken in de categorie nieuw. De beste maten zijn meestal binnen een dag weg.`,
-      cta: "Shop nieuw",
-      href: "/collectie?cat=nieuw",
-    },
-    {
-      img: foto(5),
-      eyebrow: "Sale",
-      titel: "Nu afgeprijsd",
-      sub: `${tel("sale")} artikelen met korting, zolang de voorraad strekt. Geen oude collectie, gewoon scherper geprijsd.`,
-      cta: "Shop sale",
-      href: "/collectie?cat=sale",
-    },
-    {
-      img: foto(8),
-      eyebrow: "Schoenen",
-      titel: "Van onderen",
-      sub: `${tel("schoenen")} paar op voorraad, van sneakers tot loafers. Twijfel je over de maat, dan denken we mee via WhatsApp.`,
-      cta: "Shop schoenen",
-      href: "/collectie?cat=schoenen",
-    },
-  ];
+    .slice(0, 14)
+    .map(toCard);
 
   return (
     <>
-      <HeroSlides
-        slides={slides}
+      <HeroSlides slides={content.hero} />
+
+      <Marquee regels={content.marquee} />
+
+      {/* Eerst kiezen waar je heen wilt, dan pas de spullen */}
+      <Collecties
+        producten={[...gekozen.values()]}
+        cats={catTabs}
+        merken={merkTabs}
+      />
+
+      <RondeCats tegels={metBeeld(content.cirkels)} />
+
+      <Banners items={metBeeld(content.banners)} />
+
+      <Over
+        kop={content.over.kop}
+        lead={content.over.lead}
+        tekst={content.over.tekst}
+        slot={content.over.slot}
+        foto={content.over.foto}
+        usps={content.usps}
+      />
+
+      {/* Direct na het verhaal het bewijs */}
+      <Trust
+        reviews={content.reviews}
         rating={content.shop.rating}
         customers={content.shop.customers}
       />
 
-      <Marquee regels={content.marquee} />
-
-      {/* ------------------------------------------------ eerst echte spullen */}
-      <section className="wrap pt-16 sm:pt-20">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="display text-[clamp(1.9rem,4.6vw,3.1rem)]">Nieuw binnen</h2>
-            <p className="mt-2.5 max-w-[44ch] text-[15px] text-mute">
-              Kies je maat op de kaart, dan ligt het meteen in je winkelwagen.
-            </p>
-          </div>
-          <Link href="/collectie?cat=nieuw" className="pb-1 text-[13px] font-semibold text-bos">
-            <span className="ul-draw">Alles van nieuw</span>
-          </Link>
-        </Reveal>
-        <ProductRail items={nieuw.map(toCard)} />
-      </section>
-
-      <RondeCats tegels={ronde} />
-
-      {/* --------------------------------------------------------- verhaal */}
-      <section className="wrap pt-20 sm:pt-28">
-        <Editorial a={foto(6)} b={foto(7)} />
-      </section>
-
-      {/* ------------------------------------------------------ bestsellers */}
       <section className="wrap pt-20 sm:pt-28">
         <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-[clamp(1.9rem,4.6vw,3.1rem)]">Het meest verkocht</h2>
-          <Link href="/collectie?sort=korting" className="pb-1 text-[13px] font-semibold text-bos">
-            <span className="ul-draw">Hoogste korting eerst</span>
+          <Kop dun="Het meest" vet="verkocht" className="text-[clamp(1.6rem,3.6vw,2.5rem)]" />
+          <Link href="/collectie?cat=bestsellers" className="pb-1 text-[13px] font-semibold text-bos">
+            <span className="ul-draw">Alle bestsellers</span>
           </Link>
         </Reveal>
-        <Stagger className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
-          {bestsellers.map((p) => (
-            <StaggerItem key={p.id}>
-              <ProductCard p={toCard(p)} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <div className="min-w-0">
+          <ProductRail items={bestsellers} />
+        </div>
       </section>
 
-      {/* ------------------------------------------------------- kortingen */}
       {sale.length > 0 && (
-        <section className="wrap pt-20 sm:pt-28">
+        <section className="wrap pt-16 sm:pt-24">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="display text-[clamp(1.9rem,4.6vw,3.1rem)]">Scherper geprijsd</h2>
+              <Kop dun="Scherper" vet="geprijsd" className="text-[clamp(1.6rem,3.6vw,2.5rem)]" />
               <p className="mt-2.5 max-w-[44ch] text-[15px] text-mute">
                 Alleen artikelen waar de oude prijs echt hoger lag.
               </p>
@@ -126,23 +160,15 @@ export default async function Home() {
               <span className="ul-draw">Alles in de sale</span>
             </Link>
           </Reveal>
-          <ProductRail items={sale.map(toCard)} />
+          <div className="min-w-0">
+            <ProductRail items={sale} />
+          </div>
         </section>
       )}
 
-      <Trust
-        reviews={content.reviews}
-        rating={content.shop.rating}
-        customers={content.shop.customers}
-      />
+      {tiktok && <TikTok p={tiktok} />}
 
-      <TikTok
-        shots={content.lifestyle.slice(0, 8)}
-        url={content.tiktok.url || undefined}
-        handle={content.tiktok.handle || undefined}
-      />
-
-      <ZoWerktHet />
+      <Stappen stappen={content.stappen} />
 
       {/* ------------------------------------------------------------ slot */}
       <section className="wrap pt-20 sm:pt-28">
@@ -153,12 +179,12 @@ export default async function Home() {
             style={{ background: "radial-gradient(circle, #1c7a5e 0%, transparent 70%)" }}
           />
           <div className="relative">
-            <h2
-              className="display mx-auto max-w-[15ch]"
-              style={{ fontSize: "clamp(2.1rem,6.5vw,4.6rem)" }}
-            >
-              Vandaag besteld, morgen in huis
-            </h2>
+            <Kop
+              dun="Vandaag besteld,"
+              vet="morgen in huis"
+              className="mx-auto max-w-[16ch]"
+              style={{ fontSize: "clamp(1.7rem,4.8vw,3.4rem)" }}
+            />
             <p className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-relaxed text-white/70">
               Bestel voor 17:00 op werkdagen. Gratis verzending vanaf {"€"}250 en 14 dagen
               bedenktijd.

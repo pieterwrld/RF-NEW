@@ -31,20 +31,27 @@
   --color-blad: #1c7a5e;
   --color-trust: #00b67a;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow), "Barlow Condensed", "Arial Narrow", sans-serif;
+  /* Een familie voor alles. Geist staat er alleen achter als vangnet voor
+     de tekens die de demo van Commuters Sans mist, zoals het euroteken en
+     elke letter met een accent. */
+  --font-sans: var(--font-commuters), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-commuters), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-glas: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
+  --top-h: 34px;
   --bar-h: 92px;
+  /* De volle kop: beoordelingsbalk plus hoofdbalk. Zodra er gescrold wordt
+     vouwt de bovenste weg en blijft alleen --bar-h over. */
+  --kop-h: calc(var(--top-h) + var(--bar-h));
   --gut: clamp(1rem, 4vw, 3.25rem);
 }
 
 @media (max-width: 1023px) {
-  :root { --bar-h: 76px; }
+  :root { --top-h: 30px; --bar-h: 72px; }
 }
 
 * { box-sizing: border-box; }
@@ -100,8 +107,8 @@ img { display: block; max-width: 100%; }
    zachte schaduw voor de diepte. */
 
 .glas {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(26px) saturate(185%);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(26px) saturate(155%);
   border: 1px solid rgba(255, 255, 255, 0.58);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
@@ -140,26 +147,40 @@ img { display: block; max-width: 100%; }
 
 /* ------------------------------------------------------------ typografie */
 
+/* Commuters Sans is een geometrische schreefloze, geen smalle letter. In
+   kapitalen wordt hij daardoor een stuk breder dan de vorige kop-letter.
+   Vandaar negatieve spatiering en een iets ruimere regelafstand: anders
+   lopen de stokken van twee regels tegen elkaar. */
+
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.005em;
-  line-height: 0.88;
+  font-weight: 900;
+  letter-spacing: -0.012em;
+  line-height: 0.92;
   text-transform: uppercase;
 }
 
 .display-500 {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 0.95;
+  letter-spacing: -0.004em;
+  line-height: 0.98;
   text-transform: uppercase;
+}
+
+/* Het dunne tegenwicht. Een kop waarin een deel op 200 staat en de rest op
+   900 leest als een ontwerp; dat verschil is precies waar deze familie het
+   van moet hebben. Alleen groot gebruiken, want op klein formaat valt 200
+   weg tegen de achtergrond. */
+.dun {
+  font-weight: 200;
+  letter-spacing: 0.006em;
 }
 
 .micro {
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 

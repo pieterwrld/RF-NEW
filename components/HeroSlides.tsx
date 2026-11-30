@@ -1,22 +1,27 @@
 "use client";
 
 /* ==========================================================================
-   Hero met echte slides.
+   Hero.
 
-   Het moet te zien zijn dat er geschoven wordt, dus geen kruisende fade.
-   De nieuwe foto komt met een veeg over de oude heen, de tekst wisselt per
-   woord, en onderaan loopt een balkje mee dat aftelt naar de volgende.
-   Pijlen en een teller erbij, zodat je ook kunt sturen in plaats van
-   alleen toekijken.
+   De foto's van de winkel zijn staand, 1600 bij 2395. Dat is precies de
+   reden dat de vorige versie niet werkte: een staand beeld dat je over de
+   volle breedte uitrekt wordt tot een streep bijgesneden, en op een telefoon
+   bleef er niets van over.
+
+   Nu volgt de vorm het beeld. Op een breed scherm staat de foto rechts in
+   zijn eigen kolom, op de verhouding waarvoor hij geschoten is, en staat de
+   tekst links op groen. Op een telefoon vult diezelfde staande foto het hele
+   vak, met de tekst eronder in de verloop. Geen aparte mobiele versie, een
+   vorm die meebuigt.
    ========================================================================== */
 
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Arrow, Star } from "./icons";
+import { Arrow } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const HOUD = 6200;
+const HOUD = 6400;
 
 export type Slide = {
   img: string;
@@ -27,28 +32,12 @@ export type Slide = {
   href: string;
 };
 
-export default function HeroSlides({
-  slides,
-  rating,
-  customers,
-}: {
-  slides: Slide[];
-  rating: number;
-  customers: string;
-}) {
+export default function HeroSlides({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
   const [richting, setRichting] = useState(1);
   const [bad, setBad] = useState<Record<number, boolean>>({});
   const [pauze, setPauze] = useState(false);
-  const ref = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const beeldY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const tekstY = useTransform(scrollYProgress, [0, 1], [0, -64]);
-  const doof = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const raak = useRef<number | null>(null);
 
   const ga = useCallback(
     (naar: number, dir: number) => {
@@ -71,28 +60,53 @@ export default function HeroSlides({
 
   return (
     <section
-      ref={ref}
       aria-roledescription="carousel"
       aria-label="Uitgelicht"
-      className="on-dark relative isolate h-[calc(100svh-var(--bar-h))] min-h-[560px] overflow-hidden bg-bos"
+      className="on-dark relative isolate grid overflow-hidden bg-bos lg:grid-cols-[minmax(0,47%)_minmax(0,53%)]"
+      style={{ minHeight: "min(calc(100svh - var(--kop-h)), 820px)" }}
       onMouseEnter={() => setPauze(true)}
       onMouseLeave={() => setPauze(false)}
+      onTouchStart={(e) => {
+        raak.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const begin = raak.current;
+        const eind = e.changedTouches[0]?.clientX;
+        if (begin == null || eind == null) return;
+        const d = begin - eind;
+        if (Math.abs(d) > 48) ga(i + (d > 0 ? 1 : -1), d > 0 ? 1 : -1);
+        raak.current = null;
+      }}
     >
-      {/* ----------------------------------------------------------- beeld */}
-      <motion.div style={{ y: beeldY }} className="absolute inset-[-7%_0_0_0]">
+      {/* De foto's van de andere slides alvast ophalen. Zonder dit begint de
+          browser pas te laden op het moment dat een slide aan de beurt is,
+          en kijk je tijdens de veeg tegen een leeg vlak aan. */}
+      <div aria-hidden className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
+        {slides.slice(1).map((sl) => (
+          <img key={sl.img} src={sl.img} alt="" />
+        ))}
+      </div>
+
+      {/* ------------------------------------------------------------ beeld
+          Op mobiel ligt de foto achter alles, op breed staat hij rechts in
+          zijn eigen kolom. Eén element, twee plekken. */}
+      <div className="absolute inset-0 lg:relative lg:order-2 lg:col-start-2">
         <AnimatePresence initial={false} custom={richting}>
           <motion.div
             key={i}
             custom={richting}
             initial={{ clipPath: richting > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }}
             animate={{ clipPath: "inset(0 0% 0 0%)" }}
-            transition={{ duration: 1.05, ease: EASE }}
+            /* De vorige foto blijft staan zolang de nieuwe eroverheen veegt.
+               Zonder dit valt hij meteen weg en kijk je een seconde lang
+               tegen een leeg groen vlak aan. */
+            exit={{ opacity: 1, transition: { duration: 1.05 } }}
             className="absolute inset-0"
           >
             <motion.div
-              initial={{ scale: 1.1 }}
+              initial={{ scale: 1.08 }}
               animate={{ scale: 1 }}
-              transition={{ duration: 7, ease: "linear" }}
+              transition={{ duration: 8, ease: "linear" }}
               className="h-full w-full"
             >
               <div
@@ -104,55 +118,40 @@ export default function HeroSlides({
                   src={s.img}
                   alt=""
                   fetchPriority={i === 0 ? "high" : "auto"}
+                  className="object-top"
                   onError={() => setBad((b) => ({ ...b, [i]: true }))}
                 />
               </div>
             </motion.div>
           </motion.div>
         </AnimatePresence>
-      </motion.div>
 
-      <div className="absolute inset-0 bg-gradient-to-t from-bos/92 via-bos/35 to-bos/45" />
-
-      {/* ------------------------------------------- beoordeling in glas */}
-      <div className="absolute right-[var(--gut)] top-6 z-10">
-        <div className="glas-groen flex items-center gap-2.5 rounded-full px-4 py-2.5">
-          <span className="flex gap-0.5 text-trust">
-            {[0, 1, 2, 3, 4].map((n) => (
-              <Star key={n} className="h-[13px] w-[13px] fill-current" />
-            ))}
-          </span>
-          <span className="tnum text-[12px] font-semibold text-white">
-            {rating.toString().replace(".", ",")}
-          </span>
-          <span className="hidden text-[12px] text-white/70 sm:inline">
-            {customers} klanten
-          </span>
-        </div>
+        {/* Op mobiel verloopt het beeld naar groen zodat de tekst leest.
+            Op breed alleen een zachte naad aan de linkerrand. */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos via-bos/45 to-bos/5 lg:hidden" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-28 bg-gradient-to-r from-bos to-transparent lg:block" />
       </div>
 
       {/* ------------------------------------------------------------ tekst */}
-      <motion.div
-        style={{ y: tekstY, opacity: doof }}
-        className="relative flex h-full flex-col justify-end pb-[108px] sm:pb-[116px]"
-      >
-        <div className="wrap">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={`e-${i}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="micro mb-4 text-white/60"
-            >
-              {s.eyebrow}
-            </motion.p>
-          </AnimatePresence>
+      <div className="relative z-10 flex flex-col justify-end px-[var(--gut)] pb-12 pt-[calc(var(--kop-h)+2rem)] lg:order-1 lg:col-start-1 lg:justify-center lg:py-16 lg:pl-[var(--gut)] lg:pr-10">
+        <div className="w-full max-w-[640px] lg:ml-auto">
+          {/* Bewust zonder AnimatePresence: die wacht eerst tot het oude
+              weg is, en dan staat er een halve seconde niets. Door de key
+              te wisselen vervangt React het blok in een keer en loopt de
+              nieuwe tekst meteen in. */}
+          <motion.p
+            key={`e-${i}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="micro mb-4 text-trust"
+          >
+            {s.eyebrow}
+          </motion.p>
 
           <h1
             className="display text-white"
-            style={{ fontSize: "clamp(3.4rem, 13vw, 11rem)" }}
+            style={{ fontSize: "clamp(2.1rem, 6.2vw, 4.6rem)" }}
             aria-live="polite"
           >
             {woorden.map((w, n) => (
@@ -161,7 +160,7 @@ export default function HeroSlides({
                   className="inline-block"
                   initial={{ y: "108%" }}
                   animate={{ y: 0 }}
-                  transition={{ duration: 0.92, ease: EASE, delay: 0.16 + n * 0.075 }}
+                  transition={{ duration: 0.9, ease: EASE, delay: 0.14 + n * 0.07 }}
                 >
                   {w}
                   {n < woorden.length - 1 ? " " : ""}
@@ -170,96 +169,86 @@ export default function HeroSlides({
             ))}
           </h1>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`b-${i}`}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.3 }}
-              className="mt-6 flex flex-wrap items-end justify-between gap-6"
-            >
-              <div>
-                <p className="max-w-[40ch] text-[15px] leading-relaxed text-white/75 sm:text-[17px]">
-                  {s.sub}
-                </p>
-                <div className="mt-7 flex flex-wrap gap-2.5">
-                  <Link
-                    href={s.href}
-                    className="grid h-[54px] place-items-center rounded-full bg-white px-8 text-[14px] font-semibold text-bos transition hover:bg-white/88"
+          <motion.div
+            key={`b-${i}`}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE, delay: 0.28 }}
+          >
+            <p className="mt-5 max-w-[42ch] text-[15px] leading-relaxed text-white/75 sm:text-[16.5px]">
+              {s.sub}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link
+                href={s.href}
+                className="grid h-[54px] place-items-center rounded-full bg-white px-8 text-[14px] font-semibold text-bos transition hover:bg-white/88"
+              >
+                {s.cta}
+              </Link>
+              <Link
+                href="/collectie"
+                className="glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-semibold text-white transition hover:bg-white/20"
+              >
+                Alles bekijken
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* --------------------------------------------------- besturing */}
+          {slides.length > 1 && (
+            <div className="mt-10 flex items-center gap-5">
+              <div className="flex min-w-0 flex-1 gap-1.5">
+                {slides.map((_, n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => ga(n, n > i ? 1 : -1)}
+                    aria-label={`Naar slide ${n + 1}`}
+                    aria-current={n === i}
+                    className="h-[3px] min-w-0 flex-1 overflow-hidden rounded-full bg-white/25"
                   >
-                    {s.cta}
-                  </Link>
-                  <Link
-                    href="/collectie"
-                    className="glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-semibold text-white transition hover:bg-white/20"
-                  >
-                    Alles bekijken
-                  </Link>
-                </div>
+                    <motion.span
+                      className="block h-full origin-left bg-white"
+                      initial={false}
+                      animate={{ scaleX: n === i ? 1 : n < i ? 1 : 0 }}
+                      transition={
+                        n === i && !pauze
+                          ? { duration: HOUD / 1000, ease: "linear" }
+                          : { duration: 0.3 }
+                      }
+                    />
+                  </button>
+                ))}
               </div>
 
-              {/* ----------------------------------------------- besturing */}
-              {slides.length > 1 && (
-                <div className="flex items-center gap-4">
-                  <span className="tnum text-[13px] text-white/60">
-                    <span className="text-white">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {" / "}
-                    {String(slides.length).padStart(2, "0")}
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => ga(i - 1, -1)}
-                      aria-label="Vorige slide"
-                      className="glas-groen grid h-12 w-12 place-items-center rounded-full text-white transition hover:bg-white/20"
-                    >
-                      <Arrow className="h-[18px] w-[18px] rotate-180 stroke-current" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => ga(i + 1, 1)}
-                      aria-label="Volgende slide"
-                      className="glas-groen grid h-12 w-12 place-items-center rounded-full text-white transition hover:bg-white/20"
-                    >
-                      <Arrow className="h-[18px] w-[18px] stroke-current" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </motion.div>
+              <span className="tnum shrink-0 text-[12.5px] text-white/55">
+                <span className="text-white">{String(i + 1).padStart(2, "0")}</span>
+                {" / "}
+                {String(slides.length).padStart(2, "0")}
+              </span>
 
-      {/* -------------------------------------------------- voortgangsbalk */}
-      {slides.length > 1 && (
-        <div className="absolute inset-x-[var(--gut)] bottom-[76px] z-10 flex gap-1.5">
-          {slides.map((_, n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => ga(n, n > i ? 1 : -1)}
-              aria-label={`Naar slide ${n + 1}`}
-              aria-current={n === i}
-              className="group h-[3px] flex-1 overflow-hidden rounded-full bg-white/25"
-            >
-              <motion.span
-                className="block h-full origin-left bg-white"
-                initial={false}
-                animate={{ scaleX: n === i ? 1 : n < i ? 1 : 0 }}
-                transition={
-                  n === i && !pauze
-                    ? { duration: HOUD / 1000, ease: "linear" }
-                    : { duration: 0.3 }
-                }
-              />
-            </button>
-          ))}
+              <div className="hidden shrink-0 gap-2 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => ga(i - 1, -1)}
+                  aria-label="Vorige slide"
+                  className="glas-groen grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/20"
+                >
+                  <Arrow className="h-[17px] w-[17px] rotate-180 stroke-current" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => ga(i + 1, 1)}
+                  aria-label="Volgende slide"
+                  className="glas-groen grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/20"
+                >
+                  <Arrow className="h-[17px] w-[17px] stroke-current" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

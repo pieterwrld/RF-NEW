@@ -4,23 +4,43 @@ import { getCatalog, type Facets, type Img, type Product } from "./woo";
 export type { Product, Img, Facets };
 export { getCatalog };
 
+export type Usp = { icoon: string; titel: string; tekst: string };
+/** Een ingang naar een categorie. Staat er geen `img` bij, dan zoekt de
+ *  server er zelf een bij: eerst het categoriebeeld uit WooCommerce, anders
+ *  de beste foto van een artikel dat er nu ligt. Zo hoort het beeld altijd
+ *  bij het label, ook als iemand later de voorraad omgooit. */
+export type Tegelje = { slug: string; label: string; img?: string };
+
 export const content = contentRaw as {
   shop: {
     name: string;
+    tagline: string;
     domain: string;
     rating: number;
     ratingLabel: string;
     customers: string;
-    whatsapp: string;
+    email: string;
     freeShipping: number;
     currency: string;
   };
-  usps: string[];
+  socials: { tiktok: string; instagram: string; snapchat: string };
+  tiktok: { handle: string; url: string };
+  over: {
+    kop: { dun: string; vet: string };
+    lead: string;
+    tekst: string;
+    slot: string;
+    foto: string;
+  };
+  usps: Usp[];
+  stappen: Usp[];
+  marquee: { icoon: string; tekst: string }[];
   payments: string[];
+  hero: { img: string; eyebrow: string; titel: string; sub: string; cta: string; href: string }[];
+  cirkels: Tegelje[];
+  banners: Tegelje[];
   reviews: { name: string; title: string; body: string; verified: boolean }[];
   lifestyle: string[];
-  marquee: string[];
-  tiktok: { handle: string; url: string };
 };
 
 /* ------------------------------------------------------------ opzoeken */
@@ -210,6 +230,28 @@ export async function menuTegels(): Promise<Tegel[]> {
     if (img) uit.push({ slug, name: cat.name, count: cat.count, img });
   }
   return uit;
+}
+
+/** Welke navigatie-ingangen bestaan echt, en wat is hun beeld.
+ *
+ *  Het menu is met de hand opgeschreven naar het voorbeeld van de winkel,
+ *  maar de voorraad bepaalt. Staat een categorie leeg of bestaat hij niet
+ *  meer, dan valt hij hier uit en verschijnt hij niet in het paneel. */
+export async function navData(slugs: string[]): Promise<{
+  bestaat: Record<string, string>;
+  beeld: Record<string, string>;
+}> {
+  const [{ products, facets }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  const bestaat: Record<string, string> = {};
+  const beeld: Record<string, string> = {};
+  for (const slug of slugs) {
+    const cat = facets.cats.find((c) => c.slug === slug);
+    if (!cat || cat.count === 0) continue;
+    bestaat[slug] = cat.name;
+    const img = beelden.get(slug) || besteFoto(products, slug);
+    if (img) beeld[slug] = img;
+  }
+  return { bestaat, beeld };
 }
 
 /** Merken met een beeld erbij. Zonder aantallen, dat leest mager bij een

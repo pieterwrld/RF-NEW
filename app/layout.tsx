@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { barlow, sans } from "./fonts";
+import { commuters, sans } from "./fonts";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
-import {
-  content,
-  getCatalog,
-  menuTegels,
-  merkTegels,
-  navCats,
-  toCard,
-} from "@/lib/catalog";
+import { content, getCatalog, navCats, navData, toCard } from "@/lib/catalog";
+import { navSlugs } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: {
@@ -31,9 +25,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [cats, merken, footCats, { products }] = await Promise.all([
-    menuTegels(),
-    merkTegels(32),
+  const [info, footCats, { products }] = await Promise.all([
+    navData(navSlugs()),
     navCats(6),
     getCatalog(),
   ]);
@@ -46,13 +39,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     .map(toCard);
 
   return (
-    <html lang="nl" className={`${sans.variable} ${barlow.variable}`}>
+    <html lang="nl" className={`${sans.variable} ${commuters.variable}`}>
       <body>
         <CartProvider>
           <a className="skip" href="#main">
             Naar de inhoud
           </a>
-          <Header cats={cats} brands={merken} />
+          <Header
+            info={info}
+            rating={content.shop.rating}
+            ratingLabel={content.shop.ratingLabel}
+          />
           <main id="main">{children}</main>
           <Footer payments={content.payments} cats={footCats} />
           <CartDrawer suggesties={suggesties} />

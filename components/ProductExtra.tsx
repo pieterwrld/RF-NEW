@@ -8,7 +8,7 @@
    ========================================================================== */
 
 import Link from "next/link";
-import { Clock, Lock, Package, Retour, Ruler, Shield, Truck, Whatsapp } from "./icons";
+import { Clock, Lock, Package, Retour, Ruler, Shield, Support, Truck } from "./icons";
 
 /* ------------------------------------------------------------- vertrouwen */
 
@@ -82,7 +82,7 @@ export function MaatHulp() {
             <span className="mb-5 grid h-12 w-12 place-items-center rounded-full bg-bos text-white">
               <Ruler className="h-[22px] w-[22px] stroke-current" />
             </span>
-            <h2 className="display max-w-[24ch] text-[clamp(1.8rem,4.2vw,2.8rem)]">
+            <h2 className="display max-w-[24ch] text-[clamp(1.5rem,3.3vw,2.25rem)]">
               Niet zeker over je maat
             </h2>
             <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-mute">
@@ -93,11 +93,11 @@ export function MaatHulp() {
           </div>
           <div className="lg:justify-self-end">
             <a
-              href="https://wa.me/31644659393"
+              href="mailto:support@ryanfashionshop.com"
               className="inline-flex h-[56px] items-center gap-2.5 rounded-full bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2"
             >
-              <Whatsapp className="h-[20px] w-[20px] stroke-current" />
-              Vraag het via WhatsApp
+              <Support className="h-[20px] w-[20px] stroke-current" />
+              Stel je maatvraag
             </a>
             <p className="mt-3 text-[13px] text-mute">Elke dag van 9:00 tot 22:00</p>
           </div>
@@ -127,7 +127,7 @@ export function OverOns({
       <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
         <div className="order-2 lg:order-1">
           <p className="micro mb-4 text-mute">Over Ryanfashion</p>
-          <h2 className="display max-w-[22ch] text-[clamp(1.9rem,4.6vw,3.1rem)]">
+          <h2 className="display max-w-[22ch] text-[clamp(1.6rem,3.6vw,2.5rem)]">
             Geen tussenhandel, geen wachttijd
           </h2>
           <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-mute">
@@ -147,7 +147,7 @@ export function OverOns({
               { n: rating.toString().replace(".", ","), l: `van ${customers} klanten` },
             ].map((s) => (
               <li key={s.l}>
-                <p className="display tnum text-[clamp(1.8rem,4vw,2.6rem)] text-bos">{s.n}</p>
+                <p className="display tnum text-[clamp(1.5rem,3.2vw,2.1rem)] text-bos">{s.n}</p>
                 <p className="mt-1 text-[12px] leading-tight text-mute">{s.l}</p>
               </li>
             ))}
@@ -193,7 +193,7 @@ export function VragenKop() {
   return (
     <div className="mb-8">
       <p className="micro mb-3 text-mute">Veelgestelde vragen</p>
-      <h2 className="display max-w-[20ch] text-[clamp(1.9rem,4.6vw,3.1rem)]">
+      <h2 className="display max-w-[20ch] text-[clamp(1.6rem,3.6vw,2.5rem)]">
         Nog iets onduidelijk
       </h2>
     </div>
@@ -204,7 +204,7 @@ export function GeenAntwoord() {
   return (
     <p className="mt-7 text-[14px] text-mute">
       Staat je vraag er niet bij?{" "}
-      <Link href="https://wa.me/31644659393" className="font-semibold text-bos">
+      <Link href="mailto:support@ryanfashionshop.com" className="font-semibold text-bos">
         <span className="ul-draw">Stuur een bericht</span>
       </Link>
       , je hebt meestal binnen het uur antwoord.

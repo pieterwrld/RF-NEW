@@ -3,11 +3,12 @@
 /* ==========================================================================
    Header.
 
-   Volle breedte, wit liquid glass, logo groot en gecentreerd. Geen pil:
-   de balk loopt van rand tot rand en hangt als een glasplaat boven de
-   pagina. Bij het openen van een menu groeit dezelfde plaat naar beneden
-   tot de helft van het scherm, dus er klapt geen los paneel over de
-   pagina heen. Het is een en hetzelfde vlak dat van vorm verandert.
+   Drie lagen in een vlak. Bovenaan de beoordelingsbalk, daaronder de balk
+   met het woordmerk, en daaronder klapt het paneel open. Het is steeds
+   dezelfde glasplaat die van vorm verandert, er schuift niets los overheen.
+
+   Zodra je gaat scrollen vouwt de bovenste balk dicht. De beoordeling heb
+   je dan gezien, en de ruimte is beter besteed aan de pagina zelf.
    ========================================================================== */
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
@@ -15,22 +16,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { Bag, Close, Menu, Search, User } from "./icons";
-import MegaPanel, { type Cat, type Merk } from "./MegaPanel";
+import { NAV, href as catHref, type NavTop } from "@/lib/nav";
+import Logo from "./Logo";
+import { Bag, Chevron, Close, Menu, Search, TrustStar, User } from "./icons";
+import MegaPanel, { type NavInfo } from "./MegaPanel";
 
 const EASE_GLAS = [0.32, 0.72, 0, 1] as const;
 
-export type NavItem = { label: string; href: string; paneel?: "shop" | "merken" };
-
-const NAV: NavItem[] = [
-  { label: "Shop", href: "/collectie", paneel: "shop" },
-  { label: "Nieuw", href: "/collectie?cat=nieuw" },
-  { label: "Merken", href: "/collectie", paneel: "merken" },
-  { label: "Sale", href: "/collectie?cat=sale" },
-];
-
-export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }) {
-  const [open, setOpen] = useState<"shop" | "merken" | "zoek" | null>(null);
+export default function Header({
+  info,
+  rating,
+  ratingLabel,
+}: {
+  info: NavInfo;
+  rating: number;
+  ratingLabel: string;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
   const [vast, setVast] = useState(false);
   const [sheet, setSheet] = useState(false);
   const { count, setOpen: setCart } = useCart();
@@ -42,7 +44,6 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
 
   const sluit = useCallback(() => setOpen(null), []);
 
-  // Sluiten bij Escape en bij wegklikken buiten de balk
   useEffect(() => {
     if (!open) return;
     const toets = (e: KeyboardEvent) => e.key === "Escape" && sluit();
@@ -57,7 +58,6 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
     };
   }, [open, sluit]);
 
-  // Van pagina wisselen sluit alles
   useEffect(() => {
     setOpen(null);
     setSheet(false);
@@ -69,10 +69,13 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
   }, [sheet]);
 
   const uit = open !== null;
+  // Alleen items die echt iets te tonen hebben krijgen een paneel.
+  const items = NAV.filter((n) => !n.slug || info.bestaat[n.slug] || n.groepen);
+  const actief = uit ? (items.find((n) => n.label === open) ?? null) : null;
+  const toon = vast || uit;
 
   return (
     <>
-      {/* Dimmen van de pagina onder de balk, zodat het paneel voorrang krijgt */}
       <AnimatePresence>
         {uit && (
           <motion.div
@@ -88,29 +91,81 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
 
       <motion.header
         ref={hoofd}
-        className={`fixed inset-x-0 top-0 z-50 overflow-hidden ${vast || uit ? "glas-vast" : "glas"}`}
-        animate={{ height: uit ? "min(50vh, 560px)" : "var(--bar-h)" }}
+        className={`fixed inset-x-0 top-0 z-50 overflow-hidden ${toon ? "glas-vast" : "glas"}`}
+        animate={{
+          height: uit ? "min(74vh, 660px)" : toon ? "var(--bar-h)" : "var(--kop-h)",
+        }}
         transition={{ duration: 0.52, ease: EASE_GLAS }}
-        style={{ height: "var(--bar-h)" }}
+        style={{ height: "var(--kop-h)" }}
       >
-        {/* ------------------------------------------------------ bovenbalk */}
+        {/* -------------------------------------------- beoordelingsbalk */}
+        <motion.div
+          className="overflow-hidden bg-bos text-white"
+          initial={false}
+          animate={{ height: toon ? 0 : "var(--top-h)", opacity: toon ? 0 : 1 }}
+          transition={{ duration: 0.42, ease: EASE_GLAS }}
+        >
+          <div
+            className="wrap flex items-center justify-between gap-4"
+            style={{ height: "var(--top-h)" }}
+          >
+            <p className="hidden text-[11.5px] text-white/60 lg:block">
+              Voor 17:00 besteld, morgen in huis
+            </p>
+
+            <a
+              href="https://www.trustpilot.com/review/ryanfashionshop.com"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="mx-auto flex items-center gap-2 text-[11.5px]"
+            >
+              <span className="flex gap-[2px]">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <span key={n} className="grid h-[15px] w-[15px] place-items-center bg-trust">
+                    <TrustStar className="h-[11px] w-[11px] fill-white" />
+                  </span>
+                ))}
+              </span>
+              <span className="font-semibold uppercase tracking-[0.1em]">{ratingLabel}</span>
+              <span className="hidden text-white/60 sm:inline">
+                beoordeeld met{" "}
+                <span className="tnum text-white/85">
+                  {rating.toString().replace(".", ",")}/5
+                </span>{" "}
+                op
+              </span>
+              {/* Op een telefoon valt de zin ertussenuit, maar de naam niet:
+                  zonder Trustpilot erbij zegt het keurmerk niets. */}
+              <span className="tnum text-white/85 sm:hidden">
+                {rating.toString().replace(".", ",")}
+              </span>
+              <span className="display-500 text-[13px]">Trustpilot</span>
+            </a>
+
+            <p className="hidden text-[11.5px] text-white/60 lg:block">
+              Gratis verzending vanaf {"€"}250
+            </p>
+          </div>
+        </motion.div>
+
+        {/* ------------------------------------------------------ hoofdbalk */}
         <div
           className="wrap grid items-center"
           style={{ height: "var(--bar-h)", gridTemplateColumns: "1fr auto 1fr" }}
         >
-          {/* links: navigatie op breed, menuknop op mobiel */}
-          <nav aria-label="Hoofdmenu" className="hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => {
-              const actief = open === n.paneel;
-              return n.paneel ? (
+          <nav aria-label="Hoofdmenu" className="hidden items-center gap-0.5 lg:flex">
+            {items.map((n) => {
+              const aan = open === n.label;
+              return n.groepen ? (
                 <button
                   key={n.label}
                   type="button"
-                  onClick={() => setOpen(actief ? null : n.paneel!)}
-                  aria-expanded={actief}
-                  className="relative px-3.5 py-2 text-[13px] font-medium tracking-[0.02em]"
+                  onClick={() => setOpen(aan ? null : n.label)}
+                  onMouseEnter={() => uit && setOpen(n.label)}
+                  aria-expanded={aan}
+                  className="relative flex items-center gap-1 px-3.5 py-2 text-[13px] font-medium tracking-[0.02em]"
                 >
-                  {actief && (
+                  {aan && (
                     <motion.span
                       layoutId="nav-vlak"
                       className="absolute inset-0 rounded-full bg-ink/[0.07]"
@@ -118,12 +173,19 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
                     />
                   )}
                   <span className="relative">{n.label}</span>
+                  <Chevron
+                    className={`relative h-3.5 w-3.5 stroke-current transition-transform duration-300 ${
+                      aan ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
               ) : (
                 <Link
                   key={n.label}
-                  href={n.href}
-                  className="relative px-3.5 py-2 text-[13px] font-medium tracking-[0.02em] hover:text-bos"
+                  href={n.slug ? catHref(n.slug) : (n.href ?? "/collectie")}
+                  className={`px-3.5 py-2 text-[13px] font-medium tracking-[0.02em] hover:text-bos ${
+                    n.label === "Sale" ? "text-bos" : ""
+                  }`}
                 >
                   {n.label}
                 </Link>
@@ -140,19 +202,23 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
             <Menu className="h-[22px] w-[22px] stroke-current" />
           </button>
 
-          {/* midden: het woordmerk, groot en gecentreerd */}
+          {/* midden: het woordmerk */}
           <Link href="/" aria-label="Ryanfashion, naar de homepage" className="justify-self-center">
             <motion.span
-              className="display block whitespace-nowrap text-bos"
-              animate={{ fontSize: vast || uit ? "clamp(20px, 4.6vw, 27px)" : "clamp(23px, 5.6vw, 38px)" }}
+              className="block text-bos"
+              animate={{ scale: toon ? 0.84 : 1 }}
               transition={{ duration: 0.4, ease: EASE_GLAS }}
-              style={{ letterSpacing: "0.02em" }}
+              style={{ transformOrigin: "center" }}
             >
-              Ryanfashion
+              <span className="hidden sm:block">
+                <Logo size={31} tagline />
+              </span>
+              <span className="block sm:hidden">
+                <Logo size={25} />
+              </span>
             </motion.span>
           </Link>
 
-          {/* rechts: zoeken, account, tas */}
           <div className="flex items-center justify-end gap-0.5">
             <button
               type="button"
@@ -206,7 +272,7 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
               className="border-t border-line/70"
               style={{ height: "calc(100% - var(--bar-h))" }}
             >
-              <MegaPanel soort={open} cats={cats} brands={brands} onSluit={sluit} />
+              <MegaPanel top={actief} zoek={open === "zoek"} info={info} onSluit={sluit} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -215,92 +281,143 @@ export default function Header({ cats, brands }: { cats: Cat[]; brands: Merk[] }
       {/* ----------------------------------------------- mobiel: zijblad */}
       <AnimatePresence>
         {sheet && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSheet(false)}
-              className="fixed inset-0 z-[60] bg-ink/35 lg:hidden"
-            />
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.46, ease: EASE_GLAS }}
-              className="fixed inset-y-0 left-0 z-[61] flex w-[min(400px,90vw)] flex-col bg-white lg:hidden"
-            >
-              <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-line px-5">
-                <span className="display text-[22px] text-bos" style={{ letterSpacing: "0.02em" }}>
-                  Ryanfashion
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSheet(false)}
-                  aria-label="Menu sluiten"
-                  className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5"
-                >
-                  <Close />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-6">
-                <ul className="space-y-1">
-                  {NAV.map((n) => (
-                    <li key={n.label}>
-                      <Link
-                        href={n.href}
-                        onClick={() => setSheet(false)}
-                        className="display block py-2.5 text-[30px] text-ink"
-                      >
-                        {n.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                <p className="micro mb-3 mt-8 text-mute">Categorieen</p>
-                <ul className="grid grid-cols-2 gap-2.5">
-                  {cats.slice(0, 8).map((c) => (
-                    <li key={c.slug}>
-                      <Link
-                        href={`/collectie?cat=${c.slug}`}
-                        onClick={() => setSheet(false)}
-                        className="flex items-center gap-2.5"
-                      >
-                        <span className="shot h-11 w-11 shrink-0 rounded-full" data-label={c.name}>
-                          <img src={c.img} alt="" loading="lazy" />
-                        </span>
-                        <span className="text-[13px] leading-tight">{c.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                <p className="micro mb-3 mt-8 text-mute">Merken</p>
-                <ul className="flex flex-wrap gap-1.5">
-                  {brands.slice(0, 18).map((b) => (
-                    <li key={b.name}>
-                      <Link
-                        href={`/collectie?brand=${encodeURIComponent(b.name)}`}
-                        onClick={() => setSheet(false)}
-                        className="block rounded-full border border-line px-3 py-1.5 text-[12px]"
-                      >
-                        {b.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a
-                href="https://wa.me/31644659393"
-                className="m-5 grid h-12 shrink-0 place-items-center rounded-full bg-bos text-[14px] font-semibold text-white"
-              >
-                Hulp via WhatsApp
-              </a>
-            </motion.div>
-          </>
+          <MobielMenu items={items} info={info} onSluit={() => setSheet(false)} />
         )}
       </AnimatePresence>
+    </>
+  );
+}
+
+/* ====================================================== mobiele navigatie
+   Dezelfde boom als op breed, maar uitklapbaar. Geen aparte korte lijst,
+   want dan mist de bezoeker op een telefoon juist de diepte. */
+
+function MobielMenu({
+  items,
+  info,
+  onSluit,
+}: {
+  items: NavTop[];
+  info: NavInfo;
+  onSluit: () => void;
+}) {
+  const [uit, setUit] = useState<string | null>(null);
+
+  return (
+    <>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onSluit}
+        className="fixed inset-0 z-[60] bg-ink/35 lg:hidden"
+      />
+      <motion.div
+        initial={{ x: "-100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "-100%" }}
+        transition={{ duration: 0.46, ease: EASE_GLAS }}
+        className="fixed inset-y-0 left-0 z-[61] flex w-[min(420px,92vw)] flex-col bg-white lg:hidden"
+      >
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-line px-5">
+          <span className="text-bos">
+            <Logo size={24} />
+          </span>
+          <button
+            type="button"
+            onClick={onSluit}
+            aria-label="Menu sluiten"
+            className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5"
+          >
+            <Close />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <ul className="divide-y divide-line">
+            {items.map((n) => {
+              const groepen = (n.groepen ?? []).filter((g) =>
+                g.items.some((i) => info.bestaat[i.slug])
+              );
+              const open = uit === n.label;
+
+              if (!groepen.length) {
+                return (
+                  <li key={n.label}>
+                    <Link
+                      href={n.slug ? catHref(n.slug) : (n.href ?? "/collectie")}
+                      onClick={onSluit}
+                      className="display block py-3.5 text-[22px]"
+                    >
+                      {n.label}
+                    </Link>
+                  </li>
+                );
+              }
+
+              return (
+                <li key={n.label}>
+                  <button
+                    type="button"
+                    onClick={() => setUit(open ? null : n.label)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between py-3.5 text-left"
+                  >
+                    <span className="display text-[22px]">{n.label}</span>
+                    <Chevron
+                      className={`h-5 w-5 stroke-current transition-transform duration-300 ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.32, ease: EASE_GLAS }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pb-4">
+                          <Link
+                            href={catHref(n.slug!)}
+                            onClick={onSluit}
+                            className="mb-3 inline-block text-[13px] font-semibold text-bos"
+                          >
+                            <span className="ul-draw">Alles van {n.label.toLowerCase()}</span>
+                          </Link>
+                          {groepen.map((g) => (
+                            <div key={g.label} className="mb-3.5">
+                              <p className="micro mb-1.5 text-mute">{g.label}</p>
+                              <ul className="flex flex-wrap gap-1.5">
+                                {g.items
+                                  .filter((i) => info.bestaat[i.slug])
+                                  .map((i) => (
+                                    <li key={i.slug}>
+                                      <Link
+                                        href={catHref(i.slug)}
+                                        onClick={onSluit}
+                                        className="block rounded-full border border-line px-3 py-1.5 text-[12.5px]"
+                                      >
+                                        {i.label}
+                                      </Link>
+                                    </li>
+                                  ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </motion.div>
     </>
   );
 }
