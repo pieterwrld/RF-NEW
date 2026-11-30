@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HeroSlides from "@/components/HeroSlides";
-import { Afdelingen, Marquee, RondeCats, Stappen } from "@/components/Bands";
+import { Afdelingen, Marquee, RondeCats, Stappen, UspBand } from "@/components/Bands";
 import Collecties, { type CatTab, type PoolItem } from "@/components/Collecties";
 import ProductRail from "@/components/ProductRail";
 import Over from "@/components/Over";
@@ -12,6 +12,7 @@ import { Arrow } from "@/components/icons";
 import {
   content,
   getCatalog,
+  merkTegels,
   navData,
   toCard,
   type Product,
@@ -42,11 +43,15 @@ const PER_MERK = 8;
 
 export default async function Home() {
   const tegelSlugs = [...content.cirkels, ...content.banners].map((t) => t.slug);
-  const [{ products, facets }, tiktok, beelden] = await Promise.all([
+  const [{ products, facets }, tiktok, beelden, merken] = await Promise.all([
     getCatalog(),
     getTikTok(),
     navData(tegelSlugs),
+    merkTegels(16),
   ]);
+
+  const merkBeeld: Record<string, string> = {};
+  for (const m of merken) if (m.img) merkBeeld[m.name] = m.img;
 
   const s = content.secties;
   const opVoorraad = products.filter((p) => p.inStock);
@@ -101,6 +106,7 @@ export default async function Home() {
       <Collecties
         pool={[...vijver.values()]}
         cats={catTabs}
+        beelden={merkBeeld}
         eyebrow={s.collectie.eyebrow}
         kop={s.collectie.kop}
         lead={s.collectie.lead ?? ""}
@@ -124,8 +130,9 @@ export default async function Home() {
         tekst={content.over.tekst}
         slot={content.over.slot}
         foto={content.over.foto}
-        usps={content.usps}
       />
+
+      <UspBand usps={content.usps} />
 
       <Trust
         reviews={content.reviews}

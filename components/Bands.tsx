@@ -87,6 +87,59 @@ export function Marquee({ regels }: { regels: { icoon: string; tekst: string }[]
   );
 }
 
+/* ---------------------------------------------------------- uspband ---
+   Dezelfde vier punten als voorheen, maar nu als band in plaats van vier
+   blokken onder elkaar. Dat scheelt een half scherm, waardoor de
+   beoordelingen eerder in beeld komen. */
+
+export function UspBand({ usps }: { usps: Usp[] }) {
+  const helft = (
+    <div className="flex shrink-0 items-center" aria-hidden>
+      {usps.map((u, i) => {
+        const Icoon = ICOON[u.icoon] ?? Truck;
+        return (
+          <span key={`${u.titel}-${i}`} className="flex shrink-0 items-center gap-3.5 px-7 sm:px-10">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bos text-white">
+              <Icoon className="h-[20px] w-[20px] stroke-current" />
+            </span>
+            <span className="whitespace-nowrap">
+              <span className="display-500 block text-[16px]">{u.titel}</span>
+              <span className="mt-0.5 block text-[13px] text-mute">{u.tekst}</span>
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <section
+      aria-label="Onze service"
+      className="rail-hold relative mt-16 overflow-hidden border-y border-line bg-zand py-6 sm:mt-24"
+    >
+      <div className="rail" style={{ ["--dur" as string]: "46s" }}>
+        {helft}
+        {helft}
+      </div>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-zand to-transparent"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-zand to-transparent"
+      />
+      <ul className="sr-only">
+        {usps.map((u) => (
+          <li key={u.titel}>
+            {u.titel}. {u.tekst}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ------------------------------------------------- ronde categorietegels */
 
 export function RondeCats({
@@ -173,7 +226,7 @@ function Tegel({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
-      className={breed ? "sm:col-span-2" : ""}
+      className={breed ? "sm:col-span-2 lg:col-span-3" : ""}
     >
       <Link
         ref={ref}
@@ -181,7 +234,7 @@ function Tegel({
         className="group relative block overflow-hidden rounded-2xl"
       >
         <span
-          className={`shot dark block ${breed ? "aspect-[16/9] sm:aspect-[21/8]" : "aspect-[4/5] sm:aspect-[3/2]"}`}
+          className={`shot dark block ${breed ? "aspect-[16/9] sm:aspect-[25/8]" : "aspect-square"}`}
           data-label={b.label}
         >
           <motion.img
@@ -193,7 +246,15 @@ function Tegel({
           />
         </span>
 
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos/90 via-bos/20 to-transparent" />
+        {/* Alleen de onderrand donker maken. Een verloop dat tot halverwege
+            doorloopt legt een groene waas over de hele productfoto. */}
+        <span
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(12,43,32,.92) 0%, rgba(12,43,32,.45) 20%, rgba(12,43,32,0) 46%)",
+          }}
+        />
 
         <span className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 sm:inset-x-6 sm:bottom-5">
           <span>
@@ -219,9 +280,9 @@ function Tegel({
   );
 }
 
-/** De afdelingen als bento: de belangrijkste over de volle breedte, de rest
- *  eronder in een raster van twee bij twee. Zo valt meteen op waar de winkel
- *  het zwaartepunt legt, in plaats van zes even grote vakken naast elkaar. */
+/** De afdelingen, in dezelfde indeling als de winkel zelf aanhoudt: de
+ *  herenbanner over de volle breedte, daaronder zes vierkante tegels in drie
+ *  kolommen. Op een telefoon worden dat er twee naast elkaar. */
 export function Afdelingen({
   items,
   eyebrow,
@@ -238,9 +299,9 @@ export function Afdelingen({
     <section className="wrap pt-16 sm:pt-24">
       <SectieKop eyebrow={eyebrow} kop={kop} className="mb-7" />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Tegel b={breed} breed i={0} />
-        {rest.slice(0, 4).map((b, n) => (
+        {rest.slice(0, 6).map((b, n) => (
           <Tegel key={b.slug + b.label} b={b} i={n + 1} />
         ))}
       </div>

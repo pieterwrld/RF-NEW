@@ -24,7 +24,6 @@ const SPRING = { type: "spring" as const, stiffness: 420, damping: 36 };
 export default function BuyPanel({ p }: { p: BuyInfo }) {
   const [size, setSize] = useState<string | null>(p.sizes.length === 1 ? p.sizes[0] : null);
   const [warn, setWarn] = useState(false);
-  const [guide, setGuide] = useState(false);
   const [stuck, setStuck] = useState(false);
   const btnRef = useRef<HTMLDivElement>(null);
   const { add, setOpen } = useCart();
@@ -71,13 +70,6 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
                 {sizeLabel}
                 {size && <span className="ml-1.5 text-mute">{size}</span>}
               </p>
-              <button
-                type="button"
-                onClick={() => setGuide(true)}
-                className="text-[12px] text-mute underline underline-offset-2 hover:text-ink"
-              >
-                Maattabel
-              </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {p.sizes.map((s) => (
@@ -120,16 +112,17 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
           type="button"
           onClick={buy}
           disabled={!p.inStock}
-          className="mt-6 grid h-[56px] w-full place-items-center rounded-full bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute"
+          className="mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-full bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute"
         >
-          {p.inStock ? "In winkelwagen" : "Uitverkocht"}
+          <span>{p.inStock ? "Toevoegen aan winkelwagen" : "Uitverkocht"}</span>
+          {p.inStock && <span className="tnum opacity-80">{euro(p.price)}</span>}
         </button>
 
         <ul className="mt-6 space-y-2 text-[13px] text-mute">
           {[
             "Voor 17:00 besteld, morgen in huis",
             "Gratis verzending vanaf €250",
-            "14 dagen bedenktijd",
+            "14 dagen retour",
           ].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <Check className="h-4 w-4 shrink-0 stroke-bos" />
@@ -169,79 +162,6 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
         )}
       </AnimatePresence>
 
-      {/* ---------------- maattabel ---------------- */}
-      <AnimatePresence>
-        {guide && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setGuide(false)}
-              className="fixed inset-0 z-[80] bg-black/35"
-            />
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={SPRING}
-              role="dialog"
-              aria-label="Maattabel"
-              className="fixed inset-y-0 right-0 z-[81] flex w-[min(460px,94vw)] flex-col bg-white"
-            >
-              <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
-                <p className="text-[15px] font-semibold">Maattabel</p>
-                <button
-                  type="button"
-                  onClick={() => setGuide(false)}
-                  aria-label="Sluiten"
-                  className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/5"
-                >
-                  <Close />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto px-5 py-6">
-                <p className="text-[14px] text-mute">
-                  De artikelen vallen op maat. Twijfel je tussen twee maten, neem dan de grotere.
-                </p>
-                <table className="mt-5 w-full border-collapse text-[13px]">
-                  <thead>
-                    <tr className="border-b border-line text-left">
-                      <th className="py-2 font-medium">Maat</th>
-                      <th className="py-2 font-medium">Borst</th>
-                      <th className="py-2 font-medium">Lengte</th>
-                    </tr>
-                  </thead>
-                  <tbody className="tnum text-mute">
-                    {[
-                      ["S", "96 cm", "68 cm"],
-                      ["M", "102 cm", "70 cm"],
-                      ["L", "108 cm", "72 cm"],
-                      ["XL", "114 cm", "74 cm"],
-                      ["XXL", "120 cm", "76 cm"],
-                    ].map((r) => (
-                      <tr key={r[0]} className="border-b border-line">
-                        <td className="py-2.5 font-medium text-ink">{r[0]}</td>
-                        <td className="py-2.5">{r[1]}</td>
-                        <td className="py-2.5">{r[2]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="mt-6 text-[13px] text-mute">
-                  Kom je er niet uit? Mail ons, dan kijken we met je mee.
-                </p>
-                <a
-                  href="mailto:support@ryanfashionshop.com"
-                  className="mt-4 inline-grid h-12 place-items-center rounded-full border border-line px-6 text-[14px] font-medium transition hover:border-bos"
-                >
-                  Stel je vraag
-                </a>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </>
   );
 }

@@ -15,7 +15,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CardData } from "@/lib/catalog";
 import ProductRail from "./ProductRail";
 import Reveal from "./Reveal";
@@ -31,18 +31,29 @@ const ALLES = "alles";
 export default function Collecties({
   pool,
   cats,
+  beelden,
   eyebrow,
   kop,
   lead,
 }: {
   pool: PoolItem[];
   cats: CatTab[];
+  /** merknaam -> foto, voor de merkkaarten */
+  beelden: Record<string, string>;
   eyebrow: string;
   kop: string;
   lead: string;
 }) {
   const [cat, setCat] = useState(ALLES);
   const [merk, setMerk] = useState<string | null>(null);
+  const merkBaan = useRef<HTMLDivElement>(null);
+
+  const schuif = (dir: 1 | -1) => {
+    const el = merkBaan.current;
+    if (!el) return;
+    const kaart = el.firstElementChild as HTMLElement | null;
+    el.scrollBy({ left: (kaart ? kaart.offsetWidth + 10 : 280) * 3 * dir, behavior: "smooth" });
+  };
 
   /* Eerst op afdeling, want dat bepaalt welke merken er nog toe doen. */
   const inCat = useMemo(
@@ -116,55 +127,99 @@ export default function Collecties({
       </Reveal>
 
       {/* ------------------------------------------------------------ merken
-          Dunner vormgegeven dan de afdelingen, zodat je ziet dat dit de
-          tweede stap is en niet een tweede keuze van hetzelfde soort. */}
-      <Reveal className="mt-3 border-t border-line pt-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <span className="micro mr-1 text-mute-2">Merk</span>
-
-          <AnimatePresence mode="popLayout">
-            {merken.map((m) => {
-              const aan = m.naam === merk;
-              return (
-                <motion.button
-                  key={m.naam}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.3, ease: EASE }}
-                  type="button"
-                  onClick={() => setMerk(aan ? null : m.naam)}
-                  aria-pressed={aan}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[12.5px] transition ${
-                    aan
-                      ? "border-bos bg-bos/[0.07] font-semibold text-bos"
-                      : "border-line text-mute hover:border-bos/40 hover:text-ink"
-                  }`}
-                >
-                  {m.naam}
-                  <span className="tnum ml-1.5 text-[11px] opacity-45">{m.aantal}</span>
-                </motion.button>
-              );
-            })}
-          </AnimatePresence>
-
+          Een eigen blok met een schuifbare rij merkkaarten. Een merk kiezen
+          is daarmee een even grote stap als een afdeling kiezen, en je ziet
+          meteen waar het merk voor staat in plaats van alleen de naam. */}
+      <Reveal className="mt-4 rounded-2xl border border-line bg-surf-2/60 p-4 sm:p-5">
+        <div className="mb-3.5 flex items-center justify-between gap-4">
+          <p className="micro text-mute">Shop per merk</p>
           <AnimatePresence>
             {merk && (
               <motion.button
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: "auto" }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.25, ease: EASE }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 type="button"
                 onClick={() => setMerk(null)}
-                className="ml-1 flex shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap text-[12px] font-medium text-mute hover:text-ink"
+                className="flex items-center gap-1.5 text-[12.5px] font-medium text-mute hover:text-ink"
               >
                 <Close className="h-3.5 w-3.5 stroke-current" />
-                wissen
+                Filter wissen
               </motion.button>
             )}
           </AnimatePresence>
+        </div>
+
+        <div className="relative">
+          <div
+            ref={merkBaan}
+            className="no-bar -mx-1 flex gap-2.5 overflow-x-auto scroll-pl-1 px-1 pb-1"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {merken.map((m) => {
+                const aan = m.naam === merk;
+                return (
+                  <motion.button
+                    key={m.naam}
+                    layout
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={{ duration: 0.32, ease: EASE }}
+                    type="button"
+                    onClick={() => setMerk(aan ? null : m.naam)}
+                    aria-pressed={aan}
+                    className="group w-[116px] shrink-0 text-left sm:w-[132px]"
+                  >
+                    <span
+                      className={`shot block aspect-square overflow-hidden rounded-xl transition duration-300 ${
+                        aan ? "ring-2 ring-bos ring-offset-2 ring-offset-surf-2" : ""
+                      }`}
+                      data-label={m.naam}
+                    >
+                      {beelden[m.naam] && (
+                        <img
+                          src={beelden[m.naam]}
+                          alt=""
+                          loading="lazy"
+                          className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.07]"
+                        />
+                      )}
+                    </span>
+                    <span
+                      className={`display-500 mt-2 block truncate text-[13px] ${
+                        aan ? "text-bos" : "text-ink"
+                      }`}
+                    >
+                      {m.naam}
+                    </span>
+                    <span className="tnum block text-[11.5px] text-mute">
+                      {m.aantal} {m.aantal === 1 ? "artikel" : "artikelen"}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => schuif(-1)}
+              aria-label="Vorige merken"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line transition hover:border-bos"
+            >
+              <Arrow className="h-4 w-4 rotate-180 stroke-current" />
+            </button>
+            <button
+              type="button"
+              onClick={() => schuif(1)}
+              aria-label="Volgende merken"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line transition hover:border-bos"
+            >
+              <Arrow className="h-4 w-4 stroke-current" />
+            </button>
+          </div>
         </div>
       </Reveal>
 

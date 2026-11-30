@@ -3,20 +3,21 @@ import { notFound } from "next/navigation";
 import Gallery from "@/components/Gallery";
 import BuyPanel from "@/components/BuyPanel";
 import Accordion from "@/components/Accordion";
-import ProductRail from "@/components/ProductRail";
+import Collecties, { type CatTab, type PoolItem } from "@/components/Collecties";
 import Seen from "@/components/Seen";
 import Reveal from "@/components/Reveal";
 import Trust from "@/components/Trust";
+import TikTok from "@/components/TikTok";
 import {
   GeenAntwoord,
-  MaatHulp,
-  OverOns,
-  TrustRij,
+  TrustpilotBalk,
+  UspLijst,
   Voorraad,
   VRAGEN,
   VragenKop,
 } from "@/components/ProductExtra";
-import { content, getCatalog, relatedTo, toCard } from "@/lib/catalog";
+import { content, getCatalog, merkTegels, toCard, type Product } from "@/lib/catalog";
+import { getTikTok } from "@/lib/tiktok";
 import { discount, euro, stripBrand } from "@/lib/format";
 
 export const dynamicParams = true;
@@ -34,19 +35,54 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: `${p.brand} ${stripBrand(p.name, p.brand)}`.trim() };
 }
 
+/** Categorieën die eerder een etiket zijn dan een afdeling; die horen niet
+ *  als tabblad onder een product. */
+const LABELS = new Set(["nieuw", "bestsellers", "sale", "kleding", "accessories"]);
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { products, facets } = await getCatalog();
+  const [{ products, facets }, tiktok, merken] = await Promise.all([
+    getCatalog(),
+    getTikTok(),
+    merkTegels(16),
+  ]);
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
 
   const titel = stripBrand(p.name, p.brand);
   const off = discount(p.regular, p.price);
-  const zelfdeMerk = products.filter((x) => x.brand === p.brand && x.id !== p.id).slice(0, 10);
-  const meer = relatedTo(products, p, 10);
   const cat = p.catNames.find((c) => !["Nieuw", "Bestsellers", "Sale"].includes(c));
   const catSlug = p.cats[p.catNames.indexOf(cat ?? "")] ?? p.cats[0];
-  const sfeer = content.lifestyle[p.id % content.lifestyle.length];
+
+  const merkBeeld: Record<string, string> = {};
+  for (const m of merken) if (m.img) merkBeeld[m.name] = m.img;
+
+  /* ------------------------------------------------------- ook interessant
+     Dezelfde filterbare sectie als op de homepage, maar met een vijver die
+     om dit artikel heen is gebouwd: eerst de categorieën waar het zelf in
+     zit, dan hetzelfde merk, dan de rest van de afdeling. */
+  const vijver = new Map<number, PoolItem>();
+  const neem = (lijst: Product[], n: number) => {
+    for (const x of lijst.slice(0, n)) {
+      if (x.id !== p.id && !vijver.has(x.id)) vijver.set(x.id, { ...toCard(x), cats: x.cats });
+    }
+  };
+
+  const opVoorraad = products.filter((x) => x.inStock && x.id !== p.id);
+  const eigenCats = p.cats.filter((c) => !LABELS.has(c));
+
+  const catTabs: CatTab[] = [];
+  for (const c of eigenCats) {
+    const naam = facets.cats.find((f) => f.slug === c)?.name;
+    const lijst = opVoorraad.filter((x) => x.cats.includes(c));
+    if (!naam || lijst.length < 4) continue;
+    catTabs.push({ slug: c, label: naam });
+    neem(lijst, 14);
+  }
+  if (p.brand) neem(opVoorraad.filter((x) => x.brand === p.brand), 14);
+  for (const b of facets.brands.slice(0, 8)) {
+    neem(opVoorraad.filter((x) => x.brand === b.name), 6);
+  }
 
   return (
     <div className="pt-[calc(var(--bar-h)+20px)]">
@@ -74,10 +110,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
           {/* ------------------------------------------------------ koopblok */}
           <div className="lg:sticky lg:top-[calc(var(--bar-h)+24px)]">
+            <TrustpilotBalk
+              rating={content.shop.rating}
+              customers={content.shop.customers}
+            />
+
             {p.brand && (
               <Link
                 href={`/collectie?brand=${encodeURIComponent(p.brand)}`}
-                className="micro text-mute hover:text-bos"
+                className="micro mt-5 inline-block text-mute hover:text-bos"
               >
                 {p.brand}
               </Link>
@@ -101,7 +142,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </p>
             )}
 
-            <Voorraad inStock={p.inStock} maten={p.sizes.length} />
+            <Voorraad inStock={p.inStock} lowStock={p.lowStock} />
 
             <BuyPanel
               p={{
@@ -118,16 +159,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               }}
             />
 
-            <TrustRij />
+            <UspLijst usps={content.usps} />
 
-            {/* Dicht bij openen: wie de beschrijving wil, klapt hem open.
-                Een halve regel tekst die automatisch openstaat leest als een
-                gat in de pagina. */}
             <div className="mt-7">
               <Accordion
                 panels={[
                   {
-                    title: "Beschrijving",
+                    title: "Productinformatie",
                     body: (
                       <>
                         <p>
@@ -141,7 +179,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                           <dd>{p.catNames.slice(0, 3).join(", ")}</dd>
                           {p.sizes.length > 0 && (
                             <>
-                              <dt className="text-mute">Maten</dt>
+                              <dt className="text-mute">Beschikbare maten</dt>
                               <dd>{p.sizes.join(", ")}</dd>
                             </>
                           )}
@@ -155,14 +193,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     title: "Maat en pasvorm",
                     body: (
                       <p>
-                        Dit artikel valt op maat. Zit je tussen twee maten in, neem dan de grotere.
-                        Twijfel je nog, stuur dan een bericht via WhatsApp met je lengte en
-                        gewicht, dan denken we mee.
+                        Dit artikel valt op maat. Zit je tussen twee maten in, kies dan de grotere
+                        maat. Twijfel je? Mail ons je lengte en gewicht, dan adviseren wij je.
                       </p>
                     ),
                   },
                   {
-                    title: "Verzending",
+                    title: "Verzending en levering",
                     body: (
                       <ul className="space-y-1.5">
                         <li>Voor 17:00 uur besteld op werkdagen is de volgende werkdag in huis.</li>
@@ -172,10 +209,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     ),
                   },
                   {
-                    title: "Retour en garantie",
+                    title: "Retourneren en garantie",
                     body: (
                       <ul className="space-y-1.5">
-                        <li>14 dagen bedenktijd, mits ongedragen en met labels.</li>
+                        <li>14 dagen retourrecht, mits ongedragen en met labels.</li>
                         <li>Garantie geldt bij fabricagefouten.</li>
                         <li>Slijtage en verkeerd gebruik vallen buiten de garantie.</li>
                       </ul>
@@ -188,33 +225,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      {/* --------------------------------------------------- meer van dit merk */}
-      {zelfdeMerk.length > 0 && (
-        <section className="wrap pt-20 sm:pt-28">
-          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="display text-[clamp(1.6rem,3.6vw,2.5rem)]">Meer van {p.brand}</h2>
-            <Link
-              href={`/collectie?brand=${encodeURIComponent(p.brand)}`}
-              className="pb-1 text-[13px] font-semibold text-bos"
-            >
-              <span className="ul-draw">Alles van {p.brand}</span>
-            </Link>
-          </Reveal>
-          <ProductRail items={zelfdeMerk.map(toCard)} />
-        </section>
+      {/* ------------------------------------------------------ ook bekeken */}
+      {vijver.size > 0 && (
+        <Collecties
+          pool={[...vijver.values()]}
+          cats={catTabs}
+          beelden={merkBeeld}
+          eyebrow="Misschien ook iets voor jou"
+          kop="Anderen bekeken ook"
+          lead="Vergelijkbare artikelen uit dezelfde categorie en van hetzelfde merk."
+        />
       )}
 
-      {/* ---------------------------------------------------------- maak het af */}
-      {meer.length > 0 && (
-        <section className="wrap pt-20 sm:pt-28">
-          <Reveal className="mb-8">
-            <h2 className="display text-[clamp(1.6rem,3.6vw,2.5rem)]">Maak het af</h2>
-          </Reveal>
-          <ProductRail items={meer.map(toCard)} />
-        </section>
+      {tiktok && (
+        <TikTok
+          p={tiktok}
+          eyebrow={content.secties.tiktok.eyebrow}
+          kop={content.secties.tiktok.kop}
+          lead={content.secties.tiktok.lead ?? ""}
+        />
       )}
-
-      <MaatHulp />
 
       <Trust
         reviews={content.reviews}
@@ -222,16 +252,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         customers={content.shop.customers}
       />
 
-      <OverOns
-        foto={sfeer}
-        artikelen={products.length}
-        merken={facets.brands.length}
-        rating={content.shop.rating}
-        customers={content.shop.customers}
-      />
-
       {/* ------------------------------------------------------------- vragen */}
-      <section className="wrap pt-20 sm:pt-28">
+      <section className="wrap pt-16 sm:pt-24">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
           <Reveal>
             <VragenKop />

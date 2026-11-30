@@ -261,7 +261,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                 {/* ------------------------------------------- maak het af */}
                 {lines.length > 0 && extra.length > 0 && (
                   <div className="py-5">
-                    <p className="micro mb-3 text-mute">Maak het af</p>
+                    <p className="micro mb-3 text-mute">Vaak samen gekocht</p>
                     <ul className="space-y-2.5">
                       {extra.map((s) => {
                         const titel = stripBrand(s.name, s.brand);

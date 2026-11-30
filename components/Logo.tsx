@@ -27,12 +27,12 @@ export default function Logo({ size = 34, tagline = false, className = "" }: Pro
           fontFamily: "var(--font-display)",
           fontVariationSettings: '"wdth" 125',
           fontSize: size,
+          fontWeight: 800,
           letterSpacing: "-0.018em",
           lineHeight: 0.86,
         }}
       >
-        <span style={{ fontWeight: 800 }}>RYAN</span>
-        <span style={{ fontWeight: 300 }}>FASHION</span>
+        RYANFASHION
       </span>
 
       {tagline && (

@@ -73,11 +73,10 @@ export default function Footer({
         <div className="grid gap-10 border-b border-white/12 py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <div>
             <h2 className="display max-w-[20ch] text-[clamp(1.55rem,3.4vw,2.3rem)]">
-              Weet het eerst, koop het eerst
+              Meld je aan voor de nieuwsbrief
             </h2>
             <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/65">
-              De beste stukken zijn binnen een dag weg. Laat je mail achter en je hoort het zodra
-              er iets binnenkomt in jouw maat.
+              Ontvang als eerste bericht over nieuwe collecties, exclusieve drops en kortingsacties.
             </p>
           </div>
 
@@ -115,7 +114,7 @@ export default function Footer({
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.15fr_repeat(4,minmax(0,1fr))]">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label="Ryanfashion, naar de homepage" className="inline-block">
-              <Logo size={30} tagline />
+              <Logo size={30} />
             </Link>
             <p className="mt-6 max-w-[30ch] text-[14px] leading-relaxed text-white/55">
               Merkkleding uit eigen voorraad. Wat je hier ziet ligt in het magazijn en gaat

@@ -32,6 +32,7 @@ const FIELDS = [
   "brands",
   "attributes",
   "is_in_stock",
+  "low_stock_remaining",
   "on_sale",
   "short_description",
   "variations",
@@ -52,6 +53,10 @@ export type Product = {
   sizes: string[];
   sizeKind: string;
   inStock: boolean;
+  /** Alleen gevuld als WooCommerce zelf een restaantal meldt. Blijft het
+   *  null, dan tonen we geen aantal: een verzonnen voorraadmelding hoort
+   *  niet op een productpagina. */
+  lowStock: number | null;
   desc: string;
 };
 
@@ -81,6 +86,7 @@ type WooProduct = {
   attributes?: WooAttr[];
   variations?: WooVariation[];
   is_in_stock?: boolean;
+  low_stock_remaining?: number | null;
   short_description?: string;
 };
 
@@ -176,6 +182,7 @@ function shape(p: WooProduct): Product | null {
     sizes,
     sizeKind: sized?.name ?? "",
     inStock: p.is_in_stock !== false,
+    lowStock: typeof p.low_stock_remaining === "number" ? p.low_stock_remaining : null,
     desc: strip(p.short_description),
   };
 }
@@ -278,6 +285,7 @@ function unpack(r: Spare): Product {
     slug,
     name,
     brand,
+    lowStock: null,
     cats: [cat, "heren"],
     catNames: [cat[0].toUpperCase() + cat.slice(1), "Heren"],
     price,

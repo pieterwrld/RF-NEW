@@ -3,10 +3,9 @@
 /* ==========================================================================
    Over ons.
 
-   Hier stond eerst een zin over etalages op de P.C. Hooftstraat. Die ging
-   over een andere winkel en zei niets over deze. Nu staat er wat de winkel
-   zelf zegt, en eronder vier punten die je als klant merkt, elk met een
-   eigen icoon.
+   Kort stuk over de winkel, met een foto ernaast. De vier servicepunten
+   stonden hier eerst onder, maar die lopen nu als band direct onder deze
+   sectie, zodat de beoordelingen een half scherm eerder in beeld komen.
 
    De foto loopt bij het scrollen iets uit de pas met de tekst. Dat geeft
    diepte zonder dat er iets beweegt wat niet hoeft.
@@ -15,18 +14,11 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { Usp } from "@/lib/catalog";
 import SectieKop from "./SectieKop";
-import { Arrow, Lock, Retour, Support, Truck } from "./icons";
+import { Arrow } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const ICOON: Record<string, (p: { className?: string }) => React.ReactElement> = {
-  truck: Truck,
-  lock: Lock,
-  retour: Retour,
-  support: Support,
-};
 
 export default function Over({
   kop,
@@ -34,14 +26,12 @@ export default function Over({
   tekst,
   slot,
   foto,
-  usps,
 }: {
   kop: { dun: string; vet: string };
   lead: string;
   tekst: string;
   slot: string;
   foto: string;
-  usps: Usp[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [bad, setBad] = useState(false);
@@ -106,29 +96,6 @@ export default function Over({
         </div>
       </div>
 
-      {/* --------------------------------------------------------- de punten */}
-      <ul className="mt-16 grid gap-x-8 gap-y-10 border-t border-line pt-12 sm:grid-cols-2 lg:grid-cols-4">
-        {usps.map((u, i) => {
-          const Icoon = ICOON[u.icoon] ?? Truck;
-          return (
-            <motion.li
-              key={u.titel}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.6, ease: EASE, delay: i * 0.08 }}
-            >
-              <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-bos/[0.07] text-bos">
-                <Icoon className="h-[23px] w-[23px] stroke-current" />
-              </span>
-              <p className="display-500 text-[18px]">{u.titel}</p>
-              <p className="mt-1.5 max-w-[32ch] text-[14px] leading-relaxed text-mute">
-                {u.tekst}
-              </p>
-            </motion.li>
-          );
-        })}
-      </ul>
     </section>
   );
 }

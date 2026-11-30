@@ -21,56 +21,56 @@
   },
   "over": {
     "kop": {
-      "dun": "Wij zijn",
+      "dun": "Over",
       "vet": "Ryanfashion"
     },
-    "lead": "Bij Ryanfashion draait het niet alleen om kleding, maar om zelfvertrouwen, klasse en identiteit.",
-    "tekst": "Wat begon als een handvol stukken die we zelf wilden dragen, is uitgegroeid tot een vaste voorraad merkkleding die klaarligt in het magazijn. Geen wachttijd van weken, geen verrassingen bij de deur. Je ziet wat je krijgt, en je krijgt wat je ziet.",
+    "lead": "Ryanfashion staat voor merkkleding die er goed uitziet en goed zit, voor een eerlijke prijs.",
+    "tekst": "Wij selecteren onze collectie zelf, van vaste jassen en knitwear tot sneakers en accessoires. Alles wat je op de site ziet is op voorraad en wordt snel verzonden.",
     "slot": "Kwaliteit die je ziet en voelt.",
     "foto": "https://ryanfashionshop.com/wp-content/uploads/2026/10/67c3508b-994e-4a92-86b9-0747d560e3b6.webp"
   },
   "usps": [
     {
       "icoon": "truck",
-      "titel": "Snelle levering",
-      "tekst": "Voor 17:00 besteld op werkdagen, dan gaat je pakket dezelfde dag de deur uit."
+      "titel": "Gratis verzending vanaf €250",
+      "tekst": "Voor 17:00 besteld op werkdagen is morgen in huis."
     },
     {
       "icoon": "lock",
       "titel": "Veilig betalen",
-      "tekst": "Af te rekenen met iDEAL, Bancontact, Klarna of creditcard. Altijd via een beveiligde verbinding."
+      "tekst": "iDEAL, Bancontact, Klarna, creditcard en PayPal."
     },
     {
       "icoon": "retour",
-      "titel": "14 dagen garantie",
-      "tekst": "Past het niet of valt het tegen, dan stuur je het ongedragen binnen veertien dagen terug."
+      "titel": "14 dagen retour",
+      "tekst": "Ongedragen en met labels retourneren binnen veertien dagen."
     },
     {
       "icoon": "support",
-      "titel": "Altijd bereikbaar",
-      "tekst": "Een vraag over de maat of je bestelling? Je krijgt antwoord van iemand die de voorraad kent."
+      "titel": "Klantenservice",
+      "tekst": "Dagelijks bereikbaar van 9:00 tot 22:00 voor al je vragen."
     }
   ],
   "stappen": [
     {
       "icoon": "hanger",
-      "titel": "Kies je stuk",
-      "tekst": "Alles op de site ligt in het magazijn. Staat een maat erbij, dan is die er ook echt."
+      "titel": "Kies je artikel",
+      "tekst": "Alles op de site is op voorraad. Getoonde maten zijn direct leverbaar."
     },
     {
       "icoon": "clock",
       "titel": "Bestel voor 17:00",
-      "tekst": "Op werkdagen pakken we je bestelling dezelfde middag nog in."
+      "tekst": "Op werkdagen verzenden wij je bestelling dezelfde dag."
     },
     {
       "icoon": "truck",
       "titel": "Morgen in huis",
-      "tekst": "Je krijgt een track en trace, zodat je weet waar het pakket is."
+      "tekst": "Je ontvangt een track en trace zodra het pakket onderweg is."
     },
     {
       "icoon": "retour",
-      "titel": "Niet goed, terug",
-      "tekst": "Veertien dagen bedenktijd. Ongedragen retour, zonder gedoe."
+      "titel": "14 dagen retour",
+      "tekst": "Niet tevreden? Stuur het ongedragen retour binnen veertien dagen."
     }
   ],
   "marquee": [
@@ -84,7 +84,7 @@
     },
     {
       "icoon": "ster",
-      "tekst": "Uitstekend beoordeeld op Trustpilot"
+      "tekst": "4,9 op Trustpilot"
     },
     {
       "icoon": "lock",
@@ -92,11 +92,11 @@
     },
     {
       "icoon": "retour",
-      "tekst": "14 dagen bedenktijd"
+      "tekst": "14 dagen retour"
     },
     {
       "icoon": "doos",
-      "tekst": "Alles uit eigen voorraad"
+      "tekst": "Alles op voorraad"
     }
   ],
   "payments": [
@@ -111,25 +111,25 @@
     {
       "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5808.jpg",
       "eyebrow": "Herfst winter",
-      "titel": "Klaar voor de kou",
-      "sub": "Jassen, knitwear en setjes die je de hele winter doordragen. Uit eigen voorraad, dus morgen in huis.",
+      "titel": "De winterjassen zijn binnen",
+      "sub": "Jassen, knitwear en sets voor het koude seizoen. Shop de nieuwe collectie heren.",
       "cta": "Shop heren",
       "href": "/collectie?cat=heren"
     },
     {
       "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg",
       "eyebrow": "Dames",
-      "titel": "Statement voor haar",
-      "sub": "Van tassen tot tailoring. De stukken waar je op straat op wordt aangesproken.",
+      "titel": "Nieuw voor dames",
+      "sub": "Tassen, accessoires en kleding van de merken die je kent.",
       "cta": "Shop dames",
       "href": "/collectie?cat=dames"
     },
     {
       "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5807.jpg",
-      "eyebrow": "Net binnen",
-      "titel": "Vers uit de doos",
-      "sub": "De nieuwste binnenkomst ligt klaar in het magazijn. Op is op, en de beste maten gaan het eerst.",
-      "cta": "Shop nieuw",
+      "eyebrow": "New Arrivals",
+      "titel": "Net binnengekomen",
+      "sub": "De nieuwste stukken uit onze collectie, met de populairste maten als eerste weg.",
+      "cta": "Shop New Arrivals",
       "href": "/collectie?cat=nieuw"
     }
   ],
@@ -175,47 +175,43 @@
   ],
   "secties": {
     "collectie": {
-      "eyebrow": "De collectie",
-      "kop": "Wat er nu ligt",
-      "lead": "Kies een afdeling, of ga meteen op het merk af. Je maat kies je op de kaart zelf."
+      "eyebrow": "Shop de collectie",
+      "kop": "New Arrivals",
+      "lead": "De nieuwste binnenkomst. Filter op categorie of merk en kies je maat direct op de kaart."
     },
     "cirkels": {
-      "eyebrow": "Shop per categorie",
-      "kop": "Door de rekken"
+      "eyebrow": "Categorieën",
+      "kop": "Shop per categorie"
     },
     "afdelingen": {
-      "eyebrow": "De afdelingen",
-      "kop": "Begin bij je eigen hoek"
+      "eyebrow": "Afdelingen",
+      "kop": "Shop per afdeling"
     },
     "tiktok": {
       "eyebrow": "TikTok",
-      "kop": "Zo valt het in het echt",
-      "lead": "Elke drop komt eerst op TikTok. Daar zie je de stof, de pasvorm en hoe het valt."
+      "kop": "Volg ons op TikTok",
+      "lead": "Nieuwe drops en styling eerst op TikTok. Zo zie je de pasvorm en de stof voordat je bestelt."
     },
     "stappen": {
-      "eyebrow": "Zo gaat het",
-      "kop": "Van bestellen tot aan je deur",
-      "lead": "Niets ligt in een ver magazijn te wachten. Wat je hier ziet staat hier, en gaat vandaag nog mee."
+      "eyebrow": "Service",
+      "kop": "Zo werkt het",
+      "lead": "Van bestellen tot bezorging. Duidelijk geregeld, zonder verrassingen."
     },
     "bestsellers": {
-      "eyebrow": "Het loopt hard",
-      "kop": "Waar iedereen op afkomt"
+      "eyebrow": "Populair",
+      "kop": "Bestsellers"
     },
     "sale": {
       "eyebrow": "Afgeprijsd",
-      "kop": "Nu goedkoper dan gisteren",
-      "lead": "Alleen stukken waar de oude prijs echt hoger lag."
+      "kop": "Sale",
+      "lead": "Geselecteerde stukken met korting. Op = op."
     }
   },
   "banners": [
     {
       "slug": "heren",
-      "label": "Shop heren"
-    },
-    {
-      "slug": "dames",
-      "label": "Shop dames",
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg"
+      "label": "Shop heren",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg"
     },
     {
       "slug": "sneakers",
@@ -223,13 +219,26 @@
       "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/52.jpg"
     },
     {
+      "slug": "t-shirts",
+      "label": "T-shirts"
+    },
+    {
+      "slug": "accessoires",
+      "label": "Accessoires",
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/ChatGPT-Image-16-jun-2025-00_51_45.jpg"
+    },
+    {
       "slug": "jassen",
       "label": "Jassen",
       "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/macmillan-parka-grey.webp"
     },
     {
-      "slug": "accessoires",
-      "label": "Accessoires"
+      "slug": "sets",
+      "label": "Setjes"
+    },
+    {
+      "slug": "broeken",
+      "label": "Broeken"
     }
   ],
   "reviews": [
