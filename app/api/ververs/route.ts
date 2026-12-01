@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
@@ -19,19 +20,38 @@ import { NextResponse } from "next/server";
       een prijswijziging binnen seconden zichtbaar. Dat is een instelling
       in de beheerschermen; er hoeft niets aan de site zelf te veranderen.
 
-   Beveiligd met een geheim in de URL of de header, zodat niet iedereen
-   onze cache kan leegtrekken. Staat het geheim niet ingesteld, dan
-   weigert dit adres dienst in plaats van open te staan.
+   Over het geheim: WooCommerce stuurt dat niet mee als tekst. Het
+   ondertekent de inhoud ermee en zet die handtekening in de kop
+   `x-wc-webhook-signature`, als HMAC-SHA256 in base64. Daarom kijken we
+   naar die handtekening en niet naar een geheim in de URL. Dat is ook
+   veiliger: het geheim staat dan nergens in een adres of een logregel.
+
+   Met de hand aanroepen kan nog steeds met `?geheim=`, want dat is
+   makkelijk om te testen.
+
+   Staat er geen geheim ingesteld, dan weigert dit adres dienst in plaats
+   van open te staan.
    ========================================================================== */
 
 export const dynamic = "force-dynamic";
 
-function magHet(req: Request): boolean {
-  const geheim = process.env.VERVERS_GEHEIM;
-  if (!geheim) return false;
+function gelijk(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Met de hand: het geheim in de URL of in een eigen kop. */
+function magHandmatig(req: Request, geheim: string): boolean {
   const uitUrl = new URL(req.url).searchParams.get("geheim");
-  const uitHeader = req.headers.get("x-ververs-geheim");
-  return uitUrl === geheim || uitHeader === geheim;
+  const uitKop = req.headers.get("x-ververs-geheim");
+  return (!!uitUrl && gelijk(uitUrl, geheim)) || (!!uitKop && gelijk(uitKop, geheim));
+}
+
+/** Vanuit WooCommerce: de handtekening over de inhoud moet kloppen. */
+function magWebhook(handtekening: string, lijf: string, geheim: string): boolean {
+  const eigen = createHmac("sha256", geheim).update(lijf, "utf8").digest("base64");
+  return gelijk(handtekening, eigen);
 }
 
 function ververs() {
@@ -43,9 +63,26 @@ function ververs() {
   });
 }
 
-/** WooCommerce stuurt een webhook als POST. */
+/** WooCommerce stuurt een webhook als POST, ondertekend met het geheim. */
 export async function POST(req: Request) {
-  if (!magHet(req)) {
+  const geheim = process.env.VERVERS_GEHEIM;
+  if (!geheim) {
+    return NextResponse.json({ ok: false, reden: "geen geheim ingesteld" }, { status: 401 });
+  }
+
+  const handtekening = req.headers.get("x-wc-webhook-signature");
+  if (handtekening) {
+    const lijf = await req.text();
+    if (!magWebhook(handtekening, lijf, geheim)) {
+      return NextResponse.json({ ok: false, reden: "handtekening klopt niet" }, { status: 401 });
+    }
+    return ververs();
+  }
+
+  /* Zonder handtekening: dan moet het geheim in de URL staan. Zo blijft
+     met de hand aanroepen mogelijk, en werkt ook de proefaanroep die
+     WooCommerce doet als je de webhook opslaat. */
+  if (!magHandmatig(req, geheim)) {
     return NextResponse.json({ ok: false, reden: "geen toegang" }, { status: 401 });
   }
   return ververs();
@@ -53,7 +90,8 @@ export async function POST(req: Request) {
 
 /** Met de hand aanroepen kan ook, dat is makkelijker om te testen. */
 export async function GET(req: Request) {
-  if (!magHet(req)) {
+  const geheim = process.env.VERVERS_GEHEIM;
+  if (!geheim || !magHandmatig(req, geheim)) {
     return NextResponse.json({ ok: false, reden: "geen toegang" }, { status: 401 });
   }
   return ververs();

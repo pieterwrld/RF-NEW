@@ -16,7 +16,11 @@ import { cache } from "react";
 
 const BASE = "https://ryanfashionshop.com/wp-json/wc/store/v1";
 const MEDIA_HOST = "https://ryanfashionshop.com";
-const PAGES = 8;
+/* Hoeveel pagina's we maximaal ophalen. Dit is een noodrem, geen
+   instelling: hoeveel pagina's er echt zijn vraagt de code aan
+   WooCommerce zelf. Stond hier eerst een vaste 8, en toen de winkel over
+   de 800 artikelen ging vielen de laatste 56 stilletjes van de site. */
+const MAX_PAGINAS = 40;
 const PER_PAGE = 100;
 const TTL = 3600;
 
@@ -213,7 +217,7 @@ function shape(p: WooProduct): Product | null {
 
 /* -------------------------------------------------------------- ophalen */
 
-async function grab(page: number): Promise<WooProduct[]> {
+async function grab(page: number): Promise<{ rijen: WooProduct[]; paginas: number }> {
   const url = `${BASE}/products?per_page=${PER_PAGE}&page=${page}&_fields=${FIELDS}`;
   const res = await fetch(url, {
     next: { revalidate: TTL, tags: ["catalogus"] },
@@ -221,7 +225,13 @@ async function grab(page: number): Promise<WooProduct[]> {
   });
   if (!res.ok) throw new Error(`Store API gaf ${res.status} op pagina ${page}`);
   const json = await res.json();
-  return Array.isArray(json) ? json : [];
+  /* WooCommerce zegt in de kop hoeveel pagina's er zijn. Daarmee hoeven
+     we niet te gokken en groeit dit vanzelf mee met de winkel. */
+  const gemeld = Number(res.headers.get("x-wp-totalpages") ?? 0);
+  return {
+    rijen: Array.isArray(json) ? json : [],
+    paginas: Number.isFinite(gemeld) && gemeld > 0 ? gemeld : 1,
+  };
 }
 
 function build(list: Product[]) {
@@ -262,16 +272,44 @@ function build(list: Product[]) {
 /** Eén keer per render-pass, daarna uit de cache van Next. */
 export const getCatalog = cache(async () => {
   try {
-    const pages = await Promise.all(
-      Array.from({ length: PAGES }, (_, i) => grab(i + 1).catch(() => []))
+    /* Eerst één pagina, want die vertelt hoeveel er zijn. Daarna de rest
+       in één keer. */
+    const eerste = await grab(1);
+    const hoeveel = Math.min(eerste.paginas, MAX_PAGINAS);
+    /* Eén keer opnieuw proberen per pagina. Een hapering onderweg mag
+       geen producten laten verdwijnen: een pagina die stilletjes leeg
+       terugkomt haalt er zo zesenvijftig artikelen uit zonder dat iemand
+       het merkt. Lukt het na de tweede poging nog niet, dan zegt hij dat
+       in het log in plaats van te zwijgen. */
+    const metHerkansing = async (n: number): Promise<WooProduct[]> => {
+      for (let poging = 1; poging <= 2; poging++) {
+        try {
+          return (await grab(n)).rijen;
+        } catch (e) {
+          if (poging === 2) {
+            console.warn(`[catalogus] pagina ${n} kwam niet binnen, artikelen ontbreken:`, e);
+            return [];
+          }
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      }
+      return [];
+    };
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(0, hoeveel - 1) }, (_, i) => metHerkansing(i + 2))
     );
 
     const seen = new Map<number, Product>();
-    for (const page of pages) {
+    for (const page of [eerste.rijen, ...rest]) {
       for (const raw of page) {
         const p = shape(raw);
         if (p && !seen.has(p.id)) seen.set(p.id, p);
       }
+    }
+    if (eerste.paginas > MAX_PAGINAS) {
+      console.warn(
+        `[catalogus] WooCommerce meldt ${eerste.paginas} pagina's, we halen er ${MAX_PAGINAS}. Verhoog MAX_PAGINAS.`
+      );
     }
 
     if (seen.size < 20) throw new Error("te weinig producten terug van de Store API");
