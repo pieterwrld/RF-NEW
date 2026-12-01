@@ -41,16 +41,22 @@
 }
 
 :root {
-  --top-h: 34px;
-  --bar-h: 92px;
-  /* De volle kop: beoordelingsbalk plus hoofdbalk. Zodra er gescrold wordt
-     vouwt de bovenste weg en blijft alleen --bar-h over. */
-  --kop-h: calc(var(--top-h) + var(--bar-h));
+  /* Drie lagen boven de pagina:
+     --ann-h    de lopende aankondigingsbalk, vouwt weg bij scrollen
+     --bar-h    de hoofdbalk met woordmerk en navigatie
+     --trust-h  de beoordelingsbalk, die blijft altijd staan
+     --kop-h    alles bij elkaar, voor de ruimte onder de kop
+     --vast-h   wat er overblijft zodra je scrolt */
+  --ann-h: 34px;
+  --bar-h: 88px;
+  --trust-h: 34px;
+  --kop-h: calc(var(--ann-h) + var(--bar-h) + var(--trust-h));
+  --vast-h: calc(var(--bar-h) + var(--trust-h));
   --gut: clamp(1rem, 4vw, 3.25rem);
 }
 
 @media (max-width: 1023px) {
-  :root { --top-h: 30px; --bar-h: 72px; }
+  :root { --ann-h: 30px; --bar-h: 64px; --trust-h: 30px; }
 }
 
 * { box-sizing: border-box; }

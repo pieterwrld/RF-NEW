@@ -18,19 +18,45 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { NAV, href as catHref, type NavTop } from "@/lib/nav";
 import Logo from "./Logo";
-import { Bag, Chevron, Close, Menu, Search, TrustStar, User } from "./icons";
+import {
+  Bag,
+  Chevron,
+  Clock,
+  Close,
+  Lock,
+  Menu,
+  Retour,
+  Search,
+  Shield,
+  Support,
+  TrustStar,
+  Truck,
+  User,
+} from "./icons";
 import MegaPanel, { type NavInfo } from "./MegaPanel";
 
 const EASE_GLAS = [0.32, 0.72, 0, 1] as const;
+
+/* De lopende balk bovenaan. Drie beloftes, elk met een eigen icoon, zodat
+   je ook aan een flard genoeg hebt. */
+const ANN = [
+  { Icoon: Clock, tekst: "Voor 17:00 besteld, morgen in huis" },
+  { Icoon: Truck, tekst: "Gratis verzending vanaf \u20ac250" },
+  { Icoon: Shield, tekst: "Nr. 1 in merkkleding" },
+];
 
 export default function Header({
   info,
   rating,
   ratingLabel,
+  customers,
+  usps,
 }: {
   info: NavInfo;
   rating: number;
   ratingLabel: string;
+  customers: string;
+  usps: { icoon: string; titel: string }[];
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [vast, setVast] = useState(false);
@@ -93,59 +119,48 @@ export default function Header({
         ref={hoofd}
         className={`fixed inset-x-0 top-0 z-50 overflow-hidden ${toon ? "glas-vast" : "glas"}`}
         animate={{
-          height: uit ? "min(74vh, 660px)" : toon ? "var(--bar-h)" : "var(--kop-h)",
+          height: uit ? "min(78vh, 700px)" : toon ? "var(--vast-h)" : "var(--kop-h)",
         }}
         transition={{ duration: 0.52, ease: EASE_GLAS }}
         style={{ height: "var(--kop-h)" }}
       >
-        {/* -------------------------------------------- beoordelingsbalk */}
+        {/* ---------------------------------------------- aankondigingsbalk
+            Loopt onafgebroken door. Vouwt weg zodra je gaat scrollen: je
+            hebt hem dan gezien en de ruimte is beter besteed. */}
         <motion.div
-          className="overflow-hidden bg-bos text-white"
+          className="rail-hold relative overflow-hidden bg-bos text-white"
           initial={false}
-          animate={{ height: toon ? 0 : "var(--top-h)", opacity: toon ? 0 : 1 }}
+          animate={{ height: toon ? 0 : "var(--ann-h)", opacity: toon ? 0 : 1 }}
           transition={{ duration: 0.42, ease: EASE_GLAS }}
         >
           <div
-            className="wrap flex items-center justify-between gap-4"
-            style={{ height: "var(--top-h)" }}
+            className="rail items-center"
+            style={{ ["--dur" as string]: "38s", height: "var(--ann-h)" }}
           >
-            <p className="hidden text-[11.5px] text-white/60 lg:block">
-              Voor 17:00 besteld, morgen in huis
-            </p>
-
-            <a
-              href="https://www.trustpilot.com/review/ryanfashionshop.com"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="mx-auto flex items-center gap-2 text-[11.5px]"
-            >
-              <span className="flex gap-[2px]">
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <span key={n} className="grid h-[15px] w-[15px] place-items-center bg-trust">
-                    <TrustStar className="h-[11px] w-[11px] fill-white" />
-                  </span>
-                ))}
-              </span>
-              <span className="font-semibold uppercase tracking-[0.1em]">{ratingLabel}</span>
-              <span className="hidden text-white/60 sm:inline">
-                beoordeeld met{" "}
-                <span className="tnum text-white/85">
-                  {rating.toString().replace(".", ",")}/5
-                </span>{" "}
-                op
-              </span>
-              {/* Op een telefoon valt de zin ertussenuit, maar de naam niet:
-                  zonder Trustpilot erbij zegt het keurmerk niets. */}
-              <span className="tnum text-white/85 sm:hidden">
-                {rating.toString().replace(".", ",")}
-              </span>
-              <span className="display-500 text-[13px]">Trustpilot</span>
-            </a>
-
-            <p className="hidden text-[11.5px] text-white/60 lg:block">
-              Gratis verzending vanaf {"€"}250
-            </p>
+            {[0, 1].map((helft) => (
+              <div key={helft} className="flex shrink-0 items-center" aria-hidden>
+                {ANN.map((a, i) => {
+                  const Icoon = a.Icoon;
+                  return (
+                    <span
+                      key={`${helft}-${i}`}
+                      className="flex shrink-0 items-center gap-2 px-6 sm:px-8"
+                    >
+                      <Icoon className="h-[14px] w-[14px] shrink-0 stroke-current text-trust" />
+                      <span className="whitespace-nowrap text-[11.5px] font-medium tracking-[0.02em]">
+                        {a.tekst}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
           </div>
+          <ul className="sr-only">
+            {ANN.map((a) => (
+              <li key={a.tekst}>{a.tekst}</li>
+            ))}
+          </ul>
         </motion.div>
 
         {/* ------------------------------------------------------ hoofdbalk */}
@@ -260,6 +275,39 @@ export default function Header({
           </div>
         </div>
 
+        {/* ------------------------------------------------ beoordelingsbalk
+            Onder de hoofdbalk en hij blijft staan, ook als je scrolt. Dit
+            is het argument dat het vaakst over de streep trekt, dus hij
+            hoort niet weg te vouwen. */}
+        <motion.a
+          href="https://www.trustpilot.com/review/ryanfashionshop.com"
+          target="_blank"
+          rel="noreferrer noopener"
+          className="flex items-center justify-center gap-2.5 border-t border-line/70 bg-surf-2 overflow-hidden"
+          initial={false}
+          animate={{ height: uit ? 0 : "var(--trust-h)", opacity: uit ? 0 : 1 }}
+          transition={{ duration: 0.4, ease: EASE_GLAS }}
+        >
+          <span className="flex gap-[2px]">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <span key={n} className="grid h-[15px] w-[15px] place-items-center bg-trust">
+                <TrustStar className="h-[11px] w-[11px] fill-white" />
+              </span>
+            ))}
+          </span>
+          <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink">
+            {ratingLabel}
+          </span>
+          <span className="tnum text-[13px] font-bold text-ink">
+            {rating.toString().replace(".", ",")}
+          </span>
+          <span className="hidden text-[12px] text-mute sm:inline">
+            op Trustpilot, beoordeeld door
+          </span>
+          <span className="tnum text-[12px] font-bold text-ink">{customers}</span>
+          <span className="text-[12px] text-mute">klanten</span>
+        </motion.a>
+
         {/* --------------------------------------------------------- paneel */}
         <AnimatePresence mode="wait">
           {uit && (
@@ -281,12 +329,28 @@ export default function Header({
       {/* ----------------------------------------------- mobiel: zijblad */}
       <AnimatePresence>
         {sheet && (
-          <MobielMenu items={items} info={info} onSluit={() => setSheet(false)} />
+          <MobielMenu items={items} info={info} usps={usps} onSluit={() => setSheet(false)} />
         )}
       </AnimatePresence>
     </>
   );
 }
+
+/** Elk blok in het zijblad schuift van rechts binnen. Samen met de stagger
+ *  van de ouder loopt het menu zo van boven naar onder vol. */
+const SCHUIF = {
+  uit: { opacity: 0, x: 26 },
+  aan: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE_GLAS } },
+};
+
+/** De iconen die de beloftes onderin het zijblad bij naam oproepen. */
+const USP_ICOON: Record<string, (p: { className?: string }) => React.ReactElement> = {
+  truck: Truck,
+  lock: Lock,
+  retour: Retour,
+  support: Support,
+  clock: Clock,
+};
 
 /* ====================================================== mobiele navigatie
    Dezelfde boom als op breed, maar uitklapbaar. Geen aparte korte lijst,
@@ -295,13 +359,26 @@ export default function Header({
 function MobielMenu({
   items,
   info,
+  usps,
   onSluit,
 }: {
   items: NavTop[];
   info: NavInfo;
+  usps: { icoon: string; titel: string }[];
   onSluit: () => void;
 }) {
   const [uit, setUit] = useState<string | null>(null);
+
+  /* De ingangen waar de meeste mensen heen gaan: de afdelingen zelf plus hun
+     hoofdcategorieen, voor zover er een foto bij hoort. */
+  const snel = [
+    ...new Set(
+      items.flatMap((n) => [n.slug, ...(n.groepen ?? []).map((g) => g.slug)].filter(Boolean))
+    ),
+  ]
+    .filter((s): s is string => Boolean(s && info.beeld[s] && info.bestaat[s]))
+    .slice(0, 10)
+    .map((slug) => ({ slug }));
 
   return (
     <>
@@ -333,7 +410,12 @@ function MobielMenu({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <motion.div
+          className="flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+          initial="uit"
+          animate="aan"
+          variants={{ aan: { transition: { staggerChildren: 0.055, delayChildren: 0.12 } } }}
+        >
           <ul className="divide-y divide-line">
             {items.map((n) => {
               const groepen = (n.groepen ?? []).filter((g) =>
@@ -343,7 +425,7 @@ function MobielMenu({
 
               if (!groepen.length) {
                 return (
-                  <li key={n.label}>
+                  <motion.li key={n.label} variants={SCHUIF}>
                     <Link
                       href={n.slug ? catHref(n.slug) : (n.href ?? "/collectie")}
                       onClick={onSluit}
@@ -351,12 +433,12 @@ function MobielMenu({
                     >
                       {n.label}
                     </Link>
-                  </li>
+                  </motion.li>
                 );
               }
 
               return (
-                <li key={n.label}>
+                <motion.li key={n.label} variants={SCHUIF}>
                   <button
                     type="button"
                     onClick={() => setUit(open ? null : n.label)}
@@ -451,11 +533,82 @@ function MobielMenu({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
-        </div>
+
+          {/* ------------------------------------------- snel naar
+              Onder de lijst bleef een leeg wit vlak over. Hier staat nu
+              waar de meeste mensen heen gaan, in een oogopslag. */}
+          {snel.length > 0 && (
+            <motion.div variants={SCHUIF} className="mt-7">
+              <p className="micro mb-3 text-mute">Snel naar jouw categorie</p>
+              <div className="no-bar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1">
+                {snel.map((s) => (
+                  <Link
+                    key={s.slug}
+                    href={catHref(s.slug)}
+                    onClick={onSluit}
+                    className="flex w-[72px] shrink-0 flex-col items-center text-center"
+                  >
+                    <span
+                      className="shot block aspect-square w-[66px] overflow-hidden rounded-full"
+                      data-label=""
+                    >
+                      <img src={info.beeld[s.slug]} alt="" loading="lazy" />
+                    </span>
+                    <span className="display-500 mt-2 block w-full truncate text-[11px]">
+                      {info.bestaat[s.slug]}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* --------------------------------------------- shop op merk */}
+          {info.merken.length > 0 && (
+            <motion.div variants={SCHUIF} className="mt-7">
+              <p className="micro mb-3 text-mute">Shop op merk</p>
+              <div className="no-bar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1">
+                {info.merken.map((m) => (
+                  <Link
+                    key={m.name}
+                    href={`/collectie?brand=${encodeURIComponent(m.name)}`}
+                    onClick={onSluit}
+                    className="w-[96px] shrink-0"
+                  >
+                    <span
+                      className="shot block aspect-square overflow-hidden rounded-lg"
+                      data-label={m.name}
+                    >
+                      <img src={m.img} alt="" loading="lazy" />
+                    </span>
+                    <span className="display-500 mt-1.5 block truncate text-[11px]">
+                      {m.name}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* --------------------------------------------- drie beloftes */}
+          <motion.ul variants={SCHUIF} className="mt-7 space-y-3 border-t border-line pt-6">
+            {usps.slice(0, 3).map((u) => {
+              const Icoon = USP_ICOON[u.icoon] ?? Truck;
+              return (
+                <li key={u.titel} className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-bos/[0.07] text-bos">
+                    <Icoon className="h-[17px] w-[17px] stroke-current" />
+                  </span>
+                  <span className="text-[13.5px] font-medium">{u.titel}</span>
+                </li>
+              );
+            })}
+          </motion.ul>
+        </motion.div>
       </motion.div>
     </>
   );

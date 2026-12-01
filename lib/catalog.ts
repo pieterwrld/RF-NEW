@@ -265,11 +265,18 @@ export async function navData(slugs: string[]): Promise<{
 
   const bestaat: Record<string, string> = {};
   const beeld: Record<string, string> = {};
+  /* Bijhouden welke foto al ergens staat, zodat twee categorieen die
+     hetzelfde topartikel delen niet met hetzelfde beeld naast elkaar
+     komen te staan. */
+  const gebruikt = new Set<string>();
   for (const slug of slugs) {
     if (!aantal.get(slug)) continue;
     bestaat[slug] = naam.get(slug) ?? slug;
-    const img = beelden.get(slug) || besteFoto(products, slug);
-    if (img) beeld[slug] = img;
+    const img = beelden.get(slug) || besteFoto(products, slug, 2, gebruikt);
+    if (img) {
+      beeld[slug] = img;
+      gebruikt.add(img);
+    }
   }
   return { bestaat, beeld, merken: merkLijst.filter((m) => m.img) };
 }

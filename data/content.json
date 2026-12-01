@@ -31,9 +31,9 @@
   },
   "usps": [
     {
-      "icoon": "truck",
-      "titel": "Gratis verzending vanaf €250",
-      "tekst": "Voor 17:00 besteld op werkdagen is morgen in huis."
+      "icoon": "clock",
+      "titel": "Voor 17:00 besteld, morgen in huis",
+      "tekst": "Op werkdagen verzenden wij je bestelling dezelfde dag."
     },
     {
       "icoon": "lock",
@@ -184,8 +184,8 @@
       "kop": "Shop per categorie"
     },
     "afdelingen": {
-      "eyebrow": "Ontdek",
-      "kop": "Onze afdelingen"
+      "eyebrow": "Uitgelicht",
+      "kop": "Shop de collecties"
     },
     "tiktok": {
       "eyebrow": "TikTok",
@@ -215,12 +215,12 @@
     {
       "slug": "heren",
       "label": "Shop heren",
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg"
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/52.jpg"
     },
     {
       "slug": "sneakers",
       "label": "Sneakers",
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/52.jpg"
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg"
     },
     {
       "slug": "t-shirts",

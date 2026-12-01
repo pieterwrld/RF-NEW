@@ -119,10 +119,11 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
         </button>
 
         <ul className="mt-6 space-y-2 text-[13px] text-mute">
+          {/* Twee punten die niet al in het blok eronder staan. Vijf keer
+              hetzelfde argument op een pagina overtuigt niemand. */}
           {[
-            "Voor 17:00 besteld, morgen in huis",
             "Gratis verzending vanaf €250",
-            "14 dagen retour",
+            "Op voorraad, vandaag verzonden",
           ].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <Check className="h-4 w-4 shrink-0 stroke-bos" />

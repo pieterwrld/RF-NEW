@@ -49,6 +49,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             info={info}
             rating={content.shop.rating}
             ratingLabel={content.shop.ratingLabel}
+            customers={content.shop.customers}
+            usps={content.usps}
           />
           <main id="main">{children}</main>
           <Footer payments={content.payments} cats={footCats} />

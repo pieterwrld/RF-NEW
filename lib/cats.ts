@@ -51,13 +51,27 @@ export const getCatImages = cache(async (): Promise<Map<string, string>> => {
   }
 });
 
-/** Het sterkste artikel binnen een categorie: op voorraad, veel fotos. */
-export function besteFoto(products: Product[], slug: string, minFotos = 2) {
+/** Het sterkste artikel binnen een categorie: op voorraad, veel fotos.
+ *
+ *  `gebruikt` houdt bij welke foto's elders al staan. Zonder dat krijgen
+ *  twee categorieen die hetzelfde topartikel delen ook hetzelfde beeld, en
+ *  dan lijkt het menu op een fout. Is er niets anders, dan valt hij alsnog
+ *  terug op de beste foto: liever twee keer dezelfde dan een leeg vak. */
+export function besteFoto(
+  products: Product[],
+  slug: string,
+  minFotos = 2,
+  gebruikt?: Set<string>
+) {
   const in_cat = products.filter((p) => p.cats.includes(slug));
-  const sterk = in_cat.find((p) => p.inStock && p.images.length >= minFotos + 1);
-  const redelijk = in_cat.find((p) => p.inStock && p.images.length >= minFotos);
+  const vrij = (p: Product) => !gebruikt || !gebruikt.has(p.images[0]?.s ?? "");
+
+  const sterk = in_cat.find((p) => p.inStock && p.images.length >= minFotos + 1 && vrij(p));
+  const redelijk = in_cat.find((p) => p.inStock && p.images.length >= minFotos && vrij(p));
+  const anders = in_cat.find((p) => p.images.length > 0 && vrij(p));
   const rest = in_cat.find((p) => p.images.length > 0);
-  return (sterk ?? redelijk ?? rest)?.images[0]?.s ?? "";
+
+  return (sterk ?? redelijk ?? anders ?? rest)?.images[0]?.s ?? "";
 }
 
 export type Tegel = { slug: string; name: string; count: number; img: string };
