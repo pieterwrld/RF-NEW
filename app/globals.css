@@ -301,6 +301,19 @@ img { display: block; max-width: 100%; }
 
   }
 
+/* Het beheerpaneel hangt onder dezelfde hoofdlayout als de winkel, dus de
+   winkelheader en de footer zouden er ook op staan. Die laten we weg zodra
+   er een beheerpagina in beeld is. Zo hoefde er aan de winkel zelf niets te
+   veranderen. Zet het paneel later in een eigen routegroep, dan kan dit weg. */
+body:has(.beheer-root) > header,
+body:has(.beheer-root) > footer,
+body:has(.beheer-root) .skip {
+  display: none;
+}
+body:has(.beheer-root) > main {
+  padding: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail { animation: none; }
   *, *::before, *::after {
