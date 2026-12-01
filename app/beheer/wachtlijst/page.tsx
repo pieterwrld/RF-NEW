@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isIngelogd } from "@/lib/beheer-auth";
 import { getWachtlijst } from "@/lib/wachtlijst";
+import { schrapAanmelding } from "../acties";
 
 export const dynamic = "force-dynamic";
 
@@ -78,17 +79,32 @@ export default async function Wachtlijst() {
                       <span className="tnum pt-1 text-[13px] font-semibold">
                         {wachtenden.length}×
                       </span>
-                      <span className="min-w-0 flex-1 pt-1 text-[13px] text-mute">
-                        {wachtenden.map((w, i) => (
-                          <span key={w.email}>
-                            {i > 0 && ", "}
-                            {w.klant ? `${w.klant} ` : ""}
+                      <span className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 pt-1 text-[13px] text-mute">
+                        {wachtenden.map((w) => (
+                          <span key={w.email} className="inline-flex items-baseline gap-1.5">
+                            {w.klant && <span className="text-ink">{w.klant}</span>}
                             <a
-                              href={`mailto:${w.email}`}
+                              href={`mailto:${w.email}?subject=${encodeURIComponent(
+                                `${g.artikel}${maat ? ` (maat ${maat})` : ""} is weer op voorraad`
+                              )}`}
                               className="underline-offset-2 hover:underline"
                             >
                               {w.email}
                             </a>
+                            {/* Afstrepen zodra je hem gemaild hebt. De lijst
+                                is een werklijst, geen archief. */}
+                            <form action={schrapAanmelding} className="inline">
+                              <input type="hidden" name="email" value={w.email} />
+                              <input type="hidden" name="product" value={g.product} />
+                              <input type="hidden" name="maat" value={maat} />
+                              <button
+                                type="submit"
+                                aria-label={`${w.email} van de lijst halen`}
+                                className="text-[12px] text-mute-2 underline-offset-2 hover:text-ink hover:underline"
+                              >
+                                afstrepen
+                              </button>
+                            </form>
                           </span>
                         ))}
                       </span>

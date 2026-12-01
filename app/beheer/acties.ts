@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { isIngelogd, wachtwoordKlopt, wisSessie, zetSessie } from "@/lib/beheer-auth";
 import { bewaarInhoud, getBeheerd, INHOUD_TAG, type Beheerd, type Maattabel } from "@/lib/inhoud";
+import { verwijder, WACHTLIJST_TAG } from "@/lib/wachtlijst";
 
 /* ==========================================================================
    De handelingen van het beheerpaneel.
@@ -180,4 +181,19 @@ export async function bewaarVolgorde(form: FormData) {
     else delete volgorde[cat];
     return { ...d, volgorde };
   });
+}
+
+/* ---------------------------------------------------------- wachtlijst */
+
+/** Strept iemand van de wachtlijst, bijvoorbeeld nadat je hem gemaild
+ *  hebt. Er is geen ongedaan maken; de lijst is een werklijst, geen
+ *  archief. */
+export async function schrapAanmelding(formulier: FormData) {
+  await eisToegang();
+  const email = String(formulier.get("email") ?? "");
+  const product = String(formulier.get("product") ?? "");
+  const maat = String(formulier.get("maat") ?? "");
+  if (!email || !product) return;
+  await verwijder(email, product, maat);
+  revalidateTag(WACHTLIJST_TAG);
 }

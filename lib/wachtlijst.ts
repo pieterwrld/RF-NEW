@@ -79,3 +79,27 @@ export async function voegToe(nieuw: Aanmelding): Promise<"ok" | "al-bekend" | "
   });
   return "ok";
 }
+
+/** Haalt één aanmelding weg. Nodig zodra iemand gemaild is, en om een
+ *  foutje of een testregel op te ruimen. */
+export async function verwijder(email: string, product: string, maat: string): Promise<boolean> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
+  const alles = await lees();
+  const over = alles.filter(
+    (a) =>
+      !(
+        a.email.trim().toLowerCase() === email.trim().toLowerCase() &&
+        a.product === product &&
+        a.maat.toLowerCase() === maat.toLowerCase()
+      )
+  );
+  if (over.length === alles.length) return false;
+  await put(PAD, JSON.stringify(over, null, 2), {
+    access: "public",
+    contentType: "application/json",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 0,
+  });
+  return true;
+}
