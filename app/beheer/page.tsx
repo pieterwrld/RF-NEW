@@ -22,6 +22,12 @@ const KAARTEN = [
     titel: "Volgorde",
     uitleg: "Bepaal zelf welke artikelen vooraan staan binnen een categorie.",
   },
+  {
+    href: "/beheer/wachtlijst",
+    titel: "Wachtlijst",
+    uitleg:
+      "Wie gemaild wil worden zodra een uitverkochte maat terug is, gegroepeerd per artikel.",
+  },
 ];
 
 export default async function BeheerStart() {

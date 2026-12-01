@@ -83,20 +83,26 @@ export function TrustpilotBalk({
       href="https://www.trustpilot.com/review/ryanfashionshop.com"
       target="_blank"
       rel="noreferrer noopener"
-      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-surf-2 px-3.5 py-2.5 text-[13px] transition hover:bg-zand"
+      /* Altijd op één regel. Dit stond op flex-wrap, en dan viel op een
+         telefoon "4,9/5 op Trustpilot" onder de zin eronder. Nu breekt er
+         niets meer: het aantal klanten komt er pas bij als er plek voor is,
+         en mocht het alsnog te krap worden dan kort de laatste zin af met
+         een beletselteken in plaats van naar de volgende regel te gaan. */
+      className="flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-xl bg-surf-2 px-3 py-2.5 text-[12px] transition hover:bg-zand sm:gap-x-2.5 sm:px-3.5 sm:text-[13px]"
     >
-      <span className="flex gap-[2px]">
+      <span className="flex shrink-0 gap-[2px]">
         {[0, 1, 2, 3, 4].map((n) => (
           <span key={n} className="grid h-[15px] w-[15px] place-items-center bg-trust">
             <Ster className="h-[11px] w-[11px] fill-white" />
           </span>
         ))}
       </span>
-      <span className="font-semibold">
-        Vertrouwd door {customers} klanten
+      <span className="tnum shrink-0 font-semibold">
+        {rating.toString().replace(".", ",")}/5
       </span>
-      <span className="tnum text-mute">
-        {rating.toString().replace(".", ",")}/5 op Trustpilot
+      <span className="min-w-0 truncate text-mute">
+        op Trustpilot
+        <span className="hidden sm:inline"> · {customers} klanten</span>
       </span>
     </a>
   );

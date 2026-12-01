@@ -36,34 +36,27 @@ export default function ProductCard({
         className="relative block overflow-hidden rounded-xl bg-surf-2"
         aria-label={`${p.brand} ${title}`}
       >
-        {/* Hoger vlak, en het hele artikel erin passen in plaats van het
-            bij te snijden.
+        {/* Het vlak op 3:4 en de foto vult hem.
 
-            De foto's komen van vijftig merken en hebben niet één
-            verhouding. Van een steekproef van 220 is de helft 3:4, een
-            vijfde 4:5, een vijfde vierkant en de rest zit ertussenin.
-            Stond er een vast vlak van 4:5 met object-cover, dan werd
-            47 procent verticaal afgesneden: bij een broek de zoom, bij
-            een vierkante foto van een schoen juist de neus. Welke vaste
-            verhouding je ook kiest, met bijsnijden verlies je altijd een
-            van de twee.
+            3:4 is niet willekeurig: van een steekproef van 220 foto's uit
+            de catalogus is dat de helft, een vijfde is 4:5 en een vijfde
+            vierkant. Het oude vlak van 4:5 sneed 47 procent van de foto's
+            verticaal af; bij 3:4 is dat nog 15 procent.
 
-            Dus: het vlak op 3:4, de meest voorkomende verhouding, en
-            object-contain. Nu past elke foto er heel in. Wat de ene wat
-            kleiner maakt dan de andere is de prijs daarvoor, en die is
-            lager dan een halve broek. */}
+            Eerder stond hier object-contain, zodat er nooit iets afviel.
+            Dat gaf een rand in een andere kleur rond elke foto waarvan de
+            eigen achtergrond niet precies die van de kaart was, en dat
+            viel meer op dan het bijsnijden. Dus weer vullen. */}
         <div
           className="shot aspect-[3/4] w-full"
           data-bad={bad ? "1" : undefined}
           data-label={p.brand || "Ryanfashion"}
         >
-          {/* De marge op de wikkel en niet op elke foto, anders moet je
-              hem bij beide apart van de maten aftrekken. */}
-          <span className="absolute inset-2 block sm:inset-3">
+          <span className="absolute inset-0 block">
             <motion.img
               src={p.images[0]?.c}
               alt={`${p.brand} ${title}`}
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
               loading={priority ? "eager" : "lazy"}
               decoding="async"
               onError={() => setBad(true)}
@@ -77,7 +70,7 @@ export default function ProductCard({
                 aria-hidden
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-contain"
+                className="absolute inset-0 h-full w-full object-cover"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: over ? 1 : 0, scale: over ? 1.045 : 1 }}
                 transition={{ duration: 0.45 }}

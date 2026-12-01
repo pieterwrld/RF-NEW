@@ -297,3 +297,63 @@ function unpack(r: Spare): Product {
     desc: "",
   };
 }
+
+/* ====================================================== voorraad per maat
+
+   De catalogus zegt alleen of een artikel nog ergens te krijgen is, niet
+   in welke maat. Dat laatste staat op de varianten, en die staan niet in
+   de productlijst: `variations` geeft alleen hun id's.
+
+   Ze zijn wel los op te vragen, en in één keer tegelijk. Dat is dus één
+   extra verzoek per productpagina, niet één per maat. De productpagina is
+   vooraf gebouwd en ververst elk uur, dus die ene call valt in het niet.
+
+   Lukt het niet, dan komt er een lege uitslag terug en toont de pagina
+   alle maten als beschikbaar. Dat is de veilige kant: liever een maat
+   aanbieden die net weg is dan een maat verbergen die er nog ligt. */
+
+export type MaatVoorraad = Record<string, boolean>;
+
+export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
+  try {
+    const res = await fetch(
+      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=id,variations`,
+      { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+    );
+    if (!res.ok) return {};
+    const lijst = (await res.json()) as
+      | { variations?: { id: number; attributes?: { value?: string }[] }[] }[]
+      | null;
+    const varianten = Array.isArray(lijst) ? (lijst[0]?.variations ?? []) : [];
+    if (!varianten.length) return {};
+
+    /* De waarde op een variant is de slug van de maatterm ("xxl"), de
+       knoppen tonen de naam ("XXL"). Kleinletters aan beide kanten, dan
+       sluiten ze op elkaar aan. */
+    const maatVan = new Map<number, string>();
+    for (const v of varianten) {
+      const w = v.attributes?.[0]?.value;
+      if (w) maatVan.set(v.id, w.toLowerCase());
+    }
+    const ids = [...maatVan.keys()];
+    if (!ids.length) return {};
+
+    const vr = await fetch(
+      `${BASE}/products?include=${ids.join(",")}&type=variation&per_page=100&_fields=id,is_in_stock`,
+      { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+    );
+    if (!vr.ok) return {};
+    const rijen = (await vr.json()) as { id: number; is_in_stock?: boolean }[] | null;
+    if (!Array.isArray(rijen) || !rijen.length) return {};
+
+    const uit: MaatVoorraad = {};
+    for (const r of rijen) {
+      const maat = maatVan.get(r.id);
+      if (maat) uit[maat] = r.is_in_stock !== false;
+    }
+    return uit;
+  } catch (e) {
+    console.warn("[voorraad] maten niet opgehaald voor", slug, e);
+    return {};
+  }
+}

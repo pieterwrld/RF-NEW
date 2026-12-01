@@ -41,22 +41,21 @@ met per stuk een opdracht die precies benoemt wat weg moet en wat
 onveranderd moet blijven: kleur, stof, kraag, stiksel, en het logo op
 dezelfde plek in dezelfde maat.
 
-Van de 65 beelden gingen er **25** via Higgsfield; de rest is
+Van de 65 beelden gingen er **24** via Higgsfield; de rest is
 lokaal gemaakt.
 
 ## Winter, geen zwembroeken
 
 De merktegels van Prada en Moncler toonden een zwembroek, en die van Fear
 of God een koraalkleurig zomersetje. Dat is in december geen etalage. Alle
-drie staan er nu met winterkleding op. De categorie-vakken Zwembroeken,
+drie staan er nu met winterkleding op, en Canada Goose met de grijze
+Macmillan-parka in plaats van een hoodie. De categorie-vakken Zwembroeken,
 Shorts, Zomersetjes en Slippers houden hun eigen artikel; daar hoort het.
 
-Twee kanttekeningen bij de voorraad: de **Prada Re-Nylon Reversible
-Jacket** die je koos staat op dit moment als uitverkocht in WooCommerce.
-Een merktegel linkt naar het merkoverzicht en niet naar het artikel zelf,
-dus er gaat niets stuk, maar iemand ziet wel een jas die hij niet kan
-bestellen. Voor Fear of God heb ik daarom zelf een variant gekozen die
-wél op voorraad staat.
+Let op de voorraad: de **Prada Re-Nylon Reversible Jacket** staat op dit
+moment als uitverkocht in WooCommerce. Een merktegel linkt naar het
+merkoverzicht en niet naar het artikel zelf, dus er gaat niets stuk, maar
+iemand ziet wel een jas die hij niet kan bestellen.
 
 ## Elk vak een eigen product
 
@@ -96,7 +95,7 @@ door naar de volgende in hun eigen verkooplijst.
 | Dior | Dior CD Icon Cotton T-Shirt White | Dior CD Icon Sweater Black |
 | Prada | Prada Enameled Logo Zwembroek Khaki | Prada Re-Nylon Reversible Jacket Black Navy Blue |
 | Fear Of God | Essentials Fear Of God Summer Set Coral | Fear Of God Essentials SS25 Tracksuit Homestead Heather |
-| Canada Goose | Canada Goose Macmillan Parka Jacket Navy | Canada Goose Rove Hoodie Tonal Disc Black |
+| Canada Goose | Canada Goose Rove Hoodie Tonal Disc Black | Canada Goose Macmillan Parka Jacket Grey |
 | Nike | Nike Air Jordan X Travis Scott Velvet Brown | Nike Air Jordan X Travis Scott Red Black Olive |
 
 Bij **Truien & Hoodies (dames)** stond een broek op nummer één, de Alo
@@ -168,7 +167,7 @@ zelf; de moeite waard om daar recht te zetten.
 | Louis Vuitton |  | Louis Vuitton Printed Signed T-Shirt Black | [open](https://ryanfashionshop.com/product/louis-vuitton-printed-signed-t-shirt-black/) |
 | Fear Of God |  | Fear Of God Essentials SS25 Tracksuit Homestead Heather * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-ss25-tracksuit-homestead-heather/) |
 | Jacquemus |  | Jacquemus Gros Grain T-Shirt Black | [open](https://ryanfashionshop.com/product/jacquemus-gros-grain-t-shirt-black-2/) |
-| Canada Goose |  | Canada Goose Rove Hoodie Tonal Disc Black * | [open](https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-black/) |
+| Canada Goose |  | Canada Goose Macmillan Parka Jacket Grey * | [open](https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-grey/) |
 | Gucci |  | Gucci GG Canvas Baseball Cap Black | [open](https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-black/) |
 | Loewe |  | Loewe Classic Anagram Embroidered T-Shirt Navy | [open](https://ryanfashionshop.com/product/loewe-classic-anagram-embroidered-t-shirt-navy/) |
 | Chanel |  | Chanel Sneakers Silver White | [open](https://ryanfashionshop.com/product/chanel-sneakers-silver-white/) |

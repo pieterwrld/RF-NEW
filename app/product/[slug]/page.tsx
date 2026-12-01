@@ -18,6 +18,7 @@ import {
   VragenKop,
 } from "@/components/ProductExtra";
 import { content, getCatalog, merkTegels, toCard, type Product } from "@/lib/catalog";
+import { maatVoorraad } from "@/lib/woo";
 import { getTikTok } from "@/lib/tiktok";
 import { discount, euro, stripBrand } from "@/lib/format";
 
@@ -42,10 +43,14 @@ const LABELS = new Set(["nieuw", "bestsellers", "sale", "kleding", "accessories"
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [{ products, facets }, tiktok, merken] = await Promise.all([
+  /* De voorraad per maat staat niet in de catalogus, alleen op de
+     varianten. Dat is één extra verzoek, hier naast de rest opgehaald in
+     plaats van erachteraan. */
+  const [{ products, facets }, tiktok, merken, perMaat] = await Promise.all([
     getCatalog(),
     getTikTok(),
     merkTegels(16),
+    maatVoorraad(slug),
   ]);
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
@@ -157,6 +162,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 sizes: p.sizes,
                 sizeKind: p.sizeKind,
                 inStock: p.inStock,
+                perMaat,
               }}
             />
 
