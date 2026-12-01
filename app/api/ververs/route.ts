@@ -63,7 +63,14 @@ function ververs() {
   });
 }
 
-/** WooCommerce stuurt een webhook als POST, ondertekend met het geheim. */
+/** WooCommerce stuurt een webhook als POST, ondertekend met het geheim.
+ *
+ *  Twee manieren worden geaccepteerd, en als de ene niet opgaat wordt de
+ *  andere alsnog geprobeerd. Dat is niet slordig maar met opzet: je kunt
+ *  het geheim in het Geheim-veld van de webhook zetten, of in de URL, en
+ *  allebei hoort te werken. Eerst viel hij om zodra de handtekening er
+ *  wel was maar niet klopte, ook als het geheim gewoon in de URL stond.
+ *  Dat kostte een avond zoeken naar een fout die er niet was. */
 export async function POST(req: Request) {
   const geheim = process.env.VERVERS_GEHEIM;
   if (!geheim) {
@@ -71,19 +78,28 @@ export async function POST(req: Request) {
   }
 
   const handtekening = req.headers.get("x-wc-webhook-signature");
+  const viaUrl = magHandmatig(req, geheim);
+  let viaHandtekening = false;
   if (handtekening) {
     const lijf = await req.text();
-    if (!magWebhook(handtekening, lijf, geheim)) {
-      return NextResponse.json({ ok: false, reden: "handtekening klopt niet" }, { status: 401 });
-    }
-    return ververs();
+    viaHandtekening = magWebhook(handtekening, lijf, geheim);
   }
 
-  /* Zonder handtekening: dan moet het geheim in de URL staan. Zo blijft
-     met de hand aanroepen mogelijk, en werkt ook de proefaanroep die
-     WooCommerce doet als je de webhook opslaat. */
-  if (!magHandmatig(req, geheim)) {
-    return NextResponse.json({ ok: false, reden: "geen toegang" }, { status: 401 });
+  if (!viaUrl && !viaHandtekening) {
+    /* In het log van Vercel is dan te zien wat er binnenkwam, zonder dat
+       er een geheim in belandt. */
+    console.warn(
+      "[ververs] geweigerd:",
+      handtekening ? "handtekening aanwezig maar klopt niet" : "geen handtekening",
+      "| geheim in url:",
+      new URL(req.url).searchParams.has("geheim"),
+      "| afzender:",
+      req.headers.get("x-wc-webhook-source") ?? "onbekend"
+    );
+    return NextResponse.json(
+      { ok: false, reden: "geen toegang", tip: "zet het geheim in het Geheim-veld van de webhook of achter ?geheim= in de URL" },
+      { status: 401 }
+    );
   }
   return ververs();
 }
