@@ -192,7 +192,16 @@ export function relatedTo(all: Product[], p: Product, n = 8) {
  *  naar de browser, want een volledig product sleept acht foto's mee. */
 export type CardData = Pick<
   Product,
-  "id" | "slug" | "name" | "brand" | "price" | "regular" | "images" | "sizes" | "inStock"
+  | "id"
+  | "slug"
+  | "name"
+  | "brand"
+  | "price"
+  | "regular"
+  | "images"
+  | "sizes"
+  | "maatIds"
+  | "inStock"
 >;
 
 export function toCard(p: Product): CardData {
@@ -205,6 +214,7 @@ export function toCard(p: Product): CardData {
     regular: p.regular,
     images: p.images.slice(0, 2),
     sizes: p.sizes.slice(0, 8),
+    maatIds: p.maatIds,
     inStock: p.inStock,
   };
 }

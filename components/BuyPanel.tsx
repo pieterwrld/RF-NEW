@@ -18,16 +18,19 @@ export type BuyInfo = {
   sizes: string[];
   sizeKind: string;
   inStock: boolean;
-  /** Per maat of hij er nog ligt, op de maat in kleine letters. Leeg als
-   *  WooCommerce het niet wilde zeggen; dan tonen we alle maten gewoon. */
-  perMaat: Record<string, boolean>;
+  /** Per maat de variant-id en of hij er nog ligt, op de maat in kleine
+   *  letters. Leeg als WooCommerce het niet wilde zeggen; dan tonen we
+   *  alle maten gewoon. De variant-id reist mee tot in de winkelwagen,
+   *  want zonder die id weet WooCommerce bij het afrekenen niet welk
+   *  artikel het is. */
+  perMaat: Record<string, { id: number; opVoorraad: boolean }>;
 };
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 36 };
 
 export default function BuyPanel({ p }: { p: BuyInfo }) {
   /** Of deze maat te bestellen is. Weet WooCommerce het niet, dan ja. */
-  const teKoop = (s: string) => p.perMaat[s.toLowerCase()] !== false;
+  const teKoop = (s: string) => p.perMaat[s.toLowerCase()]?.opVoorraad !== false;
   const eerste = p.sizes.filter(teKoop);
 
   const [size, setSize] = useState<string | null>(eerste.length === 1 ? eerste[0] : null);
@@ -66,6 +69,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
       price: p.price,
       regular: p.regular,
       size: size ?? "",
+      variatieId: size ? (p.perMaat[size.toLowerCase()]?.id ?? null) : null,
     });
     setOpen(true);
   }

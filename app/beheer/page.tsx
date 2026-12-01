@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isIngelogd } from "@/lib/beheer-auth";
 import { getBeheerd } from "@/lib/inhoud";
+import { versCatalogus } from "./acties";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,27 @@ export default async function BeheerStart() {
         ))}
       </div>
 
+      {/* Vers ophalen. De catalogus wordt elk uur vanzelf opnieuw
+          opgehaald; deze knop is voor als je net een prijs hebt aangepast
+          en niet wil wachten. */}
       <section className="mt-8 rounded-xl border border-line bg-surf p-5">
+        <h2 className="text-[15px] font-bold tracking-tight">Prijzen en voorraad verversen</h2>
+        <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-mute">
+          De winkel haalt de catalogus elk uur opnieuw op bij WooCommerce. Heb je
+          daar net iets aangepast en wil je het meteen zien, druk dan hier. Er
+          verandert niets in WooCommerce; we vergeten alleen wat we wisten.
+        </p>
+        <form action={versCatalogus} className="mt-4">
+          <button
+            type="submit"
+            className="h-11 rounded-lg bg-bos px-5 text-[14px] font-semibold text-white transition hover:bg-bos-2"
+          >
+            Nu verversen
+          </button>
+        </form>
+      </section>
+
+      <section className="mt-4 rounded-xl border border-line bg-surf p-5">
         <h2 className="text-[15px] font-bold tracking-tight">In WooCommerce</h2>
         <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-mute">
           Artikelen toevoegen, prijzen wijzigen, voorraad bijwerken en bestellingen afhandelen doe

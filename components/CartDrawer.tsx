@@ -297,6 +297,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                                     price: s.price,
                                     regular: s.regular,
                                     size: maat,
+                                    variatieId: s.maatIds?.[maat.toLowerCase()] ?? null,
                                   })
                                 }
                                 className="shrink-0 rounded-full border border-bos px-3 py-1.5 text-[12px] font-semibold text-bos transition hover:bg-bos hover:text-white"

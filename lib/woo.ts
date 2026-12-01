@@ -51,6 +51,11 @@ export type Product = {
   regular: number;
   images: Img[];
   sizes: string[];
+  /** Maat (kleine letters) naar WooCommerce-variant-id. Komt uit de
+   *  catalogus zelf, want `variations` zit al in de velden die we
+   *  ophalen. Nodig om een artikel in de winkelwagen van WooCommerce te
+   *  kunnen leggen; een maat als tekst is daar niet genoeg. */
+  maatIds: Record<string, number>;
   sizeKind: string;
   inStock: boolean;
   /** Alleen gevuld als WooCommerce zelf een restaantal meldt. Blijft het
@@ -72,7 +77,7 @@ export type Facets = {
 type WooImage = { src?: string; srcset?: string };
 type WooTerm = { name: string; slug: string };
 type WooAttr = { name: string; has_variations?: boolean; terms?: WooTerm[] };
-type WooVariation = { attributes?: { name: string; value: string }[] };
+type WooVariation = { id: number; attributes?: { name: string; value: string }[] };
 type WooCat = { name: string; slug: string };
 type WooProduct = {
   id: number;
@@ -154,6 +159,7 @@ function shape(p: WooProduct): Product | null {
 
   const sized = (p.attributes ?? []).find((a) => a.has_variations);
   let sizes: string[] = [];
+  const maatIds: Record<string, number> = {};
   if (sized) {
     const all = (sized.terms ?? []).map((t) => t.name);
     const have = new Set(
@@ -161,6 +167,10 @@ function shape(p: WooProduct): Product | null {
     );
     const found = all.filter((s) => have.has(s));
     sizes = sortSizes(found.length ? found : all);
+    for (const v of p.variations ?? []) {
+      const w = v.attributes?.[0]?.value;
+      if (w) maatIds[w.toLowerCase()] = v.id;
+    }
   }
 
   const price = toCents(p.prices?.price);
@@ -180,6 +190,7 @@ function shape(p: WooProduct): Product | null {
       c: cardSrc(im),
     })),
     sizes,
+    maatIds,
     sizeKind: sized?.name ?? "",
     inStock: p.is_in_stock !== false,
     lowStock: typeof p.low_stock_remaining === "number" ? p.low_stock_remaining : null,
@@ -292,6 +303,7 @@ function unpack(r: Spare): Product {
     regular,
     images: imgs.map((p) => ({ s: full(p), c: full(p) })),
     sizes,
+    maatIds: {},
     sizeKind,
     inStock: true,
     desc: "",
@@ -312,7 +324,9 @@ function unpack(r: Spare): Product {
    alle maten als beschikbaar. Dat is de veilige kant: liever een maat
    aanbieden die net weg is dan een maat verbergen die er nog ligt. */
 
-export type MaatVoorraad = Record<string, boolean>;
+export type MaatInfo = { id: number; opVoorraad: boolean };
+/** Op de maat in kleine letters. */
+export type MaatVoorraad = Record<string, MaatInfo>;
 
 export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
   try {
@@ -346,10 +360,13 @@ export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
     const rijen = (await vr.json()) as { id: number; is_in_stock?: boolean }[] | null;
     if (!Array.isArray(rijen) || !rijen.length) return {};
 
+    /* De variant-id gaat mee, niet alleen of hij er ligt. WooCommerce
+       heeft die id nodig om het juiste artikel in zijn eigen winkelwagen
+       te leggen; een maat als tekst is daar niet genoeg. */
     const uit: MaatVoorraad = {};
     for (const r of rijen) {
       const maat = maatVan.get(r.id);
-      if (maat) uit[maat] = r.is_in_stock !== false;
+      if (maat) uit[maat] = { id: r.id, opVoorraad: r.is_in_stock !== false };
     }
     return uit;
   } catch (e) {

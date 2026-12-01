@@ -20,6 +20,11 @@ export type Line = {
   price: number;
   regular: number;
   size: string;
+  /** De WooCommerce-variant-id van deze maat. Zonder die id kan de
+   *  winkelwagen niet worden overgedragen aan WooCommerce bij het
+   *  afrekenen: een maat als tekst is daar niet genoeg. Null bij een
+   *  artikel zonder maten, of als WooCommerce de varianten niet gaf. */
+  variatieId: number | null;
   qty: number;
 };
 

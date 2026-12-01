@@ -197,3 +197,15 @@ export async function schrapAanmelding(formulier: FormData) {
   await verwijder(email, product, maat);
   revalidateTag(WACHTLIJST_TAG);
 }
+
+/* ------------------------------------------------------- catalogus vers */
+
+/** Gooit de opgeslagen catalogus weg, zodat de site hem opnieuw bij
+ *  WooCommerce ophaalt. Nodig als je daar net een prijs of de voorraad
+ *  hebt aangepast en niet een uur wil wachten.
+ *
+ *  Dit raakt WooCommerce zelf niet aan: we vergeten alleen wat we wisten. */
+export async function versCatalogus() {
+  await eisToegang();
+  revalidateTag("catalogus");
+}
