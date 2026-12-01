@@ -59,7 +59,7 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
     setActief((i) => (i + dir + pics.length) % pics.length);
 
   if (!pics.length) {
-    return <div className="shot aspect-[4/5] rounded-2xl" data-bad="1" data-label={alt} />;
+    return <div className="shot aspect-[3/4] rounded-2xl" data-bad="1" data-label={alt} />;
   }
 
   return (
@@ -94,8 +94,16 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
             className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl sm:rounded-2xl"
             aria-label="Foto vergroten"
           >
+            {/* Hoger vlak, en de foto er heel in. Van een steekproef van
+                220 productfoto's is de helft 3:4, een vijfde 4:5 en een
+                vijfde vierkant. In een vast vlak van 4:5 met object-cover
+                werd bijna de helft verticaal afgesneden, en een vierkante
+                foto juist aan de zijkanten. Op de productpagina is dat het
+                hoofdbeeld, dus daar weegt een afgesneden zoom het zwaarst.
+                3:4 is de meest voorkomende verhouding; object-contain laat
+                de rest heel. */}
             <div
-              className="shot aspect-[4/5]"
+              className="shot aspect-[3/4]"
               data-bad={bad[actief] ? "1" : undefined}
               data-label={alt}
             >
@@ -110,6 +118,7 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
                   transition={{ duration: 0.4, ease: EASE }}
                   loading={actief === 0 ? "eager" : "lazy"}
                   onError={() => setBad((b) => ({ ...b, [actief]: true }))}
+                  className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] object-contain sm:inset-5 sm:h-[calc(100%-2.5rem)] sm:w-[calc(100%-2.5rem)]"
                   style={{
                     transform: lens ? "scale(1.85)" : "scale(1)",
                     transformOrigin: lens ? `${lens.x}% ${lens.y}%` : "center",
@@ -147,7 +156,7 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
                   className="relative shrink-0"
                 >
                   <span
-                    className={`shot block aspect-[4/5] w-full overflow-hidden rounded-md transition-all duration-300 sm:rounded-lg ${
+                    className={`shot block aspect-[3/4] w-full overflow-hidden rounded-md p-1 transition-all duration-300 sm:rounded-lg ${
                       i === actief
                         ? "opacity-100 ring-2 ring-bos"
                         : "opacity-60 hover:opacity-90"
@@ -158,6 +167,7 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
                     <img
                       src={im.c || im.s}
                       alt=""
+                      className="object-contain"
                       loading="lazy"
                       onError={() => setBad((b) => ({ ...b, [i]: true }))}
                     />

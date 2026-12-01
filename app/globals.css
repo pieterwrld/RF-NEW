@@ -228,7 +228,9 @@ img { display: block; max-width: 100%; }
     height: 100%;
     object-fit: cover;
   }
-  .shot[data-bad="1"] > img { visibility: hidden; }
+  /* Nakomeling, niet alleen direct kind: op een productkaart zit de foto
+     in een wikkel die de marge draagt. */
+  .shot[data-bad="1"] img { visibility: hidden; }
   .shot[data-bad="1"]::after {
     content: attr(data-label);
     position: absolute;

@@ -41,8 +41,22 @@ met per stuk een opdracht die precies benoemt wat weg moet en wat
 onveranderd moet blijven: kleur, stof, kraag, stiksel, en het logo op
 dezelfde plek in dezelfde maat.
 
-Van de 65 beelden gingen er **27** via Higgsfield; de rest is
+Van de 65 beelden gingen er **25** via Higgsfield; de rest is
 lokaal gemaakt.
+
+## Winter, geen zwembroeken
+
+De merktegels van Prada en Moncler toonden een zwembroek, en die van Fear
+of God een koraalkleurig zomersetje. Dat is in december geen etalage. Alle
+drie staan er nu met winterkleding op. De categorie-vakken Zwembroeken,
+Shorts, Zomersetjes en Slippers houden hun eigen artikel; daar hoort het.
+
+Twee kanttekeningen bij de voorraad: de **Prada Re-Nylon Reversible
+Jacket** die je koos staat op dit moment als uitverkocht in WooCommerce.
+Een merktegel linkt naar het merkoverzicht en niet naar het artikel zelf,
+dus er gaat niets stuk, maar iemand ziet wel een jas die hij niet kan
+bestellen. Voor Fear of God heb ik daarom zelf een variant gekozen die
+wél op voorraad staat.
 
 ## Elk vak een eigen product
 
@@ -62,11 +76,12 @@ door naar de volgende in hun eigen verkooplijst.
 | Schoenen | Nike Air Jordan X Travis Scott Velvet Brown | Loro Piana Week end Walk Black Leather |
 | Nieuw | Stone Island Logo Sweater Black | Nike Air Jordan X Travis Scott Reverse Mocha |
 | Sale | Essentials Fear Of God Summer Set Sycamore | Stone Island Knitted Vest Navy Blue |
-| Jassen | Canada Goose Macmillan Parka Jacket Navy | Moncler Maya 70 Hooded Short Down Jacket Black |
+| Jassen | Moncler Maya 70 Hooded Short Down Jacket Black | Parajumper Jacket Beige |
 | Truien | Stone Island Logo Sweater Black | Stone Island Logo Sweater Beige |
 | Shirts | Jil Sander Logo T-Shirt Violet Night | Moncler Classic Logo T-Shirt Navy Blue |
 | Broeken | Burberry Geruite Zwembroek Beige | Loro Piana Pantalon Black |
 | Sets | Fear Of God Essentials Tracksuit NBA Black White | Fear Of God Essentials 1977 Summer Set Iron |
+| Accessoires | Calvin Klein 3-Pack Relaxed Boxers Icon | Gucci GG Canvas Baseball Cap Beige |
 | Kleding | Fear Of God Essentials Tracksuit NBA Black White | Fear Of God Essentials Tracksuit Desert Taupe |
 | Zomerjassen | Parajumper Jacket Beige | C.P. Company SoftShell Goggles Black |
 | Vesten | Stone Island Knitted Vest Navy Blue | Dior Oblique Vest Light Blue |
@@ -77,8 +92,10 @@ door naar de volgende in hun eigen verkooplijst.
 | Truien & Hoodies | Alo Suit Up Trouser Regular Black | Jacquemus Gros Grain Hoodie Light Yellow |
 | Stone Island | Stone Island Logo Sweater Black | Stone Island Half Zipped Sweater Black |
 | Loro Piana | Loro Piana Logo Baseball Cap Black | Loro Piana Side Printed T-Shirt Navy Blue |
+| Moncler | Moncler Logo Zwembroek Black | Moncler Maya 70 Hooded Short Down Jacket Brown |
 | Dior | Dior CD Icon Cotton T-Shirt White | Dior CD Icon Sweater Black |
-| Fear Of God | Fear Of God Essentials Tracksuit NBA Black White | Essentials Fear Of God Summer Set Coral |
+| Prada | Prada Enameled Logo Zwembroek Khaki | Prada Re-Nylon Reversible Jacket Black Navy Blue |
+| Fear Of God | Essentials Fear Of God Summer Set Coral | Fear Of God Essentials SS25 Tracksuit Homestead Heather |
 | Canada Goose | Canada Goose Macmillan Parka Jacket Navy | Canada Goose Rove Hoodie Tonal Disc Black |
 | Nike | Nike Air Jordan X Travis Scott Velvet Brown | Nike Air Jordan X Travis Scott Red Black Olive |
 
@@ -96,12 +113,12 @@ zelf; de moeite waard om daar recht te zetten.
 | Kids | Nav afdeling | Gucci Baby Changing Bag Beige | [open](https://ryanfashionshop.com/product/gucci-baby-changing-bag-beige/) |
 | Nieuw | Nav afdeling | Nike Air Jordan X Travis Scott Reverse Mocha * | [open](https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-reverse-mocha-2/) |
 | Sale | Nav afdeling | Stone Island Knitted Vest Navy Blue * | [open](https://ryanfashionshop.com/product/stone-island-knitted-vest-navy-blue/) |
-| Jassen | Nav groep + cirkel + banner | Moncler Maya 70 Hooded Short Down Jacket Black * | [open](https://ryanfashionshop.com/product/moncler-maya-70-hooded-short-down-jacket-black-2/) |
+| Jassen | Nav groep + cirkel + banner | Parajumper Jacket Beige * | [open](https://ryanfashionshop.com/product/parajumper-jacket-beige/) |
 | Truien | Nav groep + cirkel | Stone Island Logo Sweater Beige * | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-beige-2/) |
 | Shirts | Nav groep | Moncler Classic Logo T-Shirt Navy Blue * | [open](https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-navy-blue-2/) |
 | Broeken | Nav groep + banner | Loro Piana Pantalon Black * | [open](https://ryanfashionshop.com/product/loro-piana-pantalon-black-2/) |
 | Sets | Nav groep + banner | Fear Of God Essentials 1977 Summer Set Iron * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-1977-summer-set-iron-copy/) |
-| Accessoires | Nav groep + banner | Calvin Klein 3-Pack Relaxed Boxers Icon | [open](https://ryanfashionshop.com/product/calvin-klein-3-pack-relaxed-boxers-icon/) |
+| Accessoires | Nav groep + banner | Gucci GG Canvas Baseball Cap Beige * | [open](https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-beige/) |
 | Kleding | Nav groep dames | Fear Of God Essentials Tracksuit Desert Taupe * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-desert-taupe/) |
 | Dames tassen | Nav groep dames | Chanel 25 Hobo Bag Grey Suede | [open](https://ryanfashionshop.com/product/chanel-25-hobo-bag-grey-suede/) |
 | Dames Accessoires | Nav groep dames | Moncler Beanie Black | [open](https://ryanfashionshop.com/product/moncler-beanie-black/) |
@@ -144,12 +161,12 @@ zelf; de moeite waard om daar recht te zetten.
 |---|---|---|---|
 | Stone Island |  | Stone Island Half Zipped Sweater Black * | [open](https://ryanfashionshop.com/product/stone-island-half-zipped-sweater-black-2/) |
 | Loro Piana |  | Loro Piana Side Printed T-Shirt Navy Blue * | [open](https://ryanfashionshop.com/product/loro-piana-side-printed-t-shirt-navy-blue/) |
-| Moncler |  | Moncler Logo Zwembroek Black | [open](https://ryanfashionshop.com/product/moncler-logo-zwembroek-black-2/) |
+| Moncler |  | Moncler Maya 70 Hooded Short Down Jacket Brown * | [open](https://ryanfashionshop.com/product/moncler-maya-70-hooded-short-down-jacket-brown-2/) |
 | Dior |  | Dior CD Icon Sweater Black * | [open](https://ryanfashionshop.com/product/dior-cd-icon-sweater-black/) |
 | Hermes |  | Hermes Bouncing Sneaker Leather Bordeaux | [open](https://ryanfashionshop.com/product/hermes-bouncing-sneaker-leather-bordeaux/) |
-| Prada |  | Prada Enameled Logo Zwembroek Khaki | [open](https://ryanfashionshop.com/product/prada-enameled-logo-zwembroek-khaki/) |
+| Prada |  | Prada Re-Nylon Reversible Jacket Black Navy Blue * | [open](https://ryanfashionshop.com/product/prada-re-nylon-reversible-jacket-black-navy-blue/) |
 | Louis Vuitton |  | Louis Vuitton Printed Signed T-Shirt Black | [open](https://ryanfashionshop.com/product/louis-vuitton-printed-signed-t-shirt-black/) |
-| Fear Of God |  | Essentials Fear Of God Summer Set Coral * | [open](https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-coral/) |
+| Fear Of God |  | Fear Of God Essentials SS25 Tracksuit Homestead Heather * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-ss25-tracksuit-homestead-heather/) |
 | Jacquemus |  | Jacquemus Gros Grain T-Shirt Black | [open](https://ryanfashionshop.com/product/jacquemus-gros-grain-t-shirt-black-2/) |
 | Canada Goose |  | Canada Goose Rove Hoodie Tonal Disc Black * | [open](https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-black/) |
 | Gucci |  | Gucci GG Canvas Baseball Cap Black | [open](https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-black/) |

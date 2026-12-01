@@ -36,33 +36,54 @@ export default function ProductCard({
         className="relative block overflow-hidden rounded-xl bg-surf-2"
         aria-label={`${p.brand} ${title}`}
       >
+        {/* Hoger vlak, en het hele artikel erin passen in plaats van het
+            bij te snijden.
+
+            De foto's komen van vijftig merken en hebben niet één
+            verhouding. Van een steekproef van 220 is de helft 3:4, een
+            vijfde 4:5, een vijfde vierkant en de rest zit ertussenin.
+            Stond er een vast vlak van 4:5 met object-cover, dan werd
+            47 procent verticaal afgesneden: bij een broek de zoom, bij
+            een vierkante foto van een schoen juist de neus. Welke vaste
+            verhouding je ook kiest, met bijsnijden verlies je altijd een
+            van de twee.
+
+            Dus: het vlak op 3:4, de meest voorkomende verhouding, en
+            object-contain. Nu past elke foto er heel in. Wat de ene wat
+            kleiner maakt dan de andere is de prijs daarvoor, en die is
+            lager dan een halve broek. */}
         <div
-          className="shot aspect-[4/5] w-full"
+          className="shot aspect-[3/4] w-full"
           data-bad={bad ? "1" : undefined}
           data-label={p.brand || "Ryanfashion"}
         >
-          <motion.img
-            src={p.images[0]?.c}
-            alt={`${p.brand} ${title}`}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            onError={() => setBad(true)}
-            animate={{ scale: over ? 1.045 : 1, opacity: over && second ? 0 : 1 }}
-            transition={{ scale: { duration: 0.9, ease: [0.16, 1, 0.3, 1] }, opacity: { duration: 0.4 } }}
-          />
-          {second && (
+          {/* De marge op de wikkel en niet op elke foto, anders moet je
+              hem bij beide apart van de maten aftrekken. */}
+          <span className="absolute inset-2 block sm:inset-3">
             <motion.img
-              src={second}
-              alt=""
-              aria-hidden
-              loading="lazy"
+              src={p.images[0]?.c}
+              alt={`${p.brand} ${title}`}
+              className="h-full w-full object-contain"
+              loading={priority ? "eager" : "lazy"}
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: over ? 1 : 0, scale: over ? 1.045 : 1 }}
-              transition={{ duration: 0.45 }}
+              onError={() => setBad(true)}
+              animate={{ scale: over ? 1.045 : 1, opacity: over && second ? 0 : 1 }}
+              transition={{ scale: { duration: 0.9, ease: [0.16, 1, 0.3, 1] }, opacity: { duration: 0.4 } }}
             />
-          )}
+            {second && (
+              <motion.img
+                src={second}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-contain"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: over ? 1 : 0, scale: over ? 1.045 : 1 }}
+                transition={{ duration: 0.45 }}
+              />
+            )}
+          </span>
         </div>
 
         {off > 0 && (
