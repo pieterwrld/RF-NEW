@@ -84,7 +84,7 @@ type WooProduct = {
   name: string;
   slug: string;
   type?: string;
-  prices?: { price?: string; regular_price?: string };
+  prices?: { price?: string; regular_price?: string; sale_price?: string };
   images?: WooImage[];
   categories?: WooCat[];
   brands?: { name: string }[];
@@ -173,8 +173,21 @@ function shape(p: WooProduct): Product | null {
     }
   }
 
-  const price = toCents(p.prices?.price);
-  const regular = toCents(p.prices?.regular_price) || price;
+  /* De prijs die de klant echt betaalt.
+
+     Bij een simpel artikel staat die gewoon in `price`. Bij een variabel
+     artikel in de aanbieding niet: daar houdt `price` de oude prijs vast
+     en staat de nieuwe in `sale_price`. Op deze winkel raakt dat 456 van
+     de 856 artikelen, allemaal twintig procent te hoog. Iemand zag dan
+     259,99 staan en rekende 207,99 af.
+
+     Dus: de laagste van de twee is wat het kost, en de hoogste is wat
+     doorgestreept hoort te staan. Zo klopt het bij beide soorten, en bij
+     een artikel zonder korting verandert er niets. */
+  const genoemd = toCents(p.prices?.price);
+  const aanbieding = p.prices?.sale_price ? toCents(p.prices.sale_price) : 0;
+  const price = aanbieding > 0 && aanbieding < genoemd ? aanbieding : genoemd;
+  const regular = Math.max(toCents(p.prices?.regular_price), genoemd, price);
 
   return {
     id: p.id,
