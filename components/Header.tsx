@@ -117,7 +117,13 @@ export default function Header({
 
       <motion.header
         ref={hoofd}
-        className={`fixed inset-x-0 top-0 z-50 overflow-hidden ${toon ? "glas-vast" : "glas"}`}
+        /* Massief wit, niet doorzichtig. Het glas pakte de foto eronder op,
+           waardoor de balk boven de eerste heroslide warm oranje kleurde en
+           bij de volgende weer anders. Dat leest als een fout, niet als een
+           effect. Een vaste ondergrond houdt het woordmerk overal gelijk. */
+        className={`fixed inset-x-0 top-0 z-50 overflow-hidden bg-surf transition-shadow duration-300 ${
+          toon ? "shadow-[0_8px_26px_-18px_rgba(16,18,15,0.35)]" : ""
+        }`}
         animate={{
           height: uit ? "min(78vh, 700px)" : toon ? "var(--vast-h)" : "var(--kop-h)",
         }}
@@ -276,16 +282,16 @@ export default function Header({
         </div>
 
         {/* ------------------------------------------------ beoordelingsbalk
-            Onder de hoofdbalk en hij blijft staan, ook als je scrolt. Dit
-            is het argument dat het vaakst over de streep trekt, dus hij
-            hoort niet weg te vouwen. */}
+            Alleen bovenaan de pagina. Zodra je scrolt vouwt hij weg, net als
+            de balk erboven: hij botste anders tegen de inhoud van een
+            collectiepagina aan en de hoofdbalk moet smal blijven. */}
         <motion.a
           href="https://www.trustpilot.com/review/ryanfashionshop.com"
           target="_blank"
           rel="noreferrer noopener"
-          className="flex items-center justify-center gap-2.5 border-t border-line/70 bg-surf-2 overflow-hidden"
+          className="flex items-center justify-center gap-2.5 overflow-hidden border-t border-line/70 bg-surf-2"
           initial={false}
-          animate={{ height: uit ? 0 : "var(--trust-h)", opacity: uit ? 0 : 1 }}
+          animate={{ height: toon ? 0 : "var(--trust-h)", opacity: toon ? 0 : 1 }}
           transition={{ duration: 0.4, ease: EASE_GLAS }}
         >
           <span className="flex gap-[2px]">

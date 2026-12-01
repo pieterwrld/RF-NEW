@@ -51,7 +51,9 @@
   --bar-h: 88px;
   --trust-h: 34px;
   --kop-h: calc(var(--ann-h) + var(--bar-h) + var(--trust-h));
-  --vast-h: calc(var(--bar-h) + var(--trust-h));
+  /* Zodra je scrolt vouwen de aankondigings- en beoordelingsbalk weg en
+     blijft alleen de hoofdbalk staan. */
+  --vast-h: var(--bar-h);
   --gut: clamp(1rem, 4vw, 3.25rem);
 }
 
