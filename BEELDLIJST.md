@@ -1,16 +1,19 @@
 # Beeldlijst Ryanfashion
 
-Eén beeld per vak in het menu, op de etalage en op de collectiepagina's.
-Alle beelden staan in `public/beeld/`, de koppeling vak → beeld in
+Eén beeld per vak in het menu, op de etalage en bij de merken. Alle
+beelden staan in `public/beeld/`, de koppeling vak → beeld in
 `data/beeld.json`.
 
 ## Hoe de beelden gemaakt zijn
 
-Niet gegenereerd. Elk beeld is de **echte productfoto** van
-ryanfashionshop.com, waarvan de achtergrond is weggehaald en die op een
-vast vlak is gezet. Een model dat een Stone Island-badge natekent komt er
-net naast, en dan staat er een artikel op de site dat de winkel niet
-verkoopt. Dit blijven de pixels van het echte product.
+Het uitgangspunt is altijd de **echte productfoto** van
+ryanfashionshop.com. Niets is vanaf nul verzonnen: een natekende Stone
+Island-badge of Gucci-monogram komt er net naast, en dan staat er een
+artikel op de site dat de winkel niet verkoopt.
+
+Van die foto blijft alleen het kledingstuk over. Hanger, haak, rek,
+prijskaartje, doos, model: alles eromheen gaat eruit. Wat overblijft
+wordt plat neergelegd op één vast vlak.
 
 | | |
 |---|---|
@@ -19,35 +22,52 @@ verkoopt. Dit blijven de pixels van het echte product.
 | Plaatsing | product binnen het **middelste vierkant**, op 80% daarvan |
 | Grootte | 1200 × 1500, kleiner als het origineel dat niet haalt |
 
-Dat middenvierkant is de hele truc. Het menu toont vierkante
-thumbnails en de etalage ronde, en bij een uitsnede uit het midden blijft
-het product daardoor heel. Dat is nagerekend voor alle vijftig: geen
-enkel product verliest iets.
+Dat middenvierkant is de hele truc. Het menu toont vierkante thumbnails
+en de etalage ronde, en bij een uitsnede uit het midden blijft het
+product daardoor heel. Nagerekend voor alle vijfenzestig: geen enkel
+product verliest iets.
 
-De achtergrond is weggehaald op twee manieren. Waar de bronfoto al een
-egale achtergrond had, is dat lokaal gedaan: we meten de randkleur en
-halen weg wat daarvandaan te belopen is. Dat is nauwkeuriger dan een
-model, want er wordt niets geraden. Alleen bij een drukke achtergrond
-ging de foto naar Higgsfield.
+## Twee wegen naar de uitsnede
 
-Van de 50 beelden ging er **21** naar Higgsfield en zijn er
-**29** lokaal gemaakt.
+**Lokaal, gratis.** Had de bronfoto al een egale achtergrond, dan meten
+we de randkleur en halen we weg wat daarvandaan te belopen is. Er wordt
+niets geraden, dus dat is nauwkeuriger dan een model. Zie
+`scripts/beeld/snijden.py`.
 
-## Eén vak houdt een modelfoto
+**Higgsfield, waar het niet anders kon.** Een hanger zit niet achter het
+kledingstuk maar erdoorheen: de stang loopt dwars door de schouders.
+Wegknippen laat een gat achter. Daar is `seedream_5_5` voor gebruikt,
+met per stuk een opdracht die precies benoemt wat weg moet en wat
+onveranderd moet blijven: kleur, stof, kraag, stiksel, en het logo op
+dezelfde plek in dezelfde maat.
 
-Bij **Polo's** staat een model op de foto. Alle vijftien polo's in de
-winkel zijn op een model gefotografeerd, vijfenveertig foto's lang, geen
-enkele los. Dat is de catalogus, niet de methode. Komt er ooit een
-hangerfoto van een polo bij, dan is dat vak in één regel bij te werken.
+Van de 65 beelden gingen er **27** via Higgsfield; de rest is
+lokaal gemaakt.
 
-## Negen vakken hebben een ander product gekregen
+## Elk vak een eigen product
 
-Van de bestseller in die vakken bestaat geen enkele foto zonder model.
-Daarom is de best verkopende gekozen waarvan wél een productfoto bestaat.
+Eerst deelden vijftien vakken hun beeld met een ander vak. In het menu
+vallen die naast elkaar, en dan lijkt het alsof de winkel drie keer
+dezelfde trui verkoopt. Nu heeft elk vak zijn eigen product.
 
-| Vak | Was | Is nu |
+De bestseller blijft staan op het vak waar hij het meest thuishoort: de
+Stone Island-trui bij Sweaters, de NBA-tracksuit bij Trainingspakken, de
+Macmillan-parka bij Winterjassen. De bredere vakken eromheen schuiven
+door naar de volgende in hun eigen verkooplijst.
+
+| Vak | Bestseller | Getoond product |
 |---|---|---|
+| Heren | Stone Island Logo Sweater Black | Jil Sander Longsleeve Black |
+| Dames | Fear Of God Essentials Tracksuit NBA Black White | Fear Of God Essentials Tracksuit Light Oatmeal |
+| Schoenen | Nike Air Jordan X Travis Scott Velvet Brown | Loro Piana Week end Walk Black Leather |
+| Nieuw | Stone Island Logo Sweater Black | Nike Air Jordan X Travis Scott Reverse Mocha |
+| Sale | Essentials Fear Of God Summer Set Sycamore | Stone Island Knitted Vest Navy Blue |
+| Jassen | Canada Goose Macmillan Parka Jacket Navy | Moncler Maya 70 Hooded Short Down Jacket Black |
+| Truien | Stone Island Logo Sweater Black | Stone Island Logo Sweater Beige |
 | Shirts | Jil Sander Logo T-Shirt Violet Night | Moncler Classic Logo T-Shirt Navy Blue |
+| Broeken | Burberry Geruite Zwembroek Beige | Loro Piana Pantalon Black |
+| Sets | Fear Of God Essentials Tracksuit NBA Black White | Fear Of God Essentials 1977 Summer Set Iron |
+| Kleding | Fear Of God Essentials Tracksuit NBA Black White | Fear Of God Essentials Tracksuit Desert Taupe |
 | Zomerjassen | Parajumper Jacket Beige | C.P. Company SoftShell Goggles Black |
 | Vesten | Stone Island Knitted Vest Navy Blue | Dior Oblique Vest Light Blue |
 | T-shirts | Jil Sander Logo T-Shirt Violet Night | Loro Piana Chest Logo T-Shirt Brown |
@@ -55,50 +75,34 @@ Daarom is de best verkopende gekozen waarvan wél een productfoto bestaat.
 | Jeans | Loro Piana Pantalon Black | Jacob Cohen Nick Slim Jeans Light Blue |
 | Parfums | Tom Ford Tabacco Vanille Parfum | Maison Francis Kurkdijan Baccarat Rouge 540 Extrait Parfum |
 | Truien & Hoodies | Alo Suit Up Trouser Regular Black | Jacquemus Gros Grain Hoodie Light Yellow |
+| Stone Island | Stone Island Logo Sweater Black | Stone Island Half Zipped Sweater Black |
+| Loro Piana | Loro Piana Logo Baseball Cap Black | Loro Piana Side Printed T-Shirt Navy Blue |
 | Dior | Dior CD Icon Cotton T-Shirt White | Dior CD Icon Sweater Black |
+| Fear Of God | Fear Of God Essentials Tracksuit NBA Black White | Essentials Fear Of God Summer Set Coral |
+| Canada Goose | Canada Goose Macmillan Parka Jacket Navy | Canada Goose Rove Hoodie Tonal Disc Black |
+| Nike | Nike Air Jordan X Travis Scott Velvet Brown | Nike Air Jordan X Travis Scott Red Black Olive |
 
 Bij **Truien & Hoodies (dames)** stond een broek op nummer één, de Alo
 Suit Up Trouser. Dat is een verkeerde categorie-indeling in WooCommerce
 zelf; de moeite waard om daar recht te zetten.
 
-## Vier producten kregen een andere foto uit dezelfde serie
-
-- **Canada Goose Macmillan Parka Jacket Navy** → foto #5
-- **Canada Goose Rove Hoodie Tonal Disc Brown** → foto #1
-- **Canada Goose Trillium Parka Black** → foto #3
-- **Stone Island Logo Sweater Black** → foto #1
-
-## Beelden die meer dan één vak vullen
-
-Onvermijdelijk waar vakken elkaar overlappen: de bestseller van Heren
-is ook de bestseller van Truien. Wil je die uit elkaar trekken, dan
-pak je per vak de tweede of derde bestseller.
-
-- `stone-island-logo-sweater-black-2` → cat/heren, cat/nieuw, cat/truien, cat/sweaters, mer/stone-island
-- `fear-of-god-essentials-tracksuit-nba-black-white` → cat/dames, cat/sets, cat/kleding, cat/trainingspakken, mer/fear-of-god
-- `nike-air-jordan-x-travis-scott-velvet-brown` → cat/schoenen, cat/sneakers, mer/nike
-- `canada-goose-macmillan-parka-jacket-navy` → cat/jassen, cat/winterjassen, mer/canada-goose
-- `essentials-fear-of-god-summerset-sycamore` → cat/sale, cat/zomersetjes
-- `burberry-geruite-zwembroek-beige-2` → cat/broeken, cat/zwembroeken
-- `loro-piana-logo-baseball-cap-black` → cat/petten, mer/loro-piana
-
 ## Categorieën
 
 | Vak | Waar | Product | Link |
 |---|---|---|---|
-| Heren | Nav afdeling + homepage banner BREED | Stone Island Logo Sweater Black | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/) |
-| Dames | Nav afdeling + homepage cirkel | Fear Of God Essentials Tracksuit NBA Black White | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/) |
-| Schoenen | Nav afdeling | Nike Air Jordan X Travis Scott Velvet Brown | [open](https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/) |
+| Heren | Nav afdeling + homepage banner BREED | Jil Sander Longsleeve Black * | [open](https://ryanfashionshop.com/product/jil-sander-longsleeve-black/) |
+| Dames | Nav afdeling + homepage cirkel | Fear Of God Essentials Tracksuit Light Oatmeal * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-light-oatmeal-2/) |
+| Schoenen | Nav afdeling | Loro Piana Week end Walk Black Leather * | [open](https://ryanfashionshop.com/product/loro-piana-week-end-walk-black/) |
 | Kids | Nav afdeling | Gucci Baby Changing Bag Beige | [open](https://ryanfashionshop.com/product/gucci-baby-changing-bag-beige/) |
-| Nieuw | Nav afdeling | Stone Island Logo Sweater Black | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/) |
-| Sale | Nav afdeling | Essentials Fear Of God Summer Set Sycamore | [open](https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-sycamore/) |
-| Jassen | Nav groep + cirkel + banner | Canada Goose Macmillan Parka Jacket Navy | [open](https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/) |
-| Truien | Nav groep + cirkel | Stone Island Logo Sweater Black | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/) |
+| Nieuw | Nav afdeling | Nike Air Jordan X Travis Scott Reverse Mocha * | [open](https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-reverse-mocha-2/) |
+| Sale | Nav afdeling | Stone Island Knitted Vest Navy Blue * | [open](https://ryanfashionshop.com/product/stone-island-knitted-vest-navy-blue/) |
+| Jassen | Nav groep + cirkel + banner | Moncler Maya 70 Hooded Short Down Jacket Black * | [open](https://ryanfashionshop.com/product/moncler-maya-70-hooded-short-down-jacket-black-2/) |
+| Truien | Nav groep + cirkel | Stone Island Logo Sweater Beige * | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-beige-2/) |
 | Shirts | Nav groep | Moncler Classic Logo T-Shirt Navy Blue * | [open](https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-navy-blue-2/) |
-| Broeken | Nav groep + banner | Burberry Geruite Zwembroek Beige | [open](https://ryanfashionshop.com/product/burberry-geruite-zwembroek-beige-2/) |
-| Sets | Nav groep + banner | Fear Of God Essentials Tracksuit NBA Black White | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/) |
+| Broeken | Nav groep + banner | Loro Piana Pantalon Black * | [open](https://ryanfashionshop.com/product/loro-piana-pantalon-black-2/) |
+| Sets | Nav groep + banner | Fear Of God Essentials 1977 Summer Set Iron * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-1977-summer-set-iron-copy/) |
 | Accessoires | Nav groep + banner | Calvin Klein 3-Pack Relaxed Boxers Icon | [open](https://ryanfashionshop.com/product/calvin-klein-3-pack-relaxed-boxers-icon/) |
-| Kleding | Nav groep dames | Fear Of God Essentials Tracksuit NBA Black White | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/) |
+| Kleding | Nav groep dames | Fear Of God Essentials Tracksuit Desert Taupe * | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-desert-taupe/) |
 | Dames tassen | Nav groep dames | Chanel 25 Hobo Bag Grey Suede | [open](https://ryanfashionshop.com/product/chanel-25-hobo-bag-grey-suede/) |
 | Dames Accessoires | Nav groep dames | Moncler Beanie Black | [open](https://ryanfashionshop.com/product/moncler-beanie-black/) |
 | Winterjassen | Nav item | Canada Goose Macmillan Parka Jacket Navy | [open](https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/) |
@@ -138,16 +142,16 @@ pak je per vak de tweede of derde bestseller.
 
 | Vak | Waar | Product | Link |
 |---|---|---|---|
-| Stone Island |  | Stone Island Logo Sweater Black | [open](https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/) |
-| Loro Piana |  | Loro Piana Logo Baseball Cap Black | [open](https://ryanfashionshop.com/product/loro-piana-logo-baseball-cap-black/) |
+| Stone Island |  | Stone Island Half Zipped Sweater Black * | [open](https://ryanfashionshop.com/product/stone-island-half-zipped-sweater-black-2/) |
+| Loro Piana |  | Loro Piana Side Printed T-Shirt Navy Blue * | [open](https://ryanfashionshop.com/product/loro-piana-side-printed-t-shirt-navy-blue/) |
 | Moncler |  | Moncler Logo Zwembroek Black | [open](https://ryanfashionshop.com/product/moncler-logo-zwembroek-black-2/) |
 | Dior |  | Dior CD Icon Sweater Black * | [open](https://ryanfashionshop.com/product/dior-cd-icon-sweater-black/) |
 | Hermes |  | Hermes Bouncing Sneaker Leather Bordeaux | [open](https://ryanfashionshop.com/product/hermes-bouncing-sneaker-leather-bordeaux/) |
 | Prada |  | Prada Enameled Logo Zwembroek Khaki | [open](https://ryanfashionshop.com/product/prada-enameled-logo-zwembroek-khaki/) |
 | Louis Vuitton |  | Louis Vuitton Printed Signed T-Shirt Black | [open](https://ryanfashionshop.com/product/louis-vuitton-printed-signed-t-shirt-black/) |
-| Fear Of God |  | Fear Of God Essentials Tracksuit NBA Black White | [open](https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/) |
+| Fear Of God |  | Essentials Fear Of God Summer Set Coral * | [open](https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-coral/) |
 | Jacquemus |  | Jacquemus Gros Grain T-Shirt Black | [open](https://ryanfashionshop.com/product/jacquemus-gros-grain-t-shirt-black-2/) |
-| Canada Goose |  | Canada Goose Macmillan Parka Jacket Navy | [open](https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/) |
+| Canada Goose |  | Canada Goose Rove Hoodie Tonal Disc Black * | [open](https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-black/) |
 | Gucci |  | Gucci GG Canvas Baseball Cap Black | [open](https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-black/) |
 | Loewe |  | Loewe Classic Anagram Embroidered T-Shirt Navy | [open](https://ryanfashionshop.com/product/loewe-classic-anagram-embroidered-t-shirt-navy/) |
 | Chanel |  | Chanel Sneakers Silver White | [open](https://ryanfashionshop.com/product/chanel-sneakers-silver-white/) |
@@ -155,7 +159,7 @@ pak je per vak de tweede of derde bestseller.
 | C.P. Company |  | C.P. Company Knitted Merino Goggle Beanie Black | [open](https://ryanfashionshop.com/product/c-p-company-knitted-merino-goggle-beanie-black/) |
 | Cartier |  | Cartier Panthere Zonnebril 0288S Silver Transparant | [open](https://ryanfashionshop.com/product/cartier-panthere-zonnebril-0288s-silver-transparant/) |
 | Drôle De Monsieur |  | Drôle De Monsieur Slogan T-Shirt Black | [open](https://ryanfashionshop.com/product/drole-de-monsieur-slogan-t-shirt-black-2/) |
-| Nike |  | Nike Air Jordan X Travis Scott Velvet Brown | [open](https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/) |
+| Nike |  | Nike Air Jordan X Travis Scott Red Black Olive * | [open](https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-red-black-olive/) |
 
-`*` = ander product dan de bestseller, zie hierboven.
+`*` = niet de bestseller van dat vak, zie hierboven.
 

@@ -86,10 +86,29 @@ export default async function Home() {
   voegToe(opVoorraad, 16);
 
   /* ----------------------------------------------------------- de tegels */
-  const metBeeld = (lijst: Tegelje[]) =>
+  /* Welk beeld een tegel krijgt, hangt af van zijn vorm.
+
+     Vierkante tegels, de cirkels en de zes afdelingen, krijgen het vaste
+     beeld uit data/beeld.json: het product plat op lichtgrijs, op schaal,
+     gemaakt om naast elkaar te liggen. Dat wint van de handmatige foto in
+     content.json, want dat zijn juist de drukke uitsnedes van de oude site.
+     Die blijft er wel achter staan als terugval.
+
+     De eerste afdelingstegel is de brede: op een groot scherm 25:8. Een
+     staand 4:5-beeld wordt daar een reepje stof, dus die houdt zijn eigen
+     foto. */
+  const vierkant = (lijst: Tegelje[]) =>
     lijst
-      .map((t) => ({ ...t, img: t.img || beelden.beeld[t.slug] || "" }))
+      .map((t) => ({ ...t, img: beelden.beeld[t.slug] || t.img || "" }))
       .filter((t): t is Required<Tegelje> => t.img !== "");
+
+  const afdelingen = content.banners
+    .map((t, n) =>
+      n === 0
+        ? { ...t, img: t.img || beelden.afgeleid[t.slug] || "" }
+        : { ...t, img: beelden.beeld[t.slug] || t.img || "" }
+    )
+    .filter((t): t is Required<Tegelje> => t.img !== "");
 
   const sale = opVoorraad
     .filter((p) => p.regular > p.price)
@@ -113,13 +132,13 @@ export default async function Home() {
       />
 
       <RondeCats
-        tegels={metBeeld(content.cirkels)}
+        tegels={vierkant(content.cirkels)}
         eyebrow={s.cirkels.eyebrow}
         kop={s.cirkels.kop}
       />
 
       <Afdelingen
-        items={metBeeld(content.banners)}
+        items={afdelingen}
         eyebrow={s.afdelingen.eyebrow}
         kop={s.afdelingen.kop}
       />

@@ -215,6 +215,7 @@ export function toCard(p: Product): CardData {
    de rest komt uit de voorraad zelf. */
 
 import { bannerBeeld, besteFoto, getCatImages, rondeTegels, type Tegel } from "./cats";
+import { catBeeld, merkBeeld } from "./beeld";
 
 export type { Tegel };
 
@@ -228,7 +229,7 @@ export async function menuTegels(): Promise<Tegel[]> {
   for (const slug of MENU) {
     const cat = facets.cats.find((c) => c.slug === slug);
     if (!cat) continue;
-    const img = beelden.get(slug) || besteFoto(products, slug);
+    const img = catBeeld(slug) || beelden.get(slug) || besteFoto(products, slug);
     if (img) uit.push({ slug, name: cat.name, count: cat.count, img });
   }
   return uit;
@@ -241,7 +242,12 @@ export async function menuTegels(): Promise<Tegel[]> {
  *  meer, dan valt hij hier uit en verschijnt hij niet in het paneel. */
 export async function navData(slugs: string[]): Promise<{
   bestaat: Record<string, string>;
+  /** Het beeld om te tonen: het vaste beeld als dat er is, anders afgeleid. */
   beeld: Record<string, string>;
+  /** Altijd de uit de voorraad afgeleide foto. Nodig voor de brede
+   *  afdelingstegel: die is 25:8, en daar wordt een staand 4:5-beeld een
+   *  reepje stof. */
+  afgeleid: Record<string, string>;
   merken: { name: string; img: string }[];
 }> {
   const [{ products }, beelden, merkLijst] = await Promise.all([
@@ -265,6 +271,7 @@ export async function navData(slugs: string[]): Promise<{
 
   const bestaat: Record<string, string> = {};
   const beeld: Record<string, string> = {};
+  const afgeleid: Record<string, string> = {};
   /* Bijhouden welke foto al ergens staat, zodat twee categorieen die
      hetzelfde topartikel delen niet met hetzelfde beeld naast elkaar
      komen te staan. */
@@ -272,13 +279,15 @@ export async function navData(slugs: string[]): Promise<{
   for (const slug of slugs) {
     if (!aantal.get(slug)) continue;
     bestaat[slug] = naam.get(slug) ?? slug;
-    const img = beelden.get(slug) || besteFoto(products, slug, 2, gebruikt);
-    if (img) {
-      beeld[slug] = img;
-      gebruikt.add(img);
+    const uitVoorraad = beelden.get(slug) || besteFoto(products, slug, 2, gebruikt);
+    if (uitVoorraad) {
+      afgeleid[slug] = uitVoorraad;
+      gebruikt.add(uitVoorraad);
     }
+    const img = catBeeld(slug) || uitVoorraad;
+    if (img) beeld[slug] = img;
   }
-  return { bestaat, beeld, merken: merkLijst.filter((m) => m.img) };
+  return { bestaat, beeld, afgeleid, merken: merkLijst.filter((m) => m.img) };
 }
 
 /** Merken met een beeld erbij. Zonder aantallen, dat leest mager bij een
@@ -286,6 +295,8 @@ export async function navData(slugs: string[]): Promise<{
 export async function merkTegels(n = 32): Promise<{ name: string; img: string }[]> {
   const { products, facets } = await getCatalog();
   return facets.brands.slice(0, n).map((b) => {
+    const vast = merkBeeld(b.name);
+    if (vast) return { name: b.name, img: vast };
     const beste =
       products.find((p) => p.brand === b.name && p.inStock && p.images.length >= 3) ??
       products.find((p) => p.brand === b.name && p.inStock) ??

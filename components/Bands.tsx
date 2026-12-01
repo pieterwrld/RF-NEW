@@ -251,13 +251,16 @@ function Tegel({
           />
         </span>
 
-        {/* Alleen de onderrand donker maken. Een verloop dat tot halverwege
-            doorloopt legt een groene waas over de hele productfoto. */}
+        {/* Alleen de onderrand donker maken, en niet verder dan nodig is om
+            het label leesbaar te houden. Dit verloop lag eerst tot 46 procent
+            hoog. Op een donkere sfeerfoto zie je dat nauwelijks, maar de
+            tegels staan nu op lichtgrijs, en daar werd het een groene waas
+            over de onderste helft van het product. */}
         <span
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, rgba(12,43,32,.92) 0%, rgba(12,43,32,.45) 20%, rgba(12,43,32,0) 46%)",
+              "linear-gradient(to top, rgba(12,43,32,.94) 0%, rgba(12,43,32,.72) 9%, rgba(12,43,32,.28) 20%, rgba(12,43,32,0) 32%)",
           }}
         />
 
@@ -271,7 +274,10 @@ function Tegel({
                   : "clamp(0.95rem,1.9vw,1.5rem)",
               }}
             >
-              {b.label}
+              {/* Het koppelteken vervangen door een niet-brekende variant.
+                  Zonder dit brak "T-shirts" op een telefoon na het streepje
+                  af en schoof de tweede regel onder de pijl. */}
+              {b.label.replace(/-/g, "‑")}
             </span>
             {/* De pijl schuift bij hover vooruit, de streep tekent mee */}
             <span className="mt-1.5 block h-px w-0 bg-white/70 transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:w-14" />

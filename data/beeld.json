@@ -1,399 +1,464 @@
 {
- "_over": "Eén beeld per vak. Alle beelden zijn 4:5, achtergrond #EFEEEA, product binnen het middenvierkant zodat een 1:1-uitsnede heel blijft. Gemaakt uit de echte productfoto van ryanfashionshop.com, niet gegenereerd.",
+ "_over": "Eén beeld per vak, en elk vak een ander product. Alle beelden zijn 4:5 op #EFEEEA, met het product binnen het middelste vierkant, zodat een vierkante of ronde uitsnede het heel laat. Gemaakt uit de echte productfoto van ryanfashionshop.com.",
  "achtergrond": "#EFEEEA",
  "verhouding": "4:5",
  "categorieen": {
   "heren": {
-   "beeld": "/beeld/stone-island-logo-sweater-black-2.jpg",
-   "product": "stone-island-logo-sweater-black-2",
-   "productnaam": "Stone Island Logo Sweater Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/"
+   "beeld": "/beeld/jil-sander-longsleeve-black.jpg",
+   "product": "jil-sander-longsleeve-black",
+   "productnaam": "Jil Sander Longsleeve Black",
+   "link": "https://ryanfashionshop.com/product/jil-sander-longsleeve-black/",
+   "vaknaam": "Heren"
   },
   "dames": {
-   "beeld": "/beeld/fear-of-god-essentials-tracksuit-nba-black-white.jpg",
-   "product": "fear-of-god-essentials-tracksuit-nba-black-white",
-   "productnaam": "Fear Of God Essentials Tracksuit NBA Black White",
-   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/"
+   "beeld": "/beeld/fear-of-god-essentials-tracksuit-light-oatmeal-2.jpg",
+   "product": "fear-of-god-essentials-tracksuit-light-oatmeal-2",
+   "productnaam": "Fear Of God Essentials Tracksuit Light Oatmeal",
+   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-light-oatmeal-2/",
+   "vaknaam": "Dames"
   },
   "schoenen": {
-   "beeld": "/beeld/nike-air-jordan-x-travis-scott-velvet-brown.jpg",
-   "product": "nike-air-jordan-x-travis-scott-velvet-brown",
-   "productnaam": "Nike Air Jordan X Travis Scott Velvet Brown",
-   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/"
+   "beeld": "/beeld/loro-piana-week-end-walk-black.jpg",
+   "product": "loro-piana-week-end-walk-black",
+   "productnaam": "Loro Piana Week end Walk Black Leather",
+   "link": "https://ryanfashionshop.com/product/loro-piana-week-end-walk-black/",
+   "vaknaam": "Schoenen"
   },
   "kids": {
    "beeld": "/beeld/gucci-baby-changing-bag-beige.jpg",
    "product": "gucci-baby-changing-bag-beige",
    "productnaam": "Gucci Baby Changing Bag Beige",
-   "link": "https://ryanfashionshop.com/product/gucci-baby-changing-bag-beige/"
+   "link": "https://ryanfashionshop.com/product/gucci-baby-changing-bag-beige/",
+   "vaknaam": "Kids"
   },
   "nieuw": {
-   "beeld": "/beeld/stone-island-logo-sweater-black-2.jpg",
-   "product": "stone-island-logo-sweater-black-2",
-   "productnaam": "Stone Island Logo Sweater Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/"
+   "beeld": "/beeld/nike-air-jordan-x-travis-scott-reverse-mocha-2.jpg",
+   "product": "nike-air-jordan-x-travis-scott-reverse-mocha-2",
+   "productnaam": "Nike Air Jordan X Travis Scott Reverse Mocha",
+   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-reverse-mocha-2/",
+   "vaknaam": "Nieuw"
   },
   "sale": {
-   "beeld": "/beeld/essentials-fear-of-god-summerset-sycamore.jpg",
-   "product": "essentials-fear-of-god-summerset-sycamore",
-   "productnaam": "Essentials Fear Of God Summer Set Sycamore",
-   "link": "https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-sycamore/"
+   "beeld": "/beeld/stone-island-knitted-vest-navy-blue.jpg",
+   "product": "stone-island-knitted-vest-navy-blue",
+   "productnaam": "Stone Island Knitted Vest Navy Blue",
+   "link": "https://ryanfashionshop.com/product/stone-island-knitted-vest-navy-blue/",
+   "vaknaam": "Sale"
   },
   "jassen": {
-   "beeld": "/beeld/canada-goose-macmillan-parka-jacket-navy.jpg",
-   "product": "canada-goose-macmillan-parka-jacket-navy",
-   "productnaam": "Canada Goose Macmillan Parka Jacket Navy",
-   "link": "https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/"
+   "beeld": "/beeld/moncler-maya-70-hooded-short-down-jacket-black-2.jpg",
+   "product": "moncler-maya-70-hooded-short-down-jacket-black-2",
+   "productnaam": "Moncler Maya 70 Hooded Short Down Jacket Black",
+   "link": "https://ryanfashionshop.com/product/moncler-maya-70-hooded-short-down-jacket-black-2/",
+   "vaknaam": "Jassen"
   },
   "truien": {
-   "beeld": "/beeld/stone-island-logo-sweater-black-2.jpg",
-   "product": "stone-island-logo-sweater-black-2",
-   "productnaam": "Stone Island Logo Sweater Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/"
+   "beeld": "/beeld/stone-island-logo-sweater-beige-2.jpg",
+   "product": "stone-island-logo-sweater-beige-2",
+   "productnaam": "Stone Island Logo Sweater Beige",
+   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-beige-2/",
+   "vaknaam": "Truien"
   },
   "shirts": {
    "beeld": "/beeld/moncler-classic-logo-t-shirt-navy-blue-2.jpg",
    "product": "moncler-classic-logo-t-shirt-navy-blue-2",
    "productnaam": "Moncler Classic Logo T-Shirt Navy Blue",
-   "link": "https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-navy-blue-2/"
+   "link": "https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-navy-blue-2/",
+   "vaknaam": "Shirts"
   },
   "broeken": {
-   "beeld": "/beeld/burberry-geruite-zwembroek-beige-2.jpg",
-   "product": "burberry-geruite-zwembroek-beige-2",
-   "productnaam": "Burberry Geruite Zwembroek Beige",
-   "link": "https://ryanfashionshop.com/product/burberry-geruite-zwembroek-beige-2/"
+   "beeld": "/beeld/loro-piana-pantalon-black-2.jpg",
+   "product": "loro-piana-pantalon-black-2",
+   "productnaam": "Loro Piana Pantalon Black",
+   "link": "https://ryanfashionshop.com/product/loro-piana-pantalon-black-2/",
+   "vaknaam": "Broeken"
   },
   "sets": {
-   "beeld": "/beeld/fear-of-god-essentials-tracksuit-nba-black-white.jpg",
-   "product": "fear-of-god-essentials-tracksuit-nba-black-white",
-   "productnaam": "Fear Of God Essentials Tracksuit NBA Black White",
-   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/"
+   "beeld": "/beeld/fear-of-god-essentials-1977-summer-set-iron-copy.jpg",
+   "product": "fear-of-god-essentials-1977-summer-set-iron-copy",
+   "productnaam": "Fear Of God Essentials 1977 Summer Set Iron",
+   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-1977-summer-set-iron-copy/",
+   "vaknaam": "Sets"
   },
   "accessoires": {
    "beeld": "/beeld/calvin-klein-3-pack-relaxed-boxers-icon.jpg",
    "product": "calvin-klein-3-pack-relaxed-boxers-icon",
    "productnaam": "Calvin Klein 3-Pack Relaxed Boxers Icon",
-   "link": "https://ryanfashionshop.com/product/calvin-klein-3-pack-relaxed-boxers-icon/"
+   "link": "https://ryanfashionshop.com/product/calvin-klein-3-pack-relaxed-boxers-icon/",
+   "vaknaam": "Accessoires"
   },
   "kleding": {
-   "beeld": "/beeld/fear-of-god-essentials-tracksuit-nba-black-white.jpg",
-   "product": "fear-of-god-essentials-tracksuit-nba-black-white",
-   "productnaam": "Fear Of God Essentials Tracksuit NBA Black White",
-   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/"
+   "beeld": "/beeld/fear-of-god-essentials-tracksuit-desert-taupe.jpg",
+   "product": "fear-of-god-essentials-tracksuit-desert-taupe",
+   "productnaam": "Fear Of God Essentials Tracksuit Desert Taupe",
+   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-desert-taupe/",
+   "vaknaam": "Kleding"
   },
   "dames-tassen": {
    "beeld": "/beeld/chanel-25-hobo-bag-grey-suede.jpg",
    "product": "chanel-25-hobo-bag-grey-suede",
    "productnaam": "Chanel 25 Hobo Bag Grey Suede",
-   "link": "https://ryanfashionshop.com/product/chanel-25-hobo-bag-grey-suede/"
+   "link": "https://ryanfashionshop.com/product/chanel-25-hobo-bag-grey-suede/",
+   "vaknaam": "Dames tassen"
   },
   "dames-accessoires": {
    "beeld": "/beeld/moncler-beanie-black.jpg",
    "product": "moncler-beanie-black",
    "productnaam": "Moncler Beanie Black",
-   "link": "https://ryanfashionshop.com/product/moncler-beanie-black/"
+   "link": "https://ryanfashionshop.com/product/moncler-beanie-black/",
+   "vaknaam": "Dames Accessoires"
   },
   "winterjassen": {
    "beeld": "/beeld/canada-goose-macmillan-parka-jacket-navy.jpg",
    "product": "canada-goose-macmillan-parka-jacket-navy",
    "productnaam": "Canada Goose Macmillan Parka Jacket Navy",
-   "link": "https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/"
+   "link": "https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/",
+   "vaknaam": "Winterjassen"
   },
   "tussenjassen": {
    "beeld": "/beeld/moncler-grimpeurs-hooded-windbreakers-black.jpg",
    "product": "moncler-grimpeurs-hooded-windbreakers-black",
    "productnaam": "Moncler Grimpeurs Hooded Windbreakers Black",
-   "link": "https://ryanfashionshop.com/product/moncler-grimpeurs-hooded-windbreakers-black/"
+   "link": "https://ryanfashionshop.com/product/moncler-grimpeurs-hooded-windbreakers-black/",
+   "vaknaam": "Tussenjassen"
   },
   "zomer-jassen": {
    "beeld": "/beeld/c-p-company-softshell-goggles-black.jpg",
    "product": "c-p-company-softshell-goggles-black",
    "productnaam": "C.P. Company SoftShell Goggles Black",
-   "link": "https://ryanfashionshop.com/product/c-p-company-softshell-goggles-black/"
+   "link": "https://ryanfashionshop.com/product/c-p-company-softshell-goggles-black/",
+   "vaknaam": "Zomerjassen"
   },
   "bodywarmers": {
    "beeld": "/beeld/dior-oblique-motief-bodywarmer-navy-blue.jpg",
    "product": "dior-oblique-motief-bodywarmer-navy-blue",
    "productnaam": "Dior Oblique-Motief Bodywarmer Navy Blue",
-   "link": "https://ryanfashionshop.com/product/dior-oblique-motief-bodywarmer-navy-blue/"
+   "link": "https://ryanfashionshop.com/product/dior-oblique-motief-bodywarmer-navy-blue/",
+   "vaknaam": "Bodywarmers"
   },
   "sweaters": {
    "beeld": "/beeld/stone-island-logo-sweater-black-2.jpg",
    "product": "stone-island-logo-sweater-black-2",
    "productnaam": "Stone Island Logo Sweater Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/"
+   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/",
+   "vaknaam": "Sweaters"
   },
   "hoodies": {
    "beeld": "/beeld/canada-goose-rove-hoodie-tonal-disc-brown.jpg",
    "product": "canada-goose-rove-hoodie-tonal-disc-brown",
    "productnaam": "Canada Goose Rove Hoodie Tonal Disc Brown",
-   "link": "https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-brown/"
+   "link": "https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-brown/",
+   "vaknaam": "Hoodies"
   },
   "knitted": {
    "beeld": "/beeld/jacquemus-the-pavane-knitted-sweater-beige-2.jpg",
    "product": "jacquemus-the-pavane-knitted-sweater-beige-2",
    "productnaam": "Jacquemus The Pavane Knitted Sweater Beige",
-   "link": "https://ryanfashionshop.com/product/jacquemus-the-pavane-knitted-sweater-beige-2/"
+   "link": "https://ryanfashionshop.com/product/jacquemus-the-pavane-knitted-sweater-beige-2/",
+   "vaknaam": "Knitted"
   },
   "vesten": {
    "beeld": "/beeld/dior-oblique-vest-light-blue.jpg",
    "product": "dior-oblique-vest-light-blue",
    "productnaam": "Dior Oblique Vest Light Blue",
-   "link": "https://ryanfashionshop.com/product/dior-oblique-vest-light-blue/"
+   "link": "https://ryanfashionshop.com/product/dior-oblique-vest-light-blue/",
+   "vaknaam": "Vesten"
   },
   "t-shirts": {
    "beeld": "/beeld/loro-piana-chest-logo-t-shirt-brown.jpg",
    "product": "loro-piana-chest-logo-t-shirt-brown",
    "productnaam": "Loro Piana Chest Logo T-Shirt Brown",
-   "link": "https://ryanfashionshop.com/product/loro-piana-chest-logo-t-shirt-brown/"
+   "link": "https://ryanfashionshop.com/product/loro-piana-chest-logo-t-shirt-brown/",
+   "vaknaam": "T-shirts"
   },
   "polos": {
    "beeld": "/beeld/stone-island-polo-shirt-black.jpg",
    "product": "stone-island-polo-shirt-black",
    "productnaam": "Stone Island Polo Shirt Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-polo-shirt-black/"
+   "link": "https://ryanfashionshop.com/product/stone-island-polo-shirt-black/",
+   "vaknaam": "Polo&#8217;s"
   },
   "longsleeves": {
    "beeld": "/beeld/jil-sander-longsleeve-white.jpg",
    "product": "jil-sander-longsleeve-white",
    "productnaam": "Jil Sander Longsleeve White",
-   "link": "https://ryanfashionshop.com/product/jil-sander-longsleeve-white/"
+   "link": "https://ryanfashionshop.com/product/jil-sander-longsleeve-white/",
+   "vaknaam": "Longsleeves"
   },
   "basics": {
    "beeld": "/beeld/moncler-classic-logo-t-shirt-khaki.jpg",
    "product": "moncler-classic-logo-t-shirt-khaki",
    "productnaam": "Moncler Classic Logo T-Shirt Khaki",
-   "link": "https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-khaki/"
+   "link": "https://ryanfashionshop.com/product/moncler-classic-logo-t-shirt-khaki/",
+   "vaknaam": "Basics"
   },
   "jeans": {
    "beeld": "/beeld/jacob-cohen-nick-slim-jeans-light-blue.jpg",
    "product": "jacob-cohen-nick-slim-jeans-light-blue",
    "productnaam": "Jacob Cohen Nick Slim Jeans Light Blue",
-   "link": "https://ryanfashionshop.com/product/jacob-cohen-nick-slim-jeans-light-blue/"
+   "link": "https://ryanfashionshop.com/product/jacob-cohen-nick-slim-jeans-light-blue/",
+   "vaknaam": "Jeans"
   },
   "cargo-pants": {
    "beeld": "/beeld/stone-island-stretch-organic-cotton-cargo-pants-black.jpg",
    "product": "stone-island-stretch-organic-cotton-cargo-pants-black",
    "productnaam": "Stone Island Stretch Organic Cotton Cargo Pants Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-stretch-organic-cotton-cargo-pants-black/"
+   "link": "https://ryanfashionshop.com/product/stone-island-stretch-organic-cotton-cargo-pants-black/",
+   "vaknaam": "Cargo Pants"
   },
   "shorts": {
    "beeld": "/beeld/balenciaga-jeans-short-blue.jpg",
    "product": "balenciaga-jeans-short-blue",
    "productnaam": "Balenciaga Jeans Short Blue",
-   "link": "https://ryanfashionshop.com/product/balenciaga-jeans-short-blue/"
+   "link": "https://ryanfashionshop.com/product/balenciaga-jeans-short-blue/",
+   "vaknaam": "Shorts"
   },
   "zwembroeken": {
    "beeld": "/beeld/burberry-geruite-zwembroek-beige-2.jpg",
    "product": "burberry-geruite-zwembroek-beige-2",
    "productnaam": "Burberry Geruite Zwembroek Beige",
-   "link": "https://ryanfashionshop.com/product/burberry-geruite-zwembroek-beige-2/"
+   "link": "https://ryanfashionshop.com/product/burberry-geruite-zwembroek-beige-2/",
+   "vaknaam": "Zwembroeken"
   },
   "trainingspakken": {
    "beeld": "/beeld/fear-of-god-essentials-tracksuit-nba-black-white.jpg",
    "product": "fear-of-god-essentials-tracksuit-nba-black-white",
    "productnaam": "Fear Of God Essentials Tracksuit NBA Black White",
-   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/"
+   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/",
+   "vaknaam": "Trainingspakken"
   },
   "zomersetjes": {
    "beeld": "/beeld/essentials-fear-of-god-summerset-sycamore.jpg",
    "product": "essentials-fear-of-god-summerset-sycamore",
    "productnaam": "Essentials Fear Of God Summer Set Sycamore",
-   "link": "https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-sycamore/"
+   "link": "https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-sycamore/",
+   "vaknaam": "Zomersetjes"
   },
   "petten": {
    "beeld": "/beeld/loro-piana-logo-baseball-cap-black.jpg",
    "product": "loro-piana-logo-baseball-cap-black",
    "productnaam": "Loro Piana Logo Baseball Cap Black",
-   "link": "https://ryanfashionshop.com/product/loro-piana-logo-baseball-cap-black/"
+   "link": "https://ryanfashionshop.com/product/loro-piana-logo-baseball-cap-black/",
+   "vaknaam": "Petten"
   },
   "tassen": {
    "beeld": "/beeld/goyard-bowling-25-toiletry-bag-green.jpg",
    "product": "goyard-bowling-25-toiletry-bag-green",
    "productnaam": "Goyard Bowling 25 Toiletry Bag Green",
-   "link": "https://ryanfashionshop.com/product/goyard-bowling-25-toiletry-bag-green/"
+   "link": "https://ryanfashionshop.com/product/goyard-bowling-25-toiletry-bag-green/",
+   "vaknaam": "Tassen"
   },
   "riemen": {
    "beeld": "/beeld/dior-oblique-belt-navy-blue-4.jpg",
    "product": "dior-oblique-belt-navy-blue-4",
    "productnaam": "Dior Oblique Belt Navy Blue #4",
-   "link": "https://ryanfashionshop.com/product/dior-oblique-belt-navy-blue-4/"
+   "link": "https://ryanfashionshop.com/product/dior-oblique-belt-navy-blue-4/",
+   "vaknaam": "Riemen"
   },
   "parfums": {
    "beeld": "/beeld/maison-francis-kurkdijan-baccarat-rouge-540-extrait-parfum.jpg",
    "product": "maison-francis-kurkdijan-baccarat-rouge-540-extrait-parfum",
    "productnaam": "Maison Francis Kurkdijan Baccarat Rouge 540 Extrait Parfum",
-   "link": "https://ryanfashionshop.com/product/maison-francis-kurkdijan-baccarat-rouge-540-extrait-parfum/"
+   "link": "https://ryanfashionshop.com/product/maison-francis-kurkdijan-baccarat-rouge-540-extrait-parfum/",
+   "vaknaam": "Parfums"
   },
   "horloges": {
    "beeld": "/beeld/rolex-datejust-wimbledon-41mm.jpg",
    "product": "rolex-datejust-wimbledon-41mm",
    "productnaam": "Rolex DateJust Wimbledon 41mm",
-   "link": "https://ryanfashionshop.com/product/rolex-datejust-wimbledon-41mm/"
+   "link": "https://ryanfashionshop.com/product/rolex-datejust-wimbledon-41mm/",
+   "vaknaam": "Horloges"
   },
   "sneakers": {
    "beeld": "/beeld/nike-air-jordan-x-travis-scott-velvet-brown.jpg",
    "product": "nike-air-jordan-x-travis-scott-velvet-brown",
    "productnaam": "Nike Air Jordan X Travis Scott Velvet Brown",
-   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/"
+   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/",
+   "vaknaam": "Sneakers"
   },
   "loafers": {
    "beeld": "/beeld/loro-piana-summer-walk-loafer-black.jpg",
    "product": "loro-piana-summer-walk-loafer-black",
    "productnaam": "Loro Piana Summer Walk Loafer Black",
-   "link": "https://ryanfashionshop.com/product/loro-piana-summer-walk-loafer-black/"
+   "link": "https://ryanfashionshop.com/product/loro-piana-summer-walk-loafer-black/",
+   "vaknaam": "Loafers"
   },
   "slippers-sandalen": {
    "beeld": "/beeld/hermes-izmir-sandal-brown-blue.jpg",
    "product": "hermes-izmir-sandal-brown-blue",
    "productnaam": "Hermes Izmir Sandal Mokka Blue Jean",
-   "link": "https://ryanfashionshop.com/product/hermes-izmir-sandal-brown-blue/"
+   "link": "https://ryanfashionshop.com/product/hermes-izmir-sandal-brown-blue/",
+   "vaknaam": "Slippers &amp; Sandalen"
   },
   "truien-hoodies": {
    "beeld": "/beeld/jacquemus-gros-grain-hoodie-butter-yellow.jpg",
    "product": "jacquemus-gros-grain-hoodie-butter-yellow",
    "productnaam": "Jacquemus Gros Grain Hoodie Light Yellow",
-   "link": "https://ryanfashionshop.com/product/jacquemus-gros-grain-hoodie-butter-yellow/"
+   "link": "https://ryanfashionshop.com/product/jacquemus-gros-grain-hoodie-butter-yellow/",
+   "vaknaam": "Truien &amp; Hoodies"
   },
   "t-shirts-tops": {
    "beeld": "/beeld/acne-studios-relaxed-fit-logo-t-shirt-blue.jpg",
    "product": "acne-studios-relaxed-fit-logo-t-shirt-blue",
    "productnaam": "Acne Studios Relaxed Fit Logo T-Shirt Blue",
-   "link": "https://ryanfashionshop.com/product/acne-studios-relaxed-fit-logo-t-shirt-blue/"
+   "link": "https://ryanfashionshop.com/product/acne-studios-relaxed-fit-logo-t-shirt-blue/",
+   "vaknaam": "T-Shirts &amp; Tops"
   },
   "dames-jassen": {
    "beeld": "/beeld/canada-goose-trillium-parka-black.jpg",
    "product": "canada-goose-trillium-parka-black",
    "productnaam": "Canada Goose Trillium Parka Black",
-   "link": "https://ryanfashionshop.com/product/canada-goose-trillium-parka-black/"
+   "link": "https://ryanfashionshop.com/product/canada-goose-trillium-parka-black/",
+   "vaknaam": "Dames Jassen"
   },
   "zonnebrillen": {
    "beeld": "/beeld/dita-flight-006-gold-black.jpg",
    "product": "dita-flight-006-gold-black",
    "productnaam": "Dita Flight 006 Gold Black",
-   "link": "https://ryanfashionshop.com/product/dita-flight-006-gold-black/"
+   "link": "https://ryanfashionshop.com/product/dita-flight-006-gold-black/",
+   "vaknaam": "Zonnebrillen"
   },
   "sieraden": {
    "beeld": "/beeld/fred-force-10-bracelet-blue-silver-b.jpg",
    "product": "fred-force-10-bracelet-blue-silver-b",
    "productnaam": "Fred Force 10 Bracelet Blue Silver #B",
-   "link": "https://ryanfashionshop.com/product/fred-force-10-bracelet-blue-silver-b/"
+   "link": "https://ryanfashionshop.com/product/fred-force-10-bracelet-blue-silver-b/",
+   "vaknaam": "Sieraden"
   },
   "mutsen-sjaals": {
    "beeld": "/beeld/stone-island-beanie-black-2.jpg",
    "product": "stone-island-beanie-black-2",
    "productnaam": "Stone Island Beanie Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-beanie-black-2/"
+   "link": "https://ryanfashionshop.com/product/stone-island-beanie-black-2/",
+   "vaknaam": "Mutsen &amp; Sjaals"
   }
  },
  "merken": {
   "stone-island": {
-   "beeld": "/beeld/stone-island-logo-sweater-black-2.jpg",
-   "product": "stone-island-logo-sweater-black-2",
-   "productnaam": "Stone Island Logo Sweater Black",
-   "link": "https://ryanfashionshop.com/product/stone-island-logo-sweater-black-2/"
+   "beeld": "/beeld/stone-island-half-zipped-sweater-black-2.jpg",
+   "product": "stone-island-half-zipped-sweater-black-2",
+   "productnaam": "Stone Island Half Zipped Sweater Black",
+   "link": "https://ryanfashionshop.com/product/stone-island-half-zipped-sweater-black-2/",
+   "merknaam": "Stone Island"
   },
   "loro-piana": {
-   "beeld": "/beeld/loro-piana-logo-baseball-cap-black.jpg",
-   "product": "loro-piana-logo-baseball-cap-black",
-   "productnaam": "Loro Piana Logo Baseball Cap Black",
-   "link": "https://ryanfashionshop.com/product/loro-piana-logo-baseball-cap-black/"
+   "beeld": "/beeld/loro-piana-side-printed-t-shirt-navy-blue.jpg",
+   "product": "loro-piana-side-printed-t-shirt-navy-blue",
+   "productnaam": "Loro Piana Side Printed T-Shirt Navy Blue",
+   "link": "https://ryanfashionshop.com/product/loro-piana-side-printed-t-shirt-navy-blue/",
+   "merknaam": "Loro Piana"
   },
   "moncler": {
    "beeld": "/beeld/moncler-logo-zwembroek-black-2.jpg",
    "product": "moncler-logo-zwembroek-black-2",
    "productnaam": "Moncler Logo Zwembroek Black",
-   "link": "https://ryanfashionshop.com/product/moncler-logo-zwembroek-black-2/"
+   "link": "https://ryanfashionshop.com/product/moncler-logo-zwembroek-black-2/",
+   "merknaam": "Moncler"
   },
   "dior": {
    "beeld": "/beeld/dior-cd-icon-sweater-black.jpg",
    "product": "dior-cd-icon-sweater-black",
    "productnaam": "Dior CD Icon Sweater Black",
-   "link": "https://ryanfashionshop.com/product/dior-cd-icon-sweater-black/"
+   "link": "https://ryanfashionshop.com/product/dior-cd-icon-sweater-black/",
+   "merknaam": "Dior"
   },
   "hermes": {
    "beeld": "/beeld/hermes-bouncing-sneaker-leather-bordeaux.jpg",
    "product": "hermes-bouncing-sneaker-leather-bordeaux",
    "productnaam": "Hermes Bouncing Sneaker Leather Bordeaux",
-   "link": "https://ryanfashionshop.com/product/hermes-bouncing-sneaker-leather-bordeaux/"
+   "link": "https://ryanfashionshop.com/product/hermes-bouncing-sneaker-leather-bordeaux/",
+   "merknaam": "Hermes"
   },
   "prada": {
    "beeld": "/beeld/prada-enameled-logo-zwembroek-khaki.jpg",
    "product": "prada-enameled-logo-zwembroek-khaki",
    "productnaam": "Prada Enameled Logo Zwembroek Khaki",
-   "link": "https://ryanfashionshop.com/product/prada-enameled-logo-zwembroek-khaki/"
+   "link": "https://ryanfashionshop.com/product/prada-enameled-logo-zwembroek-khaki/",
+   "merknaam": "Prada"
   },
   "louis-vuitton": {
    "beeld": "/beeld/louis-vuitton-printed-signed-t-shirt-black.jpg",
    "product": "louis-vuitton-printed-signed-t-shirt-black",
    "productnaam": "Louis Vuitton Printed Signed T-Shirt Black",
-   "link": "https://ryanfashionshop.com/product/louis-vuitton-printed-signed-t-shirt-black/"
+   "link": "https://ryanfashionshop.com/product/louis-vuitton-printed-signed-t-shirt-black/",
+   "merknaam": "Louis Vuitton"
   },
   "fear-of-god": {
-   "beeld": "/beeld/fear-of-god-essentials-tracksuit-nba-black-white.jpg",
-   "product": "fear-of-god-essentials-tracksuit-nba-black-white",
-   "productnaam": "Fear Of God Essentials Tracksuit NBA Black White",
-   "link": "https://ryanfashionshop.com/product/fear-of-god-essentials-tracksuit-nba-black-white/"
+   "beeld": "/beeld/essentials-fear-of-god-summerset-coral.jpg",
+   "product": "essentials-fear-of-god-summerset-coral",
+   "productnaam": "Essentials Fear Of God Summer Set Coral",
+   "link": "https://ryanfashionshop.com/product/essentials-fear-of-god-summerset-coral/",
+   "merknaam": "Fear Of God"
   },
   "jacquemus": {
    "beeld": "/beeld/jacquemus-gros-grain-t-shirt-black-2.jpg",
    "product": "jacquemus-gros-grain-t-shirt-black-2",
    "productnaam": "Jacquemus Gros Grain T-Shirt Black",
-   "link": "https://ryanfashionshop.com/product/jacquemus-gros-grain-t-shirt-black-2/"
+   "link": "https://ryanfashionshop.com/product/jacquemus-gros-grain-t-shirt-black-2/",
+   "merknaam": "Jacquemus"
   },
   "canada-goose": {
-   "beeld": "/beeld/canada-goose-macmillan-parka-jacket-navy.jpg",
-   "product": "canada-goose-macmillan-parka-jacket-navy",
-   "productnaam": "Canada Goose Macmillan Parka Jacket Navy",
-   "link": "https://ryanfashionshop.com/product/canada-goose-macmillan-parka-jacket-navy/"
+   "beeld": "/beeld/canada-goose-rove-hoodie-tonal-disc-black.jpg",
+   "product": "canada-goose-rove-hoodie-tonal-disc-black",
+   "productnaam": "Canada Goose Rove Hoodie Tonal Disc Black",
+   "link": "https://ryanfashionshop.com/product/canada-goose-rove-hoodie-tonal-disc-black/",
+   "merknaam": "Canada Goose"
   },
   "gucci": {
    "beeld": "/beeld/gucci-gg-canvas-baseball-cap-black.jpg",
    "product": "gucci-gg-canvas-baseball-cap-black",
    "productnaam": "Gucci GG Canvas Baseball Cap Black",
-   "link": "https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-black/"
+   "link": "https://ryanfashionshop.com/product/gucci-gg-canvas-baseball-cap-black/",
+   "merknaam": "Gucci"
   },
   "loewe": {
    "beeld": "/beeld/loewe-classic-anagram-embroidered-t-shirt-navy.jpg",
    "product": "loewe-classic-anagram-embroidered-t-shirt-navy",
    "productnaam": "Loewe Classic Anagram Embroidered T-Shirt Navy",
-   "link": "https://ryanfashionshop.com/product/loewe-classic-anagram-embroidered-t-shirt-navy/"
+   "link": "https://ryanfashionshop.com/product/loewe-classic-anagram-embroidered-t-shirt-navy/",
+   "merknaam": "Loewe"
   },
   "chanel": {
    "beeld": "/beeld/chanel-sneakers-silver-white.jpg",
    "product": "chanel-sneakers-silver-white",
    "productnaam": "Chanel Sneakers Silver White",
-   "link": "https://ryanfashionshop.com/product/chanel-sneakers-silver-white/"
+   "link": "https://ryanfashionshop.com/product/chanel-sneakers-silver-white/",
+   "merknaam": "Chanel"
   },
   "alo": {
    "beeld": "/beeld/alo-tracksuit-accolade-1-4-zip-pullover-black.jpg",
    "product": "alo-tracksuit-accolade-1-4-zip-pullover-black",
    "productnaam": "Alo Tracksuit Accolade 1/4 Zip Pullover Black",
-   "link": "https://ryanfashionshop.com/product/alo-tracksuit-accolade-1-4-zip-pullover-black/"
+   "link": "https://ryanfashionshop.com/product/alo-tracksuit-accolade-1-4-zip-pullover-black/",
+   "merknaam": "Alo"
   },
   "c-p-company": {
    "beeld": "/beeld/c-p-company-knitted-merino-goggle-beanie-black.jpg",
    "product": "c-p-company-knitted-merino-goggle-beanie-black",
    "productnaam": "C.P. Company Knitted Merino Goggle Beanie Black",
-   "link": "https://ryanfashionshop.com/product/c-p-company-knitted-merino-goggle-beanie-black/"
+   "link": "https://ryanfashionshop.com/product/c-p-company-knitted-merino-goggle-beanie-black/",
+   "merknaam": "C.P. Company"
   },
   "cartier": {
    "beeld": "/beeld/cartier-panthere-zonnebril-0288s-silver-transparant.jpg",
    "product": "cartier-panthere-zonnebril-0288s-silver-transparant",
    "productnaam": "Cartier Panthere Zonnebril 0288S Silver Transparant",
-   "link": "https://ryanfashionshop.com/product/cartier-panthere-zonnebril-0288s-silver-transparant/"
+   "link": "https://ryanfashionshop.com/product/cartier-panthere-zonnebril-0288s-silver-transparant/",
+   "merknaam": "Cartier"
   },
   "drole-de-monsieur": {
    "beeld": "/beeld/drole-de-monsieur-slogan-t-shirt-black-2.jpg",
    "product": "drole-de-monsieur-slogan-t-shirt-black-2",
    "productnaam": "Drôle De Monsieur Slogan T-Shirt Black",
-   "link": "https://ryanfashionshop.com/product/drole-de-monsieur-slogan-t-shirt-black-2/"
+   "link": "https://ryanfashionshop.com/product/drole-de-monsieur-slogan-t-shirt-black-2/",
+   "merknaam": "Drôle De Monsieur"
   },
   "nike": {
-   "beeld": "/beeld/nike-air-jordan-x-travis-scott-velvet-brown.jpg",
-   "product": "nike-air-jordan-x-travis-scott-velvet-brown",
-   "productnaam": "Nike Air Jordan X Travis Scott Velvet Brown",
-   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-velvet-brown/"
+   "beeld": "/beeld/nike-air-jordan-x-travis-scott-red-black-olive.jpg",
+   "product": "nike-air-jordan-x-travis-scott-red-black-olive",
+   "productnaam": "Nike Air Jordan X Travis Scott Red Black Olive",
+   "link": "https://ryanfashionshop.com/product/nike-air-jordan-x-travis-scott-red-black-olive/",
+   "merknaam": "Nike"
   }
  }
 }

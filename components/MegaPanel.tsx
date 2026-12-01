@@ -266,7 +266,17 @@ function ShopPaneel({
                 )}
               </AnimatePresence>
 
-              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bos/90 via-transparent to-transparent" />
+              {/* Een scherm om het label leesbaar te houden, en niet hoger
+                  dan daarvoor nodig is. Het beeld erachter staat op
+                  lichtgrijs; een verloop dat tot halverwege doorloopt legt
+                  daar een groene waas over het product. */}
+              <span
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to top, rgba(12,43,32,.94) 0%, rgba(12,43,32,.7) 10%, rgba(12,43,32,.25) 22%, rgba(12,43,32,0) 34%)",
+                }}
+              />
 
               <div className="absolute inset-x-5 bottom-5">
                 <AnimatePresence mode="wait">
