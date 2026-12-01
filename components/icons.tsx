@@ -82,6 +82,15 @@ export const Check = ({ className }: P) => (
   </svg>
 );
 
+/* Een belletje voor de voorraadmelding. Zelfde opbouw als de rest: één pad,
+   geen vulling, de lijnstijl komt uit `g`. */
+export const Bel = ({ className }: P) => (
+  <svg {...g} className={className ?? base}>
+    <path d="M18 9a6 6 0 0 0-12 0c0 5-2.2 6.5-2.2 6.5h16.4S18 14 18 9Z" />
+    <path d="M13.7 19.5a2 2 0 0 1-3.4 0" />
+  </svg>
+);
+
 export const Filter = ({ className }: P) => (
   <svg {...g} className={className ?? base}>
     <path d="M3.6 7h16.8M6.6 12h10.8M10 17h4" />

@@ -18,16 +18,20 @@ export default async function Wachtlijst() {
   if (!(await isIngelogd())) redirect("/beheer/inloggen");
   const lijst = await getWachtlijst();
 
+  /* Per artikel, en daarbinnen per maat. Wat je wil weten is niet "wie
+     heeft zich gemeld" maar "welke maat moet ik bijbestellen, en voor wie
+     is hij". */
+  type Wachtende = { klant: string; email: string };
   const perArtikel = new Map<
     string,
-    { naam: string; product: string; maten: Map<string, string[]>; laatst: string }
+    { artikel: string; product: string; maten: Map<string, Wachtende[]>; laatst: string }
   >();
   for (const a of lijst) {
     const g =
       perArtikel.get(a.product) ??
-      { naam: a.naam || a.product, product: a.product, maten: new Map(), laatst: a.op };
-    const bij = g.maten.get(a.maat) ?? [];
-    if (!bij.includes(a.email)) bij.push(a.email);
+      { artikel: a.artikel || a.product, product: a.product, maten: new Map(), laatst: a.op };
+    const bij: Wachtende[] = g.maten.get(a.maat) ?? [];
+    if (!bij.some((w) => w.email === a.email)) bij.push({ klant: a.klant, email: a.email });
     g.maten.set(a.maat, bij);
     if (a.op > g.laatst) g.laatst = a.op;
     perArtikel.set(a.product, g);
@@ -59,23 +63,34 @@ export default async function Wachtlijst() {
                   href={`/product/${g.product}`}
                   className="text-[15px] font-semibold underline-offset-4 hover:underline"
                 >
-                  {g.naam}
+                  {g.artikel}
                 </Link>
                 <span className="text-[12px] text-mute">laatste aanmelding {datum(g.laatst)}</span>
               </div>
               <div className="mt-3 space-y-2">
                 {[...g.maten.entries()]
                   .sort((a, b) => b[1].length - a[1].length)
-                  .map(([maat, adressen]) => (
+                  .map(([maat, wachtenden]) => (
                     <div key={maat || "-"} className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                      <span className="tnum min-w-[54px] rounded-lg border border-line px-2 py-1 text-[13px] font-medium">
-                        {maat || "hele artikel"}
+                      <span className="tnum min-w-[54px] rounded-lg border border-line px-2 py-1 text-center text-[13px] font-medium">
+                        {maat || "alles"}
                       </span>
                       <span className="tnum pt-1 text-[13px] font-semibold">
-                        {adressen.length}×
+                        {wachtenden.length}×
                       </span>
                       <span className="min-w-0 flex-1 pt-1 text-[13px] text-mute">
-                        {adressen.join(", ")}
+                        {wachtenden.map((w, i) => (
+                          <span key={w.email}>
+                            {i > 0 && ", "}
+                            {w.klant ? `${w.klant} ` : ""}
+                            <a
+                              href={`mailto:${w.email}`}
+                              className="underline-offset-2 hover:underline"
+                            >
+                              {w.email}
+                            </a>
+                          </span>
+                        ))}
                       </span>
                     </div>
                   ))}

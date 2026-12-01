@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { meldVoorMaat, type MeldUit } from "@/app/acties";
 import { useCart } from "@/lib/cart";
 import { discount, euro } from "@/lib/format";
-import { Check } from "./icons";
+import { Bel, Check } from "./icons";
 
 export type BuyInfo = {
   id: number;
@@ -84,10 +84,11 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
               </p>
             </div>
             {/* Blokkig, zoals op de oude winkel. Een uitverkochte maat
-                verdwijnt niet maar wordt doorgestreept: dan zie je dat de
-                maat bestaat en nu even op is, in plaats van je af te vragen
-                of hij ooit gemaakt is. Klik erop en je kunt je laten
-                mailen. */}
+                verdwijnt niet maar blijft staan, doorgestreept, met
+                "Mail mij" eronder. Zonder dat woord is een grijze knop
+                alleen maar dood: je ziet dan wel dat de maat op is, maar
+                niet dat je er iets mee kunt. Alle knoppen zijn even hoog,
+                anders springt de rij uit elkaar. */}
             <div className="flex flex-wrap gap-1.5">
               {p.sizes.map((s) => {
                 const kan = teKoop(s);
@@ -107,18 +108,33 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
                       setWarn(false);
                     }}
                     aria-pressed={aan}
-                    aria-label={kan ? `Maat ${s}` : `Maat ${s}, uitverkocht. Laat je mailen.`}
-                    className={`tnum relative min-w-[52px] rounded-lg border px-3.5 py-2.5 text-[13px] font-medium transition ${
+                    aria-label={kan ? `Maat ${s}` : `Maat ${s} is uitverkocht, laat je mailen`}
+                    className={`relative flex min-h-[56px] min-w-[58px] flex-col items-center justify-center gap-[1px] rounded-lg border px-3 py-2 transition ${
                       aan
                         ? "border-bos bg-bos text-white"
                         : !kan
-                          ? "border-line bg-surf-2 text-mute-2 line-through decoration-mute-2/70 hover:border-mute"
+                          ? "border-line bg-surf-2 text-mute hover:border-bos hover:text-ink"
                           : warn
                             ? "border-bos/40"
                             : "border-line hover:border-bos"
                     }`}
                   >
-                    {s}
+                    <span
+                      className={`tnum text-[13px] font-medium leading-none ${
+                        !kan && !aan ? "line-through decoration-mute-2" : ""
+                      }`}
+                    >
+                      {s}
+                    </span>
+                    {!kan && (
+                      <span
+                        className={`text-[10px] leading-none ${
+                          aan ? "text-white/75" : "text-mute-2"
+                        }`}
+                      >
+                        Mail mij
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -138,27 +154,43 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
           </div>
         )}
 
-        {/* Is er een uitverkochte maat gekozen, of is het hele artikel weg,
-            dan komt hier het mailformulier in plaats van de koopknop. */}
-        {wacht || !p.inStock ? (
-          <MailMij
-            product={p.slug}
-            naam={p.name}
-            maat={wacht ?? ""}
-            melding={melding}
-            meld={meld}
-            bezig={bezig}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={buy}
-            className="mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2"
-          >
-            <span>Toevoegen aan winkelwagen</span>
-            <span className="tnum opacity-80">{euro(p.price)}</span>
-          </button>
-        )}
+        {/* De koopknop blijft staan, ook bij een uitverkochte maat. Hij
+            verdween eerst helemaal, en dan lijkt het alsof de pagina kapot
+            is in plaats van dat die ene maat op is. */}
+        <button
+          type="button"
+          onClick={buy}
+          disabled={Boolean(wacht) || !p.inStock}
+          className="mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line"
+        >
+          {/* Bij een uitverkochte maat blijft het label gewoon staan; het
+              paneel eronder legt al uit wat er aan de hand is. Twee keer
+              hetzelfde zeggen helpt niemand. */}
+          <span>{p.inStock ? "Toevoegen aan winkelwagen" : "Uitverkocht"}</span>
+          {p.inStock && <span className="tnum opacity-80">{euro(p.price)}</span>}
+        </button>
+
+        <AnimatePresence initial={false}>
+          {(wacht || !p.inStock) && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <MailMij
+                product={p.slug}
+                artikel={p.name}
+                maat={wacht ?? ""}
+                maatLabel={sizeLabel}
+                melding={melding}
+                meld={meld}
+                bezig={bezig}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <ul className="mt-6 space-y-2 text-[13px] text-mute">
           {/* Twee punten die niet al in het blok eronder staan. Vijf keer
@@ -210,66 +242,105 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
 }
 
 /* ------------------------------------------------------------- mail mij
-   Zelfde belofte als op de oude winkel: "Mail me als er weer voorraad
-   is." Alleen gaat het adres hier niet naar WordPress maar naar onze
-   eigen opslag, en staat het in het beheerpaneel onder Wachtlijst. Deze
-   frontend schrijft niet naar de winkel. */
+   Zelfde belofte als op de oude winkel: mail me als er weer voorraad is.
+   Alleen gaat het adres hier niet naar WordPress maar naar onze eigen
+   opslag, en staat het in het beheerpaneel onder Wachtlijst.
+
+   Naam erbij, niet alleen een adres. Een lijst met alleen mailadressen is
+   onbruikbaar zodra je iemand wil aanschrijven, en met een naam kun je
+   terugmailen als een mens in plaats van als een systeem.
+
+   De velden staan onder elkaar en vullen de breedte. Het adresveld stond
+   eerst naast de knop op één regel; op een telefoon werd dat een smal
+   hokje waar je adres niet in paste. */
+
+function Veld({
+  naam,
+  label,
+  type = "text",
+  autoComplete,
+  placeholder,
+}: {
+  naam: string;
+  label: string;
+  type?: string;
+  autoComplete?: string;
+  placeholder?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[12px] font-medium text-mute">{label}</span>
+      <input
+        type={type}
+        name={naam}
+        required
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        className="h-[46px] w-full rounded-lg border border-line bg-white px-3.5 text-[14px] outline-none transition placeholder:text-mute-2 focus:border-bos"
+      />
+    </label>
+  );
+}
 
 function MailMij({
   product,
-  naam,
+  artikel,
   maat,
+  maatLabel,
   melding,
   meld,
   bezig,
 }: {
   product: string;
-  naam: string;
+  artikel: string;
   maat: string;
+  maatLabel: string;
   melding: MeldUit | null;
   meld: (f: FormData) => void;
   bezig: boolean;
 }) {
   return (
-    <div className="mt-6 rounded-xl border border-line p-4">
-      <p className="text-[14px] font-semibold">
-        {maat ? `Maat ${maat} is uitverkocht` : "Dit artikel is uitverkocht"}
-      </p>
-      <p className="mt-1 text-[13px] text-mute">
-        Mail me als er weer voorraad is. Je hoort het als eerste, en we
-        gebruiken je adres nergens anders voor.
-      </p>
+    <div className="mt-3 rounded-xl border border-line bg-surf-2 p-4 sm:p-5">
+      <div className="flex items-start gap-2.5">
+        <Bel className="mt-[2px] h-[18px] w-[18px] shrink-0 stroke-bos" />
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold leading-snug">
+            Mail me als er weer voorraad is
+          </p>
+          <p className="mt-0.5 text-[13px] text-mute">
+            {maat ? `${maatLabel} ${maat}. ` : ""}Je hoort het als eerste, en we
+            gebruiken je gegevens nergens anders voor.
+          </p>
+        </div>
+      </div>
 
       {melding?.ok ? (
-        <p className="mt-3 flex items-center gap-2 text-[13px] font-medium">
-          <Check className="h-4 w-4 shrink-0 stroke-bos" />
+        <p className="mt-4 flex items-start gap-2 rounded-lg bg-white p-3.5 text-[13px] font-medium">
+          <Check className="mt-[2px] h-4 w-4 shrink-0 stroke-bos" />
           {melding.bericht}
         </p>
       ) : (
-        <form action={meld} className="mt-3">
+        <form action={meld} className="mt-4 space-y-3">
           <input type="hidden" name="product" value={product} />
-          <input type="hidden" name="naam" value={naam} />
+          <input type="hidden" name="artikel" value={artikel} />
           <input type="hidden" name="maat" value={maat} />
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              type="email"
-              name="email"
-              required
-              autoComplete="email"
-              placeholder="jouw@email.nl"
-              aria-label="E-mailadres"
-              className="h-12 min-w-0 flex-1 rounded-lg border border-line bg-white px-3.5 text-[14px] outline-none transition focus:border-bos"
-            />
-            <button
-              type="submit"
-              disabled={bezig}
-              className="h-12 shrink-0 rounded-lg bg-bos px-6 text-[14px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
-            >
-              {bezig ? "Bezig…" : "Mail me"}
-            </button>
-          </div>
+          <Veld naam="klant" label="Jouw naam" autoComplete="name" placeholder="Voor- en achternaam" />
+          <Veld
+            naam="email"
+            label="E-mailadres"
+            type="email"
+            autoComplete="email"
+            placeholder="jij@voorbeeld.nl"
+          />
+          <button
+            type="submit"
+            disabled={bezig}
+            className="h-[50px] w-full rounded-lg bg-bos text-[14px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+          >
+            {bezig ? "Bezig…" : "Houd me op de hoogte"}
+          </button>
           {melding && !melding.ok && (
-            <p className="mt-2 text-[13px] font-medium">{melding.bericht}</p>
+            <p className="text-[13px] font-medium">{melding.bericht}</p>
           )}
         </form>
       )}

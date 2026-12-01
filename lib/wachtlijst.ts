@@ -23,9 +23,12 @@ export type Aanmelding = {
   /** Productslug, zodat het paneel kan doorlinken. */
   product: string;
   /** Hoe het artikel heet op het moment van aanmelden. */
-  naam: string;
+  artikel: string;
   /** Lege string als het hele artikel weg is en niet één maat. */
   maat: string;
+  /** De naam van de bezoeker. Een lijst met alleen adressen is
+   *  onbruikbaar zodra je iemand wil aanschrijven. */
+  klant: string;
   email: string;
   /** ISO-tijd. */
   op: string;

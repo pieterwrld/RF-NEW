@@ -20,18 +20,23 @@ export async function meldVoorMaat(
 ): Promise<MeldUit> {
   const email = String(formulier.get("email") ?? "").trim();
   const product = String(formulier.get("product") ?? "").trim();
-  const naam = String(formulier.get("naam") ?? "").trim();
+  const artikel = String(formulier.get("artikel") ?? "").trim();
+  const klant = String(formulier.get("klant") ?? "").trim();
   const maat = String(formulier.get("maat") ?? "").trim();
 
   if (!product) return { ok: false, bericht: "Er ging iets mis. Probeer het nog eens." };
+  if (klant.length < 2 || klant.length > 80) {
+    return { ok: false, bericht: "Vul je naam in." };
+  }
   if (!EMAIL.test(email) || email.length > 160) {
     return { ok: false, bericht: "Vul een geldig e-mailadres in." };
   }
 
   const uitslag = await voegToe({
     product,
-    naam,
+    artikel,
     maat,
+    klant,
     email,
     op: new Date().toISOString(),
   });
