@@ -8,7 +8,19 @@
    ========================================================================== */
 
 import Link from "next/link";
-import { Clock, Lock, Package, Retour, Shield, Star as Ster, Support, Truck } from "./icons";
+import SectieKop from "./SectieKop";
+import { Stagger, StaggerItem } from "./Reveal";
+import {
+  Clock,
+  Hanger,
+  Lock,
+  Package,
+  Retour,
+  Shield,
+  Star as Ster,
+  Support,
+  Truck,
+} from "./icons";
 
 /* ------------------------------------------------------------- vertrouwen */
 
@@ -105,24 +117,70 @@ export function UspLijst({ usps }: { usps: { icoon: string; titel: string; tekst
   };
 
   return (
-    <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line">
+    <ul className="mt-6 grid grid-cols-2 gap-2.5">
       {usps.map((u) => {
         const Icoon = set[u.icoon] ?? Truck;
         return (
-          <li key={u.titel} className="flex items-start gap-3.5 px-4 py-3.5">
-            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-bos/[0.07] text-bos">
+          <li
+            key={u.titel}
+            className="rounded-xl border border-line p-3.5 transition hover:border-bos/35"
+          >
+            <span className="mb-2.5 grid h-9 w-9 place-items-center rounded-full bg-bos/[0.07] text-bos">
               <Icoon className="h-[18px] w-[18px] stroke-current" />
             </span>
-            <span className="min-w-0">
-              <span className="block text-[14px] font-semibold">{u.titel}</span>
-              <span className="mt-0.5 block text-[13px] leading-relaxed text-mute">
-                {u.tekst}
-              </span>
+            <span className="block text-[13.5px] font-semibold leading-snug">{u.titel}</span>
+            <span className="mt-1 block text-[12.5px] leading-relaxed text-mute">
+              {u.tekst}
             </span>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/* -------------------------------------------------------- kwaliteitsblok
+   Vier punten in een eigen sectie onder de beoordelingen. Breder dan de
+   lijst in de koopkolom, dus hier mag er meer tekst bij. */
+
+export function Kwaliteit({
+  usps,
+  eyebrow,
+  kop,
+}: {
+  usps: { icoon: string; titel: string; tekst: string }[];
+  eyebrow: string;
+  kop: string;
+}) {
+  const set: Record<string, (p: { className?: string }) => React.ReactElement> = {
+    truck: Truck,
+    lock: Lock,
+    retour: Retour,
+    support: Support,
+    doos: Package,
+    clock: Clock,
+    hanger: Hanger,
+    ster: Ster,
+  };
+
+  return (
+    <section className="wrap pt-16 sm:pt-24">
+      <SectieKop eyebrow={eyebrow} kop={kop} className="mb-8" />
+      <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-4" gap={0.08}>
+        {usps.map((u) => {
+          const Icoon = set[u.icoon] ?? Truck;
+          return (
+            <StaggerItem key={u.titel} className="rounded-2xl bg-surf-2 p-5">
+              <span className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-bos text-white">
+                <Icoon className="h-[20px] w-[20px] stroke-current" />
+              </span>
+              <p className="display-500 text-[15px]">{u.titel}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-mute">{u.tekst}</p>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+    </section>
   );
 }
 

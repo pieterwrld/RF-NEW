@@ -13,6 +13,7 @@ import {
   TrustpilotBalk,
   UspLijst,
   Voorraad,
+  Kwaliteit,
   VRAGEN,
   VragenKop,
 } from "@/components/ProductExtra";
@@ -85,7 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <div className="pt-[calc(var(--bar-h)+20px)]">
+    <div className="pt-[calc(var(--kop-h)+20px)]">
       <Seen slug={p.slug} />
 
       <div className="wrap">
@@ -225,17 +226,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      {/* ------------------------------------------------------ ook bekeken */}
-      {vijver.size > 0 && (
-        <Collecties
-          pool={[...vijver.values()]}
-          cats={catTabs}
-          beelden={merkBeeld}
-          eyebrow="Misschien ook iets voor jou"
-          kop="Anderen bekeken ook"
-          lead="Vergelijkbare artikelen uit dezelfde categorie en van hetzelfde merk."
-        />
-      )}
+      {/* Eerst het oordeel van anderen, dan waar wij voor staan, dan het
+          bewegende beeld, en pas daarna weer producten. */}
+      <Trust
+        reviews={content.reviews}
+        rating={content.shop.rating}
+        customers={content.shop.customers}
+      />
+
+      <Kwaliteit
+        usps={content.kwaliteit}
+        eyebrow={content.secties.kwaliteit.eyebrow}
+        kop={content.secties.kwaliteit.kop}
+      />
 
       {tiktok && (
         <TikTok
@@ -246,11 +249,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         />
       )}
 
-      <Trust
-        reviews={content.reviews}
-        rating={content.shop.rating}
-        customers={content.shop.customers}
-      />
+      {vijver.size > 0 && (
+        <Collecties
+          pool={[...vijver.values()]}
+          cats={catTabs}
+          beelden={merkBeeld}
+          eyebrow="Misschien ook iets voor jou"
+          kop="Anderen bekeken ook"
+          lead="Vergelijkbare artikelen uit dezelfde categorie en van hetzelfde merk."
+        />
+      )}
 
       {/* ------------------------------------------------------------- vragen */}
       <section className="wrap pt-16 sm:pt-24">

@@ -3,14 +3,16 @@
 /* ==========================================================================
    Productgalerij.
 
-   Breed scherm: een grote foto met de thumbnails rechts ernaast, onder
-   elkaar gestapeld. Zo zie je in een oogopslag hoeveel beeld er is zonder
-   te scrollen, en blijft het koopblok ernaast staan. De actieve thumbnail
-   krijgt een lijn aan de linkerkant in plaats van een kader, dat leest
-   rustiger in een kolom.
+   Eén opmaak voor elk scherm: de hoofdfoto links, de thumbnails in een
+   kolom rechts ernaast. Ook op een telefoon, want daar wordt het meeste
+   gekocht en daar wil je in één oogopslag zien hoeveel beeld er is.
 
-   Mobiel: vegen met snap en een balkje, want daar is geen ruimte voor een
-   kolom ernaast.
+   Hiervoor stonden hier twee aparte versies: een kolom op breed en een
+   veegbare rij op smal. Op een telefoon zag je dus alleen een grote foto
+   met een streepje eronder, en moest je gokken wat er nog meer was.
+
+   De kolom schuift mee als er meer foto's zijn dan er passen. Vegen over de
+   hoofdfoto werkt gewoon, en aantikken vergroot hem.
    ========================================================================== */
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -25,8 +27,8 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
   const [bad, setBad] = useState<Record<number, boolean>>({});
   const [groot, setGroot] = useState<number | null>(null);
   const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
-  const baan = useRef<HTMLDivElement>(null);
-  const [idx, setIdx] = useState(0);
+  const kolom = useRef<HTMLDivElement>(null);
+  const raak = useRef<number | null>(null);
 
   const pics = images.filter((im) => im.s);
 
@@ -46,155 +48,170 @@ export default function Gallery({ images, alt }: { images: Img[]; alt: string })
     };
   }, [groot, pics.length]);
 
+  /* De actieve thumbnail in beeld houden als je met pijlen of vegen door de
+     reeks loopt. */
+  useEffect(() => {
+    const el = kolom.current?.children[actief] as HTMLElement | undefined;
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [actief]);
+
+  const ga = (dir: 1 | -1) =>
+    setActief((i) => (i + dir + pics.length) % pics.length);
+
   if (!pics.length) {
-    return (
-      <div className="shot aspect-[4/5] rounded-2xl" data-bad="1" data-label={alt} />
-    );
+    return <div className="shot aspect-[4/5] rounded-2xl" data-bad="1" data-label={alt} />;
   }
 
   return (
     <>
-      {/* ================================================== breed scherm === */}
-      <div className="hidden gap-3 lg:grid lg:grid-cols-[1fr_84px]">
-        {/* hoofdfoto met vergroting onder de cursor */}
-        <button
-          type="button"
-          onClick={() => setGroot(actief)}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setLens({
-              x: ((e.clientX - r.left) / r.width) * 100,
-              y: ((e.clientY - r.top) / r.height) * 100,
-            });
-          }}
-          onMouseLeave={() => setLens(null)}
-          className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl"
-          aria-label="Foto vergroten"
-        >
-          <div
-            className="shot aspect-[4/5]"
-            data-bad={bad[actief] ? "1" : undefined}
-            data-label={alt}
+      <div>
+        <div className="grid grid-cols-[1fr_62px] gap-2 sm:grid-cols-[1fr_84px] sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setGroot(actief)}
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setLens({
+                x: ((e.clientX - r.left) / r.width) * 100,
+                y: ((e.clientY - r.top) / r.height) * 100,
+              });
+            }}
+            onMouseLeave={() => setLens(null)}
+            onTouchStart={(e) => {
+              raak.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const begin = raak.current;
+              const eind = e.changedTouches[0]?.clientX;
+              if (begin == null || eind == null) return;
+              const d = begin - eind;
+              if (Math.abs(d) > 44) {
+                e.preventDefault();
+                ga(d > 0 ? 1 : -1);
+              }
+              raak.current = null;
+            }}
+            className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl sm:rounded-2xl"
+            aria-label="Foto vergroten"
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.img
-                key={actief}
-                src={pics[actief].s}
-                alt={alt}
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.45, ease: EASE }}
-                loading={actief === 0 ? "eager" : "lazy"}
-                onError={() => setBad((b) => ({ ...b, [actief]: true }))}
-                style={{
-                  transform: lens ? "scale(1.85)" : "scale(1)",
-                  transformOrigin: lens ? `${lens.x}% ${lens.y}%` : "center",
-                  transition: lens
-                    ? "transform .16s ease-out"
-                    : "transform .55s cubic-bezier(.16,1,.3,1)",
-                }}
-              />
-            </AnimatePresence>
-          </div>
-
-          <span className="glas absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-medium opacity-0 transition group-hover:opacity-100">
-            <Zoom className="h-4 w-4 stroke-current" />
-            Vergroten
-          </span>
-        </button>
-
-        {/* thumbnailkolom rechts, onder elkaar */}
-        <div className="no-bar flex max-h-[min(78vh,900px)] flex-col gap-2 overflow-y-auto">
-          {pics.map((im, i) => (
-            <button
-              key={im.s}
-              type="button"
-              onMouseEnter={() => setActief(i)}
-              onFocus={() => setActief(i)}
-              onClick={() => setActief(i)}
-              aria-label={`Foto ${i + 1} van ${pics.length}`}
-              aria-current={i === actief}
-              className="relative shrink-0"
+            <div
+              className="shot aspect-[4/5]"
+              data-bad={bad[actief] ? "1" : undefined}
+              data-label={alt}
             >
-              <span
-                className={`shot block aspect-[4/5] w-full overflow-hidden rounded-lg transition-opacity ${
-                  i === actief ? "opacity-100" : "opacity-55 hover:opacity-85"
-                }`}
-                data-bad={bad[i] ? "1" : undefined}
-                data-label=""
-              >
-                <img
-                  src={im.c || im.s}
-                  alt=""
-                  loading="lazy"
-                  onError={() => setBad((b) => ({ ...b, [i]: true }))}
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.img
+                  key={actief}
+                  src={pics[actief].s}
+                  alt={alt}
+                  initial={{ opacity: 0, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  loading={actief === 0 ? "eager" : "lazy"}
+                  onError={() => setBad((b) => ({ ...b, [actief]: true }))}
+                  style={{
+                    transform: lens ? "scale(1.85)" : "scale(1)",
+                    transformOrigin: lens ? `${lens.x}% ${lens.y}%` : "center",
+                    transition: lens
+                      ? "transform .16s ease-out"
+                      : "transform .55s cubic-bezier(.16,1,.3,1)",
+                  }}
                 />
-              </span>
-              {i === actief && (
-                <motion.span
-                  layoutId="thumb-streep"
-                  className="absolute -left-[7px] top-1 h-[calc(100%-8px)] w-[3px] rounded-full bg-bos"
-                  transition={{ duration: 0.3, ease: EASE }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+              </AnimatePresence>
+            </div>
 
-      {/* ======================================================= mobiel === */}
-      <div className="lg:hidden">
-        <div
-          ref={baan}
-          onScroll={() => {
-            const el = baan.current;
-            if (el) setIdx(Math.round(el.scrollLeft / el.clientWidth));
-          }}
-          className="no-bar -mx-[var(--gut)] flex snap-x snap-mandatory overflow-x-auto"
-        >
-          {pics.map((im, i) => (
-            <button
-              key={im.s}
-              type="button"
-              onClick={() => setGroot(i)}
-              className="w-screen shrink-0 snap-center px-[var(--gut)]"
-              aria-label={`Foto ${i + 1} vergroten`}
+            <span className="glas absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full">
+              <Zoom className="h-[18px] w-[18px] stroke-current" />
+            </span>
+          </button>
+
+          {/* ------------------------------------------------ thumbnailkolom
+              De kolom staat absoluut binnen een vak dat meegroeit met de
+              hoofdfoto. Zonder dat trucje bepaalt de kolom de hoogte van de
+              rij en steekt hij onder de foto uit zodra er veel beeld is. */}
+          <div className="relative">
+            <div
+              ref={kolom}
+              className="no-bar absolute inset-0 flex flex-col gap-2 overflow-y-auto"
             >
-              <span
-                className="shot block aspect-[4/5] rounded-xl"
-                data-bad={bad[i] ? "1" : undefined}
-                data-label={alt}
-              >
-                <img
-                  src={im.s}
-                  alt={i === 0 ? alt : ""}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  onError={() => setBad((b) => ({ ...b, [i]: true }))}
-                />
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {pics.length > 1 && (
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex flex-1 gap-1">
-              {pics.map((_, i) => (
-                <span key={i} className="h-[2px] flex-1 overflow-hidden bg-line">
-                  <motion.span
-                    className="block h-full origin-left bg-bos"
-                    animate={{ scaleX: i === idx ? 1 : 0 }}
-                    transition={{ duration: 0.35 }}
-                  />
-                </span>
+              {pics.map((im, i) => (
+                <button
+                  key={im.s}
+                  type="button"
+                  onMouseEnter={() => setActief(i)}
+                  onFocus={() => setActief(i)}
+                  onClick={() => setActief(i)}
+                  aria-label={`Foto ${i + 1} van ${pics.length}`}
+                  aria-current={i === actief}
+                  className="relative shrink-0"
+                >
+                  <span
+                    className={`shot block aspect-[4/5] w-full overflow-hidden rounded-md transition-all duration-300 sm:rounded-lg ${
+                      i === actief
+                        ? "opacity-100 ring-2 ring-bos"
+                        : "opacity-60 hover:opacity-90"
+                    }`}
+                    data-bad={bad[i] ? "1" : undefined}
+                    data-label=""
+                  >
+                    <img
+                      src={im.c || im.s}
+                      alt=""
+                      loading="lazy"
+                      onError={() => setBad((b) => ({ ...b, [i]: true }))}
+                    />
+                  </span>
+                </button>
               ))}
             </div>
-            <span className="tnum text-[12px] text-mute">
-              {idx + 1}/{pics.length}
-            </span>
           </div>
-        )}
+        </div>
+
+        {/* teller en pijlen, onder de hele galerij */}
+        {pics.length > 1 && (
+          <div className="mt-3 flex items-center gap-3">
+              <span className="tnum shrink-0 text-[12.5px] text-mute">
+                <span className="text-ink">{actief + 1}</span> / {pics.length}
+              </span>
+              <div className="flex min-w-0 flex-1 gap-1">
+                {pics.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActief(i)}
+                    aria-label={`Naar foto ${i + 1}`}
+                    className="h-[2px] min-w-0 flex-1 overflow-hidden bg-line"
+                  >
+                    <motion.span
+                      className="block h-full origin-left bg-bos"
+                      initial={false}
+                      animate={{ scaleX: i === actief ? 1 : 0 }}
+                      transition={{ duration: 0.35, ease: EASE }}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => ga(-1)}
+                  aria-label="Vorige foto"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line transition hover:border-bos"
+                >
+                  <Arrow className="h-4 w-4 rotate-180 stroke-current" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => ga(1)}
+                  aria-label="Volgende foto"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line transition hover:border-bos"
+                >
+                  <Arrow className="h-4 w-4 stroke-current" />
+                </button>
+              </div>
+            </div>
+          )}
       </div>
 
       {/* ======================================================== lichtbak */}

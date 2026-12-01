@@ -388,6 +388,33 @@ function MobielMenu({
                           >
                             <span className="ul-draw">Alles van {n.label.toLowerCase()}</span>
                           </Link>
+                          {/* Ronde tegels voor de hoofdingangen, net als in
+                              het paneel op breed. */}
+                          {groepen.filter((g) => info.beeld[g.slug]).length > 1 && (
+                            <div className="no-bar -mx-5 mb-5 flex gap-4 overflow-x-auto px-5 pb-1">
+                              {groepen
+                                .filter((g) => info.beeld[g.slug])
+                                .map((g) => (
+                                  <Link
+                                    key={g.slug}
+                                    href={catHref(g.slug)}
+                                    onClick={onSluit}
+                                    className="flex w-[66px] shrink-0 flex-col items-center text-center"
+                                  >
+                                    <span
+                                      className="shot block aspect-square w-[60px] overflow-hidden rounded-full"
+                                      data-label=""
+                                    >
+                                      <img src={info.beeld[g.slug]} alt="" loading="lazy" />
+                                    </span>
+                                    <span className="display-500 mt-1.5 block w-full truncate text-[11px]">
+                                      {info.bestaat[g.slug] ?? g.label}
+                                    </span>
+                                  </Link>
+                                ))}
+                            </div>
+                          )}
+
                           {/* Ook hier met beeld erbij: op een telefoon kies
                               je nog sneller op een foto dan op een woord. */}
                           {groepen.map((g) => (

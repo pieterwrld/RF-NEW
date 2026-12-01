@@ -226,7 +226,10 @@ function Tegel({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
-      className={breed ? "sm:col-span-2 lg:col-span-3" : ""}
+      /* col-span-2 zonder breekpunt: op een telefoon stond de herentegel
+         anders als een van twee even grote vakjes, terwijl juist die het
+         grootst hoort te zijn. */
+      className={breed ? "col-span-2 lg:col-span-3" : ""}
     >
       <Link
         ref={ref}
@@ -234,7 +237,9 @@ function Tegel({
         className="group relative block overflow-hidden rounded-2xl"
       >
         <span
-          className={`shot dark block ${breed ? "aspect-[16/9] sm:aspect-[25/8]" : "aspect-square"}`}
+          className={`shot dark block ${
+            breed ? "aspect-[5/6] sm:aspect-[16/7] lg:aspect-[25/8]" : "aspect-square"
+          }`}
           data-label={b.label}
         >
           <motion.img
@@ -262,8 +267,8 @@ function Tegel({
               className="display block text-white"
               style={{
                 fontSize: breed
-                  ? "clamp(1.35rem,3.2vw,2.6rem)"
-                  : "clamp(1.05rem,1.9vw,1.5rem)",
+                  ? "clamp(1.7rem,4vw,2.6rem)"
+                  : "clamp(0.95rem,1.9vw,1.5rem)",
               }}
             >
               {b.label}

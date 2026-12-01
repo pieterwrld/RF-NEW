@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { CardData } from "@/lib/catalog";
-import ProductRail from "./ProductRail";
+import ProductCard from "./ProductCard";
 import Reveal from "./Reveal";
 import SectieKop from "./SectieKop";
 import { Arrow, Close } from "./icons";
@@ -70,8 +70,10 @@ export default function Collecties({
       .slice(0, 14);
   }, [inCat]);
 
+  /* Acht past op elk formaat netjes uit: vier bij twee op breed, twee bij
+     vier op een telefoon. */
   const items = useMemo(
-    () => (merk ? inCat.filter((p) => p.brand === merk) : inCat).slice(0, 16),
+    () => (merk ? inCat.filter((p) => p.brand === merk) : inCat).slice(0, 8),
     [inCat, merk]
   );
 
@@ -130,9 +132,13 @@ export default function Collecties({
           Een eigen blok met een schuifbare rij merkkaarten. Een merk kiezen
           is daarmee een even grote stap als een afdeling kiezen, en je ziet
           meteen waar het merk voor staat in plaats van alleen de naam. */}
-      <Reveal className="mt-4 rounded-2xl border border-line bg-surf-2/60 p-4 sm:p-5">
+      <Reveal className="mt-4 rounded-2xl bg-surf-2/70 p-4 sm:p-5">
         <div className="mb-3.5 flex items-center justify-between gap-4">
-          <p className="micro text-mute">Shop per merk</p>
+          {/* Bewust geen kapitalen met wijde spatiëring: dit is een label
+              binnen een sectie, geen tweede sectiekop. */}
+          <p className="text-[13px] font-semibold text-ink">
+            Merken <span className="tnum font-normal text-mute">({merken.length})</span>
+          </p>
           <AnimatePresence>
             {merk && (
               <motion.button
@@ -234,7 +240,21 @@ export default function Collecties({
             transition={{ duration: 0.4, ease: EASE }}
           >
             {items.length > 0 ? (
-              <ProductRail items={items} />
+              /* Raster in plaats van een schuifbare rij. In een rij zag je
+                 op een telefoon maar twee artikelen, en de rest moest je
+                 raden. Zo staan er meteen zes. */
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                {items.map((it, n) => (
+                  <motion.li
+                    key={it.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: EASE, delay: Math.min(n, 7) * 0.04 }}
+                  >
+                    <ProductCard p={it} priority={n < 2} />
+                  </motion.li>
+                ))}
+              </ul>
             ) : (
               <p className="py-12 text-[14px] text-mute">
                 Hier ligt nu niets. Kies een andere afdeling of een ander merk.

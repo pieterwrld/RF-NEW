@@ -20,6 +20,8 @@ export type NavInfo = {
   bestaat: Record<string, string>;
   /** slug -> beeld */
   beeld: Record<string, string>;
+  /** merken met een beeld, voor de slider onderin het paneel */
+  merken: { name: string; img: string }[];
 };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -69,6 +71,12 @@ function ShopPaneel({
   const [actief, setActief] = useState<string | null>(null);
   const toon = actief ?? standaard;
 
+  /* De hoofdingangen van deze afdeling die een beeld hebben, voor de rij
+     ronde tegels bovenaan. */
+  const rondjes = groepen
+    .filter((g) => info.bestaat[g.slug] && info.beeld[g.slug])
+    .map((g) => ({ slug: g.slug }));
+
   return (
     <div className="wrap h-full overflow-y-auto overscroll-contain py-8">
       <div className="grid h-full gap-10 lg:grid-cols-[1fr_minmax(0,330px)]">
@@ -83,6 +91,47 @@ function ShopPaneel({
             </span>
             <Arrow className="h-5 w-5 shrink-0 stroke-current transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1.5" />
           </Link>
+
+          {/* ------------------------------------------------- de cirkels ---
+              De hoofdingangen van deze afdeling als ronde tegels. Dat leest
+              in een halve seconde, waar een kolom met woorden gelezen moet
+              worden. */}
+          {rondjes.length > 1 && (
+            <div className="no-bar mb-7 flex gap-5 overflow-x-auto pb-1">
+              {rondjes.map((g, n) => (
+                <motion.div
+                  key={g.slug}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, ease: EASE, delay: n * 0.03 }}
+                >
+                  <Link
+                    href={catHref(g.slug)}
+                    onClick={onSluit}
+                    onMouseEnter={() => setActief(g.slug)}
+                    className="group flex w-[74px] shrink-0 flex-col items-center text-center"
+                  >
+                    <span
+                      className={`shot block aspect-square w-[66px] overflow-hidden rounded-full transition duration-300 ${
+                        toon === g.slug ? "ring-2 ring-bos ring-offset-2" : ""
+                      }`}
+                      data-label=""
+                    >
+                      <img
+                        src={info.beeld[g.slug]}
+                        alt=""
+                        loading="lazy"
+                        className="transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-110"
+                      />
+                    </span>
+                    <span className="display-500 mt-2 block w-full truncate text-[11.5px]">
+                      {info.bestaat[g.slug]}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          )}
 
           <div
             className="grid gap-x-7 gap-y-7"
@@ -153,6 +202,46 @@ function ShopPaneel({
             ))}
           </div>
         </div>
+
+        {/* ------------------------------------------------- merkslider ---
+            Onderaan het paneel, over de volle breedte van de kolom. Wie op
+            merk zoekt hoeft zo niet eerst een afdeling te kiezen. */}
+        {info.merken.length > 0 && (
+          <div className="order-last lg:col-span-2">
+            <p className="mb-3 text-[13px] font-semibold">Shop op merk</p>
+            <div className="no-bar flex gap-2.5 overflow-x-auto pb-1">
+              {info.merken.map((m, n) => (
+                <motion.div
+                  key={m.name}
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4, ease: EASE, delay: Math.min(n, 10) * 0.025 }}
+                >
+                  <Link
+                    href={`/collectie?brand=${encodeURIComponent(m.name)}`}
+                    onClick={onSluit}
+                    className="group flex w-[104px] shrink-0 flex-col"
+                  >
+                    <span
+                      className="shot block aspect-square overflow-hidden rounded-lg"
+                      data-label={m.name}
+                    >
+                      <img
+                        src={m.img}
+                        alt=""
+                        loading="lazy"
+                        className="transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.08]"
+                      />
+                    </span>
+                    <span className="display-500 mt-1.5 block truncate text-[11.5px] group-hover:text-bos">
+                      {m.name}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* -------------------------------------------------- het podium ---
             Eén groot vlak dat meeloopt met waar je muis is. De foto wisselt

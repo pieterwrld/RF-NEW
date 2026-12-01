@@ -184,8 +184,8 @@
       "kop": "Shop per categorie"
     },
     "afdelingen": {
-      "eyebrow": "Afdelingen",
-      "kop": "Shop per afdeling"
+      "eyebrow": "Ontdek",
+      "kop": "Onze afdelingen"
     },
     "tiktok": {
       "eyebrow": "TikTok",
@@ -205,6 +205,10 @@
       "eyebrow": "Afgeprijsd",
       "kop": "Sale",
       "lead": "Geselecteerde stukken met korting. Op = op."
+    },
+    "kwaliteit": {
+      "eyebrow": "Waarom Ryanfashion",
+      "kop": "Waar je op kunt rekenen"
     }
   },
   "banners": [
@@ -311,5 +315,27 @@
     "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_2429.jpg",
     "https://ryanfashionshop.com/wp-content/uploads/2025/12/IMG_4339-2.jpg",
     "https://ryanfashionshop.com/wp-content/uploads/2026/09/IMG_6162.jpg"
+  ],
+  "kwaliteit": [
+    {
+      "icoon": "hanger",
+      "titel": "Zorgvuldig geselecteerd",
+      "tekst": "Wij kiezen elk stuk zelf uit en controleren het voordat het de deur uitgaat."
+    },
+    {
+      "icoon": "ster",
+      "titel": "Merken die je kent",
+      "tekst": "Van Stone Island en Canada Goose tot Prada, Dior en Louis Vuitton."
+    },
+    {
+      "icoon": "doos",
+      "titel": "Direct uit voorraad",
+      "tekst": "Geen levertijd van weken. Wat je hier ziet ligt klaar en gaat vandaag mee."
+    },
+    {
+      "icoon": "support",
+      "titel": "Persoonlijk maatadvies",
+      "tekst": "Twijfel je tussen twee maten? Mail ons en we denken met je mee."
+    }
   ]
 }

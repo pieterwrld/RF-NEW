@@ -124,6 +124,12 @@ export default async function Home() {
         kop={s.afdelingen.kop}
       />
 
+      <Trust
+        reviews={content.reviews}
+        rating={content.shop.rating}
+        customers={content.shop.customers}
+      />
+
       <Over
         kop={content.over.kop}
         lead={content.over.lead}
@@ -134,11 +140,14 @@ export default async function Home() {
 
       <UspBand usps={content.usps} />
 
-      <Trust
-        reviews={content.reviews}
-        rating={content.shop.rating}
-        customers={content.shop.customers}
-      />
+      {tiktok && (
+        <TikTok
+          p={tiktok}
+          eyebrow={s.tiktok.eyebrow}
+          kop={s.tiktok.kop}
+          lead={s.tiktok.lead ?? ""}
+        />
+      )}
 
       {sale.length > 0 && (
         <section className="wrap pt-16 sm:pt-24">
@@ -157,15 +166,6 @@ export default async function Home() {
             <ProductRail items={sale} />
           </div>
         </section>
-      )}
-
-      {tiktok && (
-        <TikTok
-          p={tiktok}
-          eyebrow={s.tiktok.eyebrow}
-          kop={s.tiktok.kop}
-          lead={s.tiktok.lead ?? ""}
-        />
       )}
 
       <Stappen

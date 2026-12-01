@@ -34,6 +34,7 @@ export const content = contentRaw as {
     foto: string;
   };
   usps: Usp[];
+  kwaliteit: Usp[];
   stappen: Usp[];
   marquee: { icoon: string; tekst: string }[];
   payments: string[];
@@ -241,8 +242,13 @@ export async function menuTegels(): Promise<Tegel[]> {
 export async function navData(slugs: string[]): Promise<{
   bestaat: Record<string, string>;
   beeld: Record<string, string>;
+  merken: { name: string; img: string }[];
 }> {
-  const [{ products }, beelden] = await Promise.all([getCatalog(), getCatImages()]);
+  const [{ products }, beelden, merkLijst] = await Promise.all([
+    getCatalog(),
+    getCatImages(),
+    merkTegels(14),
+  ]);
 
   /* Bewust niet via facets.cats geteld. Die lijst laat alles onder vijf
      artikelen vallen, wat klopt voor een filterbalk maar niet voor een menu:
@@ -265,7 +271,7 @@ export async function navData(slugs: string[]): Promise<{
     const img = beelden.get(slug) || besteFoto(products, slug);
     if (img) beeld[slug] = img;
   }
-  return { bestaat, beeld };
+  return { bestaat, beeld, merken: merkLijst.filter((m) => m.img) };
 }
 
 /** Merken met een beeld erbij. Zonder aantallen, dat leest mager bij een

@@ -29,8 +29,8 @@ export const NAV: NavTop[] = [
         label: "Jassen",
         slug: "jassen",
         items: [
-          { label: "Tussenjassen", slug: "tussenjassen" },
           { label: "Winterjassen", slug: "winterjassen" },
+          { label: "Tussenjassen", slug: "tussenjassen" },
           { label: "Zomerjassen", slug: "zomer-jassen" },
           { label: "Bodywarmers", slug: "bodywarmers" },
         ],
