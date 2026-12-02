@@ -223,20 +223,45 @@ function shape(p: WooProduct, rang: number): Product | null {
 
 /* -------------------------------------------------------------- ophalen */
 
-async function grab(page: number): Promise<{ rijen: WooProduct[]; paginas: number }> {
-  const url = `${BASE}/products?per_page=${PER_PAGE}&page=${page}&_fields=${FIELDS}`;
+async function grab(
+  page: number,
+  perPagina: number = PER_PAGE
+): Promise<{ rijen: WooProduct[]; paginas: number; totaal: number }> {
+  const url = `${BASE}/products?per_page=${perPagina}&page=${page}&_fields=${FIELDS}`;
   const res = await fetch(url, {
     next: { revalidate: TTL, tags: ["catalogus"] },
     headers: { accept: "application/json" },
   });
   if (!res.ok) throw new Error(`Store API gaf ${res.status} op pagina ${page}`);
-  const json = await res.json();
+
+  /* Eerst als tekst lezen en dan pas ontleden. Zo kunnen we het verschil
+     zien tussen "WooCommerce stuurde onzin" en "de verbinding is
+     halverwege afgebroken". Dat tweede gebeurt echt: zo'n pagina is bijna
+     een megabyte, en bij een bouw waarin er acht tegelijk binnenkomen
+     kwam er een op een derde van de lengte afgekapt binnen. De melding
+     was dan "Bad control character", wat nergens naar verwijst. */
+  const tekst = await res.text();
+  let json: unknown;
+  try {
+    json = JSON.parse(tekst);
+  } catch {
+    const lengte = Number(res.headers.get("content-length") ?? 0);
+    const afgekapt = lengte > 0 && tekst.length < lengte;
+    throw new Error(
+      `pagina ${page} kwam onleesbaar binnen (${tekst.length} tekens${
+        afgekapt ? ` van de ${lengte} aangekondigde` : ""
+      })`
+    );
+  }
+
   /* WooCommerce zegt in de kop hoeveel pagina's er zijn. Daarmee hoeven
      we niet te gokken en groeit dit vanzelf mee met de winkel. */
   const gemeld = Number(res.headers.get("x-wp-totalpages") ?? 0);
+  const totaal = Number(res.headers.get("x-wp-total") ?? 0);
   return {
-    rijen: Array.isArray(json) ? json : [],
+    rijen: Array.isArray(json) ? (json as WooProduct[]) : [],
     paginas: Number.isFinite(gemeld) && gemeld > 0 ? gemeld : 1,
+    totaal: Number.isFinite(totaal) && totaal > 0 ? totaal : 0,
   };
 }
 
@@ -275,35 +300,47 @@ function build(list: Product[]) {
   return { products: list, facets };
 }
 
+/** Een catalogus met een gat erin. Apart herkenbaar, want hier mogen we
+ *  niet terugvallen op de noodset. */
+class Gat extends Error {}
+
 /** Eén keer per render-pass, daarna uit de cache van Next. */
 export const getCatalog = cache(async () => {
   try {
-    /* Eerst één pagina, want die vertelt hoeveel er zijn. Daarna de rest
-       in één keer. */
+    /* Eerst één pagina, want die vertelt hoeveel er zijn en hoeveel
+       artikelen de winkel in totaal heeft. */
     const eerste = await grab(1);
     const hoeveel = Math.min(eerste.paginas, MAX_PAGINAS);
-    /* Eén keer opnieuw proberen per pagina. Een hapering onderweg mag
-       geen producten laten verdwijnen: een pagina die stilletjes leeg
-       terugkomt haalt er zo zesenvijftig artikelen uit zonder dat iemand
-       het merkt. Lukt het na de tweede poging nog niet, dan zegt hij dat
-       in het log in plaats van te zwijgen. */
+
+    /* Een pagina is bijna een megabyte. Haal je er acht tegelijk op, dan
+       komt er onderweg wel eens een afgekapt binnen; dat is precies wat
+       er gebeurde en het kostte stilletjes honderd artikelen. Daarom in
+       groepjes van drie, en bij mislukking de pagina in twee helften van
+       vijftig opnieuw proberen: kleinere antwoorden overleven het wel. */
     const metHerkansing = async (n: number): Promise<WooProduct[]> => {
-      for (let poging = 1; poging <= 2; poging++) {
+      try {
+        return (await grab(n)).rijen;
+      } catch (eerst) {
         try {
-          return (await grab(n)).rijen;
-        } catch (e) {
-          if (poging === 2) {
-            console.warn(`[catalogus] pagina ${n} kwam niet binnen, artikelen ontbreken:`, e);
-            return [];
-          }
-          await new Promise((r) => setTimeout(r, 400));
+          const helft = Math.ceil(PER_PAGE / 2);
+          const a = await grab(n * 2 - 1, helft);
+          const b = await grab(n * 2, helft);
+          console.warn(`[catalogus] pagina ${n} in twee stukken opgehaald na:`, eerst);
+          return [...a.rijen, ...b.rijen];
+        } catch (tweede) {
+          console.warn(`[catalogus] pagina ${n} kwam niet binnen, artikelen ontbreken:`, tweede);
+          return [];
         }
       }
-      return [];
     };
-    const rest = await Promise.all(
-      Array.from({ length: Math.max(0, hoeveel - 1) }, (_, i) => metHerkansing(i + 2))
-    );
+
+    const rest: WooProduct[][] = [];
+    const nummers = Array.from({ length: Math.max(0, hoeveel - 1) }, (_, i) => i + 2);
+    const TEGELIJK = 3;
+    for (let i = 0; i < nummers.length; i += TEGELIJK) {
+      const groep = await Promise.all(nummers.slice(i, i + TEGELIJK).map(metHerkansing));
+      rest.push(...groep);
+    }
 
     const seen = new Map<number, Product>();
     for (const page of [eerste.rijen, ...rest]) {
@@ -321,6 +358,19 @@ export const getCatalog = cache(async () => {
 
     if (seen.size < 20) throw new Error("te weinig producten terug van de Store API");
 
+    /* De laatste zekering. Mist er meer dan een handvol artikelen ten
+       opzichte van wat WooCommerce zelf zegt te hebben, dan is er
+       onderweg een pagina verloren gegaan. Dan is het beter om hier te
+       stoppen: Next houdt dan de vorige, volledige versie in de lucht in
+       plaats van een winkel met een gat erin. Een paar artikelen verschil
+       is normaal, want artikelen zonder foto laten we bewust weg. */
+    const gemist = eerste.totaal > 0 ? eerste.totaal - seen.size : 0;
+    if (gemist > 10) {
+      throw new Gat(
+        `${gemist} artikelen ontbreken (${seen.size} van de ${eerste.totaal}); de vorige versie blijft staan`
+      );
+    }
+
     /* Niet opnieuw sorteren. De Store API geeft de artikelen in dezelfde
        volgorde als de winkel zelf, nieuwste voorop, en dat is wat de
        bezoeker op de oude site ook ziet. Zette ik hier uitverkochte
@@ -328,7 +378,16 @@ export const getCatalog = cache(async () => {
        de oude. */
     return build([...seen.values()]);
   } catch (err) {
-    // De winkel is even niet bereikbaar. De preview draait door op een
+    /* Een gat in de catalogus is iets anders dan een winkel die plat
+       ligt. Bij een gat laten we de fout doorgaan: Next houdt dan de
+       vorige, volledige versie in de lucht. Zou ik hier terugvallen op de
+       noodset, dan verving ik achthonderd artikelen door vijftig, en dat
+       is veel erger dan even geen verversing. */
+    if (err instanceof Gat) {
+      console.error("[catalogus]", err.message);
+      throw err;
+    }
+    // De winkel is echt niet bereikbaar. De preview draait door op een
     // handvol artikelen, zodat er nooit een lege pagina staat.
     console.error("[catalogus] terugval op noodset:", err);
     return build(SPARE.map((r, i) => unpack(r, i)));
