@@ -1,5 +1,5 @@
 import "server-only";
-import { STORE_API } from "./wp";
+import { STORE_API, wpUrl } from "./wp";
 
 /* ==========================================================================
    De kassa.
@@ -162,7 +162,7 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
       aantal: i.quantity,
       prijs: naarCent(i.prices?.price, i.prices?.currency_minor_unit ?? e) * i.quantity,
       maat: (i.variation ?? []).map((v) => v.value).join(", "),
-      foto: i.images?.[0]?.thumbnail || i.images?.[0]?.src || "",
+      foto: wpUrl(i.images?.[0]?.thumbnail || i.images?.[0]?.src || ""),
     })),
     aantal: w.items_count ?? 0,
     subtotaal: naarCent(w.totals?.total_items, e),
