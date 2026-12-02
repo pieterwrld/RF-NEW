@@ -1,4 +1,5 @@
 import beeldRaw from "@/data/beeld.json";
+import { wpUrl } from "./wp";
 
 /* ==========================================================================
    De vaste beelden.
@@ -41,7 +42,7 @@ const data = beeldRaw as unknown as {
 
 /** Het vaste beeld voor een categorie, of niets als er geen klaarligt. */
 export function catBeeld(slug: string): string {
-  return data.categorieen[slug]?.beeld ?? "";
+  return wpUrl(data.categorieen[slug]?.beeld ?? "");
 }
 
 /* Merktegels komen uit WooCommerce met hun naam, niet met hun slug, dus
@@ -53,7 +54,7 @@ for (const vak of Object.values(data.merken)) {
 
 /** Het vaste beeld voor een merk, op naam zoals WooCommerce hem levert. */
 export function merkBeeld(naam: string): string {
-  return opMerknaam.get(naam.trim().toLowerCase()) ?? "";
+  return wpUrl(opMerknaam.get(naam.trim().toLowerCase()) ?? "");
 }
 
 export const BEELD_ACHTERGROND = data.achtergrond;

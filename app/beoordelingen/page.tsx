@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Hulp, InfoBody, InfoKop } from "@/components/Info";
 import { TrustStar } from "@/components/icons";
+import { STORE_API } from "@/lib/wp";
 import content from "@/data/content.json";
 
 export const metadata = {
@@ -26,7 +27,7 @@ type Review = {
 async function haalReviews(): Promise<Review[]> {
   try {
     const res = await fetch(
-      "https://ryanfashionshop.com/wp-json/wc/store/v1/products/reviews?per_page=24&orderby=date_gmt&order=desc",
+      `${STORE_API}/products/reviews?per_page=24&orderby=date_gmt&order=desc`,
       { next: { revalidate: 1800, tags: ["catalogus"] }, headers: { accept: "application/json" } }
     );
     if (!res.ok) return [];

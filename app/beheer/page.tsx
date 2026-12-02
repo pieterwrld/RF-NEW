@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isIngelogd } from "@/lib/beheer-auth";
 import { getBeheerd } from "@/lib/inhoud";
+import { WP } from "@/lib/wp";
 import { versCatalogus } from "./acties";
 
 export const dynamic = "force-dynamic";
@@ -103,10 +104,10 @@ export default async function BeheerStart() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {[
-            { href: "https://ryanfashionshop.com/wp-admin/edit.php?post_type=product", l: "Producten" },
-            { href: "https://ryanfashionshop.com/wp-admin/admin.php?page=wc-orders", l: "Bestellingen" },
+            { href: `${WP}/wp-admin/edit.php?post_type=product`, l: "Producten" },
+            { href: `${WP}/wp-admin/admin.php?page=wc-orders`, l: "Bestellingen" },
             {
-              href: "https://ryanfashionshop.com/wp-admin/edit-tags.php?taxonomy=product_cat&post_type=product",
+              href: `${WP}/wp-admin/edit-tags.php?taxonomy=product_cat&post_type=product`,
               l: "Categorieën",
             },
           ].map((x) => (
