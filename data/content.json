@@ -46,7 +46,7 @@
     {
       "icoon": "lock",
       "titel": "Veilig betalen",
-      "tekst": "iDEAL, Bancontact, Klarna, creditcard en PayPal."
+      "tekst": "Je rondt de betaling af in de app van je eigen bank."
     },
     {
       "icoon": "retour",
@@ -110,10 +110,9 @@
   "payments": [
     "iDEAL",
     "Bancontact",
+    "Apple Pay",
     "Mastercard",
-    "Visa",
-    "PayPal",
-    "Klarna"
+    "Visa"
   ],
   "hero": [
     {

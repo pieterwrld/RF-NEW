@@ -28,7 +28,7 @@ const RIJ = [
   { icoon: Truck, kop: "Morgen in huis", sub: "Voor 17:00 op werkdagen" },
   { icoon: Retour, kop: "14 dagen retour", sub: "Ongedragen met labels" },
   { icoon: Shield, kop: "Garantie", sub: "Bij fabricagefouten" },
-  { icoon: Lock, kop: "Veilig betalen", sub: "iDEAL en Klarna" },
+  { icoon: Lock, kop: "Veilig betalen", sub: "iDEAL, via je eigen bank" },
 ];
 
 /* ------------------------------------------------------------- voorraadregel */
@@ -211,7 +211,7 @@ export const VRAGEN = [
   },
   {
     v: "Hoe kan ik betalen",
-    a: "Met iDEAL, Bancontact, creditcard, PayPal of Klarna. Alle betalingen lopen over een beveiligde verbinding.",
+    a: "In de kassa zie je de betaalmethodes die onze winkel aanbiedt. Je rondt de betaling af bij je eigen bank; alles loopt over een beveiligde verbinding en wij zien je betaalgegevens nooit.",
   },
 ];
 
