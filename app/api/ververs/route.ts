@@ -35,10 +35,10 @@ import { haalEnBewaarVoorraad, voorraadLeeftijd, VOORRAAD_TAG } from "@/lib/voor
    ========================================================================== */
 
 export const dynamic = "force-dynamic";
-/* De voorraadlijst bijwerken duurt ongeveer een halve minuut en gebeurt
-   hieronder na het antwoord. Zestig seconden is wat een functie bij Vercel
-   op elk pakket mag duren. */
-export const maxDuration = 60;
+/* De voorraadlijst bijwerken gebeurt hieronder na het antwoord aan de
+   webhook, en duurt een halve tot een hele minuut. Vijf minuten dus, om
+   dezelfde reden als in /api/voorraad. */
+export const maxDuration = 300;
 
 function gelijk(a: string, b: string): boolean {
   const x = Buffer.from(a);
