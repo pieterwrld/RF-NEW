@@ -22,26 +22,37 @@ const BELOFTES = [
   { icoon: Truck, titel: "Morgen in huis", sub: "Voor 17:00 besteld op werkdagen" },
   { icoon: Retour, titel: "14 dagen retour", sub: "Ongedragen en met labels" },
   { icoon: Shield, titel: "Garantie", sub: "Bij fabricagefouten" },
-  { icoon: Lock, titel: "Veilig betalen", sub: "iDEAL, Bancontact, Klarna" },
+  { icoon: Lock, titel: "Veilig betalen", sub: "iDEAL, via je eigen bank" },
 ];
 
-const HULP = [
-  "Verzending en levering",
-  "Retourneren",
-  "Maattabel",
-  "Bestelling volgen",
-  "Veelgestelde vragen",
+const HULP: [string, string][] = [
+  ["Verzending en levering", "/verzending"],
+  ["Retourneren", "/retourneren"],
+  ["Maattabel", "/maattabel"],
+  ["Veelgestelde vragen", "/veelgestelde-vragen"],
 ];
 
-const OVER = ["Over Ryanfashion", "Alle merken", "Beoordelingen", "Algemene voorwaarden", "Privacy"];
+const OVER: [string, string][] = [
+  ["Over Ryanfashion", "/over"],
+  ["Alle merken", "/merken"],
+  ["Beoordelingen", "/beoordelingen"],
+  ["Algemene voorwaarden", "/voorwaarden"],
+  ["Privacy", "/privacy"],
+];
 
-export default function Footer({
-  payments,
-  cats,
-}: {
-  payments: string[];
-  cats: { slug: string; name: string }[];
-}) {
+/* De logo's van de betaalmethodes waar de winkel echt mee werkt. Eerder
+   stonden hier tekstbolletjes, met PayPal en Klarna erbij die we helemaal
+   niet aanbieden. */
+const BETAAL = [
+  { src: "/betaal/ideal.png", alt: "iDEAL" },
+  { src: "/betaal/bancontact.png", alt: "Bancontact" },
+  { src: "/betaal/applepay.png", alt: "Apple Pay" },
+  { src: "/betaal/mastercard.png", alt: "Mastercard" },
+  { src: "/betaal/visa.png", alt: "Visa" },
+  { src: "/betaal/postnl.png", alt: "PostNL" },
+];
+
+export default function Footer({ cats }: { cats: { slug: string; name: string }[] }) {
   return (
     <footer className="on-dark relative mt-20 overflow-hidden bg-bos text-white sm:mt-28">
       <div
@@ -171,8 +182,12 @@ export default function Footer({
           <div>
             <p className="micro mb-4 text-white/40">Hulp</p>
             <ul className="space-y-2 text-[14px] text-white/80">
-              {HULP.map((h) => (
-                <li key={h}>{h}</li>
+              {HULP.map(([naam, pad]) => (
+                <li key={pad}>
+                  <Link href={pad} className="hover:text-white">
+                    {naam}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
@@ -180,8 +195,12 @@ export default function Footer({
           <div>
             <p className="micro mb-4 text-white/40">Ryanfashion</p>
             <ul className="space-y-2 text-[14px] text-white/80">
-              {OVER.map((o) => (
-                <li key={o}>{o}</li>
+              {OVER.map(([naam, pad]) => (
+                <li key={pad}>
+                  <Link href={pad} className="hover:text-white">
+                    {naam}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
@@ -203,20 +222,28 @@ export default function Footer({
         </div>
 
         {/* --------------------------------------------------- betaalmethodes */}
-        <ul className="flex flex-wrap gap-1.5 border-t border-white/12 py-8">
-          {payments.map((p) => (
+        <ul className="flex flex-wrap items-center gap-2 border-t border-white/12 py-8">
+          {BETAAL.map((b) => (
             <li
-              key={p}
-              className="glas-groen rounded-full px-3.5 py-2 text-[12px] font-medium text-white/75"
+              key={b.alt}
+              className="grid h-[38px] w-[58px] place-items-center rounded-lg bg-white px-2"
             >
-              {p}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.src} alt={b.alt} title={b.alt} className="max-h-[22px] w-auto" />
             </li>
           ))}
         </ul>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pb-7 text-[12px] text-white/40">
           <p>&copy; {new Date().getFullYear()} Ryanfashion</p>
-          <p>Ontwerpvoorbeeld, niet de live winkel</p>
+          <p className="flex gap-4">
+            <Link href="/voorwaarden" className="hover:text-white/70">
+              Voorwaarden
+            </Link>
+            <Link href="/privacy" className="hover:text-white/70">
+              Privacy
+            </Link>
+          </p>
         </div>
       </div>
 

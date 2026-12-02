@@ -46,6 +46,11 @@ export type Img = { s: string; c: string };
 
 export type Product = {
   id: number;
+  /** De plek van dit artikel in de volgorde van de winkel zelf. Die
+   *  volgorde is niet willekeurig: WooCommerce zet nieuw binnengekomen
+   *  artikelen vooraan, en dat is precies wat de oude site laat zien.
+   *  Door hem hier vast te leggen kunnen we hem overal aanhouden. */
+  rang: number;
   slug: string;
   name: string;
   brand: string;
@@ -157,7 +162,7 @@ function toCents(v?: string) {
   return Number.isFinite(n) ? n : 0;
 }
 
-function shape(p: WooProduct): Product | null {
+function shape(p: WooProduct, rang: number): Product | null {
   const raw = p.images ?? [];
   if (!raw.length) return null;
 
@@ -195,6 +200,7 @@ function shape(p: WooProduct): Product | null {
 
   return {
     id: p.id,
+    rang,
     slug: p.slug,
     name: p.name,
     brand: p.brands?.[0]?.name ?? "",
@@ -302,8 +308,9 @@ export const getCatalog = cache(async () => {
     const seen = new Map<number, Product>();
     for (const page of [eerste.rijen, ...rest]) {
       for (const raw of page) {
-        const p = shape(raw);
-        if (p && !seen.has(p.id)) seen.set(p.id, p);
+        if (seen.has(raw.id)) continue;
+        const p = shape(raw, seen.size);
+        if (p) seen.set(p.id, p);
       }
     }
     if (eerste.paginas > MAX_PAGINAS) {
@@ -314,15 +321,17 @@ export const getCatalog = cache(async () => {
 
     if (seen.size < 20) throw new Error("te weinig producten terug van de Store API");
 
-    const list = [...seen.values()].sort(
-      (a, b) => Number(b.inStock) - Number(a.inStock) || b.images.length - a.images.length
-    );
-    return build(list);
+    /* Niet opnieuw sorteren. De Store API geeft de artikelen in dezelfde
+       volgorde als de winkel zelf, nieuwste voorop, en dat is wat de
+       bezoeker op de oude site ook ziet. Zette ik hier uitverkochte
+       artikelen achteraan, dan loopt de nieuwe site meteen uit de pas met
+       de oude. */
+    return build([...seen.values()]);
   } catch (err) {
     // De winkel is even niet bereikbaar. De preview draait door op een
     // handvol artikelen, zodat er nooit een lege pagina staat.
     console.error("[catalogus] terugval op noodset:", err);
-    return build(SPARE.map(unpack));
+    return build(SPARE.map((r, i) => unpack(r, i)));
   }
 });
 
@@ -339,11 +348,12 @@ const SPARE: Spare[] = [
   [33408, "louis-vuitton-vanity-chain-pouch-bag", "Louis Vuitton Vanity Chain Pouch Bag", "Louis Vuitton", "dames", 11199, 13999, ["2026/08/IMG_5398.png", "2026/08/IMG_5399.jpg"], ["XS", "S", "M", "L", "XL", "XXL"], "Maat"],
 ];
 
-function unpack(r: Spare): Product {
+function unpack(r: Spare, rang: number): Product {
   const [id, slug, name, brand, cat, price, regular, imgs, sizes, sizeKind] = r;
   const full = (path: string) => `${MEDIA_HOST}/wp-content/uploads/${path}`;
   return {
     id,
+    rang,
     slug,
     name,
     brand,

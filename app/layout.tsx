@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             usps={content.usps}
           />
           <main id="main">{children}</main>
-          <Footer payments={content.payments} cats={footCats} />
+          <Footer cats={footCats} />
           <CartDrawer suggesties={suggesties} />
         </CartProvider>
       </body>

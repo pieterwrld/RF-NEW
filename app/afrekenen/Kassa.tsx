@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart";
 import { euro } from "@/lib/format";
 import type { Adres, WagenStand } from "@/lib/kassa";
 import { berekenMet, kiesVerzendoptie, plaatsBestelling, startKassa } from "./acties";
-import { Check, Lock, Retour, Shield } from "@/components/icons";
+import { Check, Clock, Lock, Retour, Shield } from "@/components/icons";
 
 /* ==========================================================================
    Afrekenen, op onze eigen pagina.
@@ -16,17 +16,22 @@ import { Check, Lock, Retour, Shield } from "@/components/icons";
    je iemand niet kwijt wil raken.
 
    Wat hier gebeurt is dus alleen de buitenkant. De bestelling zelf wordt
-   door WooCommerce aangemaakt en de betaling loopt via dezelfde iDEAL als
-   altijd, dus de bevestigingsmail, MyParcel en Klaviyo veranderen niet.
+   door WooCommerce aangemaakt en de betaling loopt via dezelfde provider
+   als altijd, dus de bevestigingsmail, MyParcel en Klaviyo veranderen
+   niet.
 
-   Twee dingen die bewust zo zijn:
+   Drie dingen die bewust zo zijn:
 
    - De bedragen komen uit WooCommerce, niet uit onze eigen optelsom. Wat
      hier staat is wat er wordt afgeschreven.
 
-   - De verzendkosten verschijnen pas als het adres bekend is, want die
-     hangen eraan. Tot die tijd staat er niet alvast een bedrag dat
-     straks anders blijkt.
+   - Postcode en huisnummer vullen de straat en de woonplaats in. Twee
+     velden minder, en een straatnaam uit het adressenregister bevat geen
+     typefouten. Dat laatste merk je pas als er een pakket terugkomt.
+
+   - De betaalmethodes komen uit WooCommerce. Zet je er daar één bij, dan
+     staat die hier vanzelf tussen; er hoeft geen code voor aangepast te
+     worden.
    ========================================================================== */
 
 const LEEG: Adres = {
@@ -47,6 +52,40 @@ const LANDEN = [
   { code: "DE", naam: "Duitsland" },
 ];
 
+/* Hoe WooCommerce een betaalmethode noemt, en hoe wij hem noemen. Staat
+   er een methode tussen die we niet kennen, dan tonen we gewoon de naam
+   die WooCommerce zelf meegeeft. */
+const METHODES: Record<string, { naam: string; logo?: string; uitleg: string }> = {
+  opuspro_ideal: {
+    naam: "iDEAL",
+    logo: "/betaal/ideal.png",
+    uitleg: "Je rondt de betaling af in de app van je eigen bank.",
+  },
+  opuspro_bancontact: {
+    naam: "Bancontact",
+    logo: "/betaal/bancontact.png",
+    uitleg: "Je rondt de betaling af bij Bancontact.",
+  },
+  opuspro_creditcard: {
+    naam: "Creditcard",
+    logo: "/betaal/mastercard.png",
+    uitleg: "Visa en Mastercard, afgerond op de beveiligde pagina van de bank.",
+  },
+  opuspro_applepay: {
+    naam: "Apple Pay",
+    logo: "/betaal/applepay.png",
+    uitleg: "Betaal met Face ID of Touch ID.",
+  },
+};
+
+const LOGOS = [
+  { src: "/betaal/ideal.png", alt: "iDEAL" },
+  { src: "/betaal/bancontact.png", alt: "Bancontact" },
+  { src: "/betaal/applepay.png", alt: "Apple Pay" },
+  { src: "/betaal/mastercard.png", alt: "Mastercard" },
+  { src: "/betaal/visa.png", alt: "Visa" },
+];
+
 function Veld({
   label,
   naam,
@@ -54,9 +93,10 @@ function Veld({
   zet,
   type = "text",
   autoComplete,
-  breed,
+  inputMode,
   verplicht = true,
   fout,
+  hint,
 }: {
   label: string;
   naam: keyof Adres;
@@ -64,24 +104,29 @@ function Veld({
   zet: (n: keyof Adres, v: string) => void;
   type?: string;
   autoComplete?: string;
-  breed?: boolean;
+  inputMode?: "text" | "tel" | "email" | "numeric";
   verplicht?: boolean;
   fout?: string;
+  hint?: string;
 }) {
   return (
-    <label className={`block ${breed ? "sm:col-span-2" : ""}`}>
-      <span className="mb-1.5 block text-[12px] font-medium text-mute">
-        {label}
-        {!verplicht && <span className="text-mute-2"> (optioneel)</span>}
+    <label className="block min-w-0">
+      <span className="mb-1 flex items-baseline justify-between gap-2 text-[12px] font-medium text-mute">
+        <span className="truncate">
+          {label}
+          {!verplicht && <span className="text-mute-2"> (optioneel)</span>}
+        </span>
+        {hint && <span className="shrink-0 text-[11px] text-bos">{hint}</span>}
       </span>
       <input
         type={type}
         value={waarde}
         onChange={(e) => zet(naam, e.target.value)}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         aria-invalid={fout ? true : undefined}
         className={`h-[46px] w-full rounded-lg border bg-white px-3.5 text-[14px] outline-none transition placeholder:text-mute-2 focus:border-bos ${
-          fout ? "border-bos" : "border-line"
+          fout ? "border-bos bg-bos/[0.03]" : "border-line"
         }`}
       />
       {fout && <span className="mt-1 block text-[12px] font-medium">{fout}</span>}
@@ -93,15 +138,18 @@ export default function Kassa() {
   const { lines, count } = useCart();
   const [stand, setStand] = useState<WagenStand | null>(null);
   const [adres, setAdres] = useState<Adres>(LEEG);
-  const [opmerking, setOpmerking] = useState("");
+  const [huisnr, setHuisnr] = useState("");
+  const [opzoeken, setOpzoeken] = useState(false);
+  const [gevonden, setGevonden] = useState(false);
+  const [methode, setMethode] = useState<string>("");
   const [fout, setFout] = useState<string | null>(null);
   const [velden, setVelden] = useState<Partial<Record<keyof Adres, string>>>({});
   const [bezig, start] = useTransition();
   const [afrekenen, setAfrekenen] = useState(false);
   const berekend = useRef("");
+  const gezocht = useRef("");
 
-  /* De wagen van de browser overzetten naar die van WooCommerce, zodra we
-     weten wat erin zit. */
+  /* De wagen van de browser overzetten naar die van WooCommerce. */
   useEffect(() => {
     if (!lines.length) {
       setStand(null);
@@ -120,9 +168,45 @@ export default function Kassa() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines.length, count]);
 
-  /* Zodra het adres compleet genoeg is om verzendkosten op te rekenen,
-     die opvragen. Niet bij elke toetsaanslag: pas als postcode, plaats en
-     land er staan, en niet twee keer voor hetzelfde adres. */
+  /* Zodra WooCommerce zijn betaalmethodes meldt, de eerste kiezen. */
+  useEffect(() => {
+    if (!methode && stand?.betaalmethodes.length) setMethode(stand.betaalmethodes[0]);
+  }, [stand, methode]);
+
+  /* Postcode plus huisnummer: straat en woonplaats erbij zoeken. */
+  useEffect(() => {
+    if (adres.country !== "NL") return;
+    const pc = adres.postcode.replace(/\s+/g, "").toUpperCase();
+    if (!/^\d{4}[A-Z]{2}$/.test(pc) || !/^\d{1,5}$/.test(huisnr)) {
+      setGevonden(false);
+      return;
+    }
+    const sleutel = `${pc}|${huisnr}`;
+    if (gezocht.current === sleutel) return;
+    const t = setTimeout(async () => {
+      gezocht.current = sleutel;
+      setOpzoeken(true);
+      try {
+        const res = await fetch(`/api/adres?pc=${pc}&nr=${huisnr}`);
+        const d = (await res.json()) as { gevonden: boolean; straat?: string; plaats?: string };
+        if (d.gevonden && d.straat && d.plaats) {
+          setAdres((a) => ({ ...a, address_1: `${d.straat} ${huisnr}`, city: d.plaats as string }));
+          setVelden((f) => ({ ...f, address_1: undefined, city: undefined }));
+          setGevonden(true);
+        } else {
+          setGevonden(false);
+        }
+      } catch {
+        setGevonden(false);
+      } finally {
+        setOpzoeken(false);
+      }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [adres.postcode, adres.country, huisnr]);
+
+  /* Zodra het adres compleet genoeg is: verzendkosten opvragen. Niet bij
+     elke toetsaanslag, en niet twee keer voor hetzelfde adres. */
   useEffect(() => {
     if (!stand) return;
     const sleutel = `${adres.country}|${adres.postcode}|${adres.city}`;
@@ -161,7 +245,11 @@ export default function Kassa() {
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(adres.email)) f.email = "Vul een geldig e-mailadres in.";
     if (adres.phone.replace(/\D/g, "").length < 8) f.phone = "Vul je telefoonnummer in.";
     setVelden(f);
-    return Object.keys(f).length === 0;
+    if (Object.keys(f).length) {
+      setFout("Er ontbreekt nog iets hierboven.");
+      return false;
+    }
+    return true;
   }
 
   function betaal() {
@@ -169,10 +257,9 @@ export default function Kassa() {
     setFout(null);
     setAfrekenen(true);
     start(async () => {
-      const r = await plaatsBestelling(adres, opmerking);
-      if (r.ok) {
-        window.location.href = r.betaalUrl;
-      } else {
+      const r = await plaatsBestelling(adres, "", methode);
+      if (r.ok) window.location.href = r.betaalUrl;
+      else {
         setFout(r.fout);
         setAfrekenen(false);
       }
@@ -194,49 +281,141 @@ export default function Kassa() {
     );
   }
 
-  const heeftAdres = Boolean(adres.postcode.trim() && adres.city.trim());
+  const gekozenMethode = METHODES[methode];
+  const knopTekst = afrekenen
+    ? "Een moment…"
+    : gekozenMethode
+      ? `Betalen met ${gekozenMethode.naam}`
+      : "Doorgaan naar betalen";
 
   return (
-    <div className="wrap py-8 pb-[calc(84px+env(safe-area-inset-bottom))] sm:py-12 lg:pb-12">
-      <h1 className="display text-[clamp(1.7rem,5vw,2.4rem)]">Afrekenen</h1>
-
-      <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
+    <div className="wrap py-7 pb-[calc(84px+env(safe-area-inset-bottom))] sm:py-10 lg:pb-12">
+      <div className="grid gap-8 lg:grid-cols-[1fr_370px] lg:gap-12">
         {/* ------------------------------------------------- gegevens */}
-        <div>
-          <h2 className="text-[15px] font-bold tracking-tight">Waar mogen we het heen sturen?</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Veld label="Voornaam" naam="first_name" waarde={adres.first_name} zet={zet} autoComplete="given-name" fout={velden.first_name} />
-            <Veld label="Achternaam" naam="last_name" waarde={adres.last_name} zet={zet} autoComplete="family-name" fout={velden.last_name} />
-            <Veld label="Straat en huisnummer" naam="address_1" waarde={adres.address_1} zet={zet} autoComplete="street-address" breed fout={velden.address_1} />
-            <Veld label="Toevoeging" naam="address_2" waarde={adres.address_2} zet={zet} autoComplete="address-line2" verplicht={false} breed />
-            <Veld label="Postcode" naam="postcode" waarde={adres.postcode} zet={zet} autoComplete="postal-code" fout={velden.postcode} />
-            <Veld label="Woonplaats" naam="city" waarde={adres.city} zet={zet} autoComplete="address-level2" fout={velden.city} />
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-mute">Land</span>
-              <select
-                value={adres.country}
-                onChange={(e) => zet("country", e.target.value)}
-                className="h-[46px] w-full rounded-lg border border-line bg-white px-3 text-[14px] outline-none transition focus:border-bos"
-              >
-                {LANDEN.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.naam}
-                  </option>
-                ))}
-              </select>
+        <div className="min-w-0">
+          <h1 className="display text-[clamp(1.5rem,4.5vw,2rem)]">Afrekenen</h1>
+
+          <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3">
+            <Veld
+              label="Voornaam"
+              naam="first_name"
+              waarde={adres.first_name}
+              zet={zet}
+              autoComplete="given-name"
+              fout={velden.first_name}
+            />
+            <Veld
+              label="Achternaam"
+              naam="last_name"
+              waarde={adres.last_name}
+              zet={zet}
+              autoComplete="family-name"
+              fout={velden.last_name}
+            />
+            <Veld
+              label="E-mailadres"
+              naam="email"
+              waarde={adres.email}
+              zet={zet}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              fout={velden.email}
+            />
+            <Veld
+              label="Telefoonnummer"
+              naam="phone"
+              waarde={adres.phone}
+              zet={zet}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              fout={velden.phone}
+            />
+          </div>
+
+          {/* Land als drie knoppen. Een uitklaplijst met drie regels kost
+              evenveel ruimte en twee handelingen meer. */}
+          <div className="mt-5">
+            <span className="mb-1 block text-[12px] font-medium text-mute">Land</span>
+            <div className="flex gap-1.5">
+              {LANDEN.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => {
+                    zet("country", l.code);
+                    gezocht.current = "";
+                  }}
+                  aria-pressed={adres.country === l.code}
+                  className={`h-[40px] flex-1 rounded-lg border text-[13px] font-medium transition ${
+                    adres.country === l.code
+                      ? "border-bos bg-bos text-white"
+                      : "border-line hover:border-bos"
+                  }`}
+                >
+                  {l.naam}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
+            <Veld
+              label="Postcode"
+              naam="postcode"
+              waarde={adres.postcode}
+              zet={zet}
+              autoComplete="postal-code"
+              fout={velden.postcode}
+              hint={adres.country === "NL" && opzoeken ? "zoeken…" : undefined}
+            />
+            {/* Het huisnummer staat los, want samen met de postcode haalt
+                het de straat en de woonplaats op. In het adres zelf komt
+                het er weer bij. */}
+            <label className="block min-w-0">
+              <span className="mb-1 block text-[12px] font-medium text-mute">Huisnummer</span>
+              <input
+                value={huisnr}
+                onChange={(e) => {
+                  setHuisnr(e.target.value.replace(/\D/g, ""));
+                  setFout(null);
+                }}
+                inputMode="numeric"
+                className="h-[46px] w-full rounded-lg border border-line bg-white px-3.5 text-[14px] outline-none transition focus:border-bos"
+              />
             </label>
-            <Veld label="Telefoonnummer" naam="phone" waarde={adres.phone} zet={zet} type="tel" autoComplete="tel" fout={velden.phone} />
-            <Veld label="E-mailadres" naam="email" waarde={adres.email} zet={zet} type="email" autoComplete="email" breed fout={velden.email} />
+            <Veld
+              label="Straat en huisnummer"
+              naam="address_1"
+              waarde={adres.address_1}
+              zet={zet}
+              autoComplete="street-address"
+              fout={velden.address_1}
+              hint={gevonden ? "gevonden" : undefined}
+            />
+            <Veld
+              label="Woonplaats"
+              naam="city"
+              waarde={adres.city}
+              zet={zet}
+              autoComplete="address-level2"
+              fout={velden.city}
+              hint={gevonden ? "gevonden" : undefined}
+            />
+            <Veld
+              label="Toevoeging"
+              naam="address_2"
+              waarde={adres.address_2}
+              zet={zet}
+              verplicht={false}
+            />
           </div>
 
           {/* ------------------------------------------------ verzending */}
-          <h2 className="mt-8 text-[15px] font-bold tracking-tight">Verzending</h2>
-          {!heeftAdres ? (
-            <p className="mt-2 text-[13px] text-mute">
-              Vul je postcode en woonplaats in, dan laten we zien wat de verzending kost.
-            </p>
-          ) : stand?.verzendopties.length ? (
-            <div className="mt-3 space-y-2">
+          <h2 className="mt-7 text-[14px] font-bold tracking-tight">Verzending</h2>
+          {stand?.verzendopties.length ? (
+            <div className="mt-2.5 space-y-2">
               {stand.verzendopties.map((o) => (
                 <button
                   key={o.id}
@@ -269,26 +448,48 @@ export default function Kassa() {
           ) : (
             <p className="mt-2 text-[13px] text-mute">Verzendkosten ophalen…</p>
           )}
-          <label className="mt-8 block">
-            <span className="mb-1.5 block text-[12px] font-medium text-mute">
-              Opmerking bij je bestelling <span className="text-mute-2">(optioneel)</span>
-            </span>
-            <textarea
-              value={opmerking}
-              onChange={(e) => setOpmerking(e.target.value)}
-              rows={3}
-              className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[14px] outline-none transition focus:border-bos"
-            />
-          </label>
 
+          {/* ---------------------------------------------- betaalwijze */}
+          <h2 className="mt-7 text-[14px] font-bold tracking-tight">Betaalwijze</h2>
+          <div className="mt-2.5 space-y-2">
+            {(stand?.betaalmethodes ?? []).map((m) => {
+              const k = METHODES[m];
+              const aan = methode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMethode(m)}
+                  className={`flex w-full items-center gap-2.5 rounded-lg border px-4 py-3 text-left text-[14px] transition ${
+                    aan ? "border-bos bg-surf-2" : "border-line hover:border-bos"
+                  }`}
+                >
+                  <span
+                    className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border ${
+                      aan ? "border-bos bg-bos" : "border-line"
+                    }`}
+                  >
+                    {aan && <Check className="h-3 w-3 stroke-white" />}
+                  </span>
+                  <span className="flex-1">{k?.naam ?? m}</span>
+                  {k?.logo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={k.logo} alt="" aria-hidden className="h-6 w-auto" />
+                  )}
+                </button>
+              );
+            })}
+            {!stand && <p className="text-[13px] text-mute">Betaalwijzen ophalen…</p>}
+          </div>
+          {gekozenMethode && <p className="mt-2 text-[12px] text-mute">{gekozenMethode.uitleg}</p>}
         </div>
 
         {/* -------------------------------------------------- overzicht */}
-        <aside className="lg:sticky lg:top-[calc(var(--vast-h)+1.5rem)] lg:self-start">
+        <aside className="lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-2xl border border-line p-5">
-            <h2 className="text-[15px] font-bold tracking-tight">Je bestelling</h2>
+            <h2 className="text-[14px] font-bold tracking-tight">Je bestelling</h2>
 
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-3.5 space-y-3">
               {(stand?.regels ?? []).map((r, i) => (
                 <li key={i} className="flex items-center gap-3 text-[13px]">
                   {r.foto ? (
@@ -316,7 +517,7 @@ export default function Kassa() {
             </ul>
 
             {stand && (
-              <dl className="mt-5 space-y-1.5 border-t border-line pt-4 text-[13px]">
+              <dl className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[13px]">
                 <div className="flex justify-between">
                   <dt className="text-mute">Artikelen</dt>
                   <dd className="tnum">{euro(stand.subtotaal)}</dd>
@@ -325,65 +526,71 @@ export default function Kassa() {
                   <dt className="text-mute">Verzending</dt>
                   <dd className="tnum">{stand.verzending ? euro(stand.verzending) : "Gratis"}</dd>
                 </div>
-                <div className="mt-2 flex justify-between border-t border-line pt-3 text-[16px] font-bold">
+                <div className="mt-1.5 flex justify-between border-t border-line pt-3 text-[16px] font-bold">
                   <dt>Totaal</dt>
                   <dd className="tnum">{euro(stand.totaal)}</dd>
                 </div>
                 {stand.btw > 0 && (
-                  <p className="pt-1 text-[12px] text-mute">Inclusief {euro(stand.btw)} btw</p>
-                )}
-                {!heeftAdres && (
-                  <p className="text-[12px] text-mute">
-                    Verzending staat op Nederland; vul je adres in voor het definitieve bedrag.
-                  </p>
+                  <p className="pt-0.5 text-[12px] text-mute">Inclusief {euro(stand.btw)} btw</p>
                 )}
               </dl>
             )}
 
             {stand?.fouten.length ? (
-              <ul className="mt-4 space-y-1 text-[13px] font-medium">
+              <ul className="mt-3 space-y-1 text-[13px] font-medium">
                 {stand.fouten.map((f, i) => (
                   <li key={i}>{f}</li>
                 ))}
               </ul>
             ) : null}
 
-            {fout && <p className="mt-4 text-[13px] font-medium">{fout}</p>}
+            {fout && <p className="mt-3 text-[13px] font-medium">{fout}</p>}
 
             <button
               type="button"
               onClick={betaal}
               disabled={bezig || afrekenen || !stand}
-              className="mt-5 grid h-[54px] w-full place-items-center rounded-xl bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+              className="mt-4 grid h-[54px] w-full place-items-center rounded-xl bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
             >
-              {afrekenen ? "Je gaat naar iDEAL…" : "Betalen met iDEAL"}
+              {knopTekst}
             </button>
 
-            <p className="mt-3 text-center text-[12px] text-mute">
-              Je rondt de betaling af bij je eigen bank.
+            <p className="mt-3.5 text-center text-[11px] uppercase tracking-[0.12em] text-mute-2">
+              Betaalmethodes van onze winkel
             </p>
+            <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+              {LOGOS.map((l) => (
+                <li key={l.alt}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.src} alt={l.alt} title={l.alt} className="h-[22px] w-auto" />
+                </li>
+              ))}
+            </ul>
 
-            <ul className="mt-4 grid grid-cols-3 gap-2 text-[11px] text-mute">
-              <li className="flex items-center gap-1.5">
+            <ul className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-mute">
+              <li className="flex items-center gap-2">
+                <Clock className="h-4 w-4 shrink-0 stroke-bos" />
+                Voor 17:00 besteld, morgen in huis
+              </li>
+              <li className="flex items-center gap-2">
                 <Retour className="h-4 w-4 shrink-0 stroke-bos" />
-                14 dagen retour
+                14 dagen bedenktijd, ongedragen retour
               </li>
-              <li className="flex items-center gap-1.5">
+              <li className="flex items-center gap-2">
                 <Shield className="h-4 w-4 shrink-0 stroke-bos" />
-                Garantie
+                Garantie bij fabricagefouten
               </li>
-              <li className="flex items-center gap-1.5">
+              <li className="flex items-center gap-2">
                 <Lock className="h-4 w-4 shrink-0 stroke-bos" />
-                Veilig betalen
+                Beveiligde verbinding
               </li>
             </ul>
           </div>
         </aside>
       </div>
 
-      {/* Op een telefoon staat de knop onderaan een lang formulier. Die
-          balk houdt het bedrag en het knopje in beeld, zodat niemand hoeft
-          te zoeken waar hij nou moet drukken. */}
+      {/* Op een telefoon staat de knop onderaan een lang formulier. Deze
+          balk houdt het bedrag en het knopje in beeld. */}
       {stand && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-[var(--gut)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-3">
@@ -399,7 +606,7 @@ export default function Kassa() {
               disabled={bezig || afrekenen}
               className="grid h-[48px] flex-1 place-items-center rounded-xl bg-bos text-[15px] font-semibold text-white transition disabled:bg-line disabled:text-mute"
             >
-              {afrekenen ? "Je gaat naar iDEAL…" : "Betalen met iDEAL"}
+              {knopTekst}
             </button>
           </div>
         </div>

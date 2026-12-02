@@ -165,6 +165,23 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
   };
 }
 
+/** Het verzendadres. Het telefoonnummer hoort hier ook in: de winkel
+ *  heeft het veld op verplicht staan, en een bestelling zonder werd
+ *  geweigerd met "telefoon is vereist" terwijl het nummer wel degelijk
+ *  in het factuuradres stond. */
+function verzendadres(a: Adres) {
+  return {
+    first_name: a.first_name,
+    last_name: a.last_name,
+    address_1: a.address_1,
+    address_2: a.address_2,
+    city: a.city,
+    postcode: a.postcode,
+    country: a.country,
+    phone: a.phone,
+  };
+}
+
 /* -------------------------------------------------------------- acties */
 
 /** Haalt een vers kaartje en een verse nonce op. Nodig voordat er iets
@@ -226,18 +243,7 @@ export async function zetAdres(
   spoor: Spoor,
   adres: Adres
 ): Promise<{ ok: true; stand: WagenStand } | { ok: false; fout: string }> {
-  const lijf = {
-    billing_address: adres,
-    shipping_address: {
-      first_name: adres.first_name,
-      last_name: adres.last_name,
-      address_1: adres.address_1,
-      address_2: adres.address_2,
-      city: adres.city,
-      postcode: adres.postcode,
-      country: adres.country,
-    },
-  };
+  const lijf = { billing_address: adres, shipping_address: verzendadres(adres) };
   const res = await praat<WooWagen>("/cart/update-customer", {
     methode: "POST",
     spoor,
@@ -298,15 +304,7 @@ export async function bestel(
     spoor,
     body: {
       billing_address: adres,
-      shipping_address: {
-        first_name: adres.first_name,
-        last_name: adres.last_name,
-        address_1: adres.address_1,
-        address_2: adres.address_2,
-        city: adres.city,
-        postcode: adres.postcode,
-        country: adres.country,
-      },
+      shipping_address: verzendadres(adres),
       customer_note: opmerking,
       payment_method: betaalmethode,
       payment_data: [],

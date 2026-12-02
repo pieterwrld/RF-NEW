@@ -108,7 +108,8 @@ export type BestelUit =
  *  de bezoeker naar zijn bank. */
 export async function plaatsBestelling(
   adres: Adres,
-  opmerking: string
+  opmerking: string,
+  betaalmethode: string
 ): Promise<BestelUit> {
   const spoor = await leesSpoor();
   if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
@@ -120,7 +121,15 @@ export async function plaatsBestelling(
   if (!vers.ok) return { ok: false, fout: leesbaar(vers.fout) };
   await bewaarSpoor(vers.stand.spoor);
 
-  const r = await bestel(vers.stand.spoor, adres, "opuspro_ideal", opmerking);
+    /* De methode komt van de pagina, en die krijgt de lijst van
+     WooCommerce. Alleen een methode die de winkel zelf aanbiedt mag erin;
+     anders zou een aangepast verzoek een gateway kunnen noemen die er
+     niet is. */
+  const toegestaan = vers.stand.betaalmethodes;
+  const kies = toegestaan.includes(betaalmethode) ? betaalmethode : toegestaan[0];
+  if (!kies) return { ok: false, fout: "De winkel biedt op dit moment geen betaalmethode aan." };
+
+  const r = await bestel(vers.stand.spoor, adres, kies, opmerking);
   if (!r.ok) return { ok: false, fout: r.fout };
   if (!r.betaalUrl) {
     /* De order staat er wel, maar we weten niet waar hij moet betalen.

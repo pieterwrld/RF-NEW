@@ -155,10 +155,15 @@ export function apply(all: Product[], q: Query) {
     case "naam":
       sorted.sort((a, b) => a.name.localeCompare(b.name, "nl"));
       break;
+    case "voorraad":
+      /* Uitverkocht achteraan. Niet de standaard, want dan wijkt de
+         volgorde af van die van de winkel zelf. */
+      sorted.sort((a, b) => Number(b.inStock) - Number(a.inStock) || a.rang - b.rang);
+      break;
     default:
-      sorted.sort(
-        (a, b) => Number(b.inStock) - Number(a.inStock) || b.images.length - a.images.length
-      );
+      /* De volgorde van de winkel zelf: zoals WooCommerce hem geeft en
+         zoals de oude site hem toont. */
+      sorted.sort((a, b) => a.rang - b.rang);
   }
   return sorted;
 }

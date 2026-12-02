@@ -96,7 +96,8 @@ export default function FilterBar({
   }
 
   const sorts = [
-    { v: "", label: "Aanbevolen" },
+    { v: "", label: "Winkelvolgorde" },
+    { v: "voorraad", label: "Op voorraad eerst" },
     { v: "nieuw", label: "Nieuwste eerst" },
     { v: "prijs-op", label: "Prijs laag naar hoog" },
     { v: "prijs-af", label: "Prijs hoog naar laag" },

@@ -25,6 +25,14 @@ import { euro, stripBrand } from "@/lib/format";
 import content from "@/data/content.json";
 import { Check, Clock, Close, Lock, Minus, Plus, Retour, Shield, Truck } from "./icons";
 
+const BETAAL = [
+  { src: "/betaal/ideal.png", alt: "iDEAL" },
+  { src: "/betaal/bancontact.png", alt: "Bancontact" },
+  { src: "/betaal/applepay.png", alt: "Apple Pay" },
+  { src: "/betaal/mastercard.png", alt: "Mastercard" },
+  { src: "/betaal/visa.png", alt: "Visa" },
+];
+
 const GRATIS = content.shop.freeShipping;
 const VERZEND = content.shop.verzendNL;
 const VERZEND_EU = content.shop.verzendEU;
@@ -375,13 +383,11 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                     </li>
                   </ul>
 
-                  <ul className="mt-3 flex flex-wrap gap-1">
-                    {content.payments.map((p) => (
-                      <li
-                        key={p}
-                        className="rounded border border-line bg-white px-2 py-1 text-[10px] font-medium text-mute"
-                      >
-                        {p}
+                  <ul className="mt-3 flex flex-wrap items-center gap-1.5">
+                    {BETAAL.map((b) => (
+                      <li key={b.alt} className="grid h-7 w-11 place-items-center rounded border border-line bg-white px-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={b.src} alt={b.alt} title={b.alt} className="max-h-[16px] w-auto" />
                       </li>
                     ))}
                   </ul>
