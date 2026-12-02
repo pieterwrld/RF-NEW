@@ -62,3 +62,9 @@ export function wpUrl(url: string): string {
 export function betaalPagina(orderId: number, orderKey: string): string {
   return `${WP}/checkout/order-pay/${orderId}/?pay_for_order=true&key=${encodeURIComponent(orderKey)}`;
 }
+
+/* Parijs, niet Washington. De winkel draait bij Hostinger in Europa en
+   de klanten zitten hier; elke aanvraag die eerst de oceaan over moet
+   kost twee keer een paar honderd milliseconden. In vercel.json staat
+   cdg1 en in de projectinstellingen ook, zodat het ook geldt voor wat
+   daar los van wordt gebouwd. */
