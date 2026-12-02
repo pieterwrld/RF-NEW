@@ -1,3 +1,4 @@
+import { wpUrl } from "./wp";
 import contentRaw from "@/data/content.json";
 import { getCatalog, type Facets, type Img, type Product } from "./woo";
 
@@ -11,7 +12,7 @@ export type Usp = { icoon: string; titel: string; tekst: string };
  *  bij het label, ook als iemand later de voorraad omgooit. */
 export type Tegelje = { slug: string; label: string; img?: string };
 
-export const content = contentRaw as {
+const contentRuw = contentRaw as {
   shop: {
     name: string;
     tagline: string;
@@ -44,6 +45,21 @@ export const content = contentRaw as {
   reviews: { name: string; title: string; body: string; verified: boolean }[];
   lifestyle: string[];
 };
+
+/* De vaste inhoud draagt volledige adressen van foto's, ooit ingevoerd
+   toen WordPress nog op het hoofddomein stond. Na de verhuizing bestaan
+   die daar niet meer, dus zetten we ze hier om naar de host waar
+   WordPress echt draait. */
+function hostOm<T>(waarde: T): T {
+  if (typeof waarde === "string") return wpUrl(waarde) as T;
+  if (Array.isArray(waarde)) return waarde.map(hostOm) as T;
+  if (waarde && typeof waarde === "object") {
+    const uit: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(waarde)) uit[k] = hostOm(v);
+    return uit as T;
+  }
+  return waarde;
+}
 
 /* ------------------------------------------------------------ opzoeken */
 
@@ -330,3 +346,5 @@ export async function bannerVoor(slug: string): Promise<string> {
   const in_cat = slug ? products.filter((p) => p.cats.includes(slug)) : products;
   return bannerBeeld(products, slug, beelden, in_cat);
 }
+
+export const content = hostOm(contentRuw);
