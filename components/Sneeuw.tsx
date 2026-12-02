@@ -10,10 +10,11 @@ import { useEffect, useState } from "react";
    zijn eigen maat, snelheid en vertrek, want vallen ze allemaal in
    hetzelfde ritme dan ziet het er mechanisch uit.
 
-   Terughoudend gedoseerd. Het is een kledingwinkel, geen kerstkaart:
-   de vlokken zijn halftransparant en er zijn er net genoeg om het te
-   zien zonder dat je erdoorheen moet kijken. Op een telefoon minder,
-   want daar is het scherm kleiner en de accu kostbaarder.
+   Weinig. Het is een kledingwinkel, geen kerstkaart: twaalf vlokken op
+   een breed scherm en zes op een telefoon. Dat is net genoeg om te zien
+   dat het sneeuwt en weinig genoeg om er niet doorheen te hoeven
+   kijken. Ze vallen ook rustiger dan eerst, want een vlok die haast
+   heeft valt op.
 
    Het hele vlak staat op pointer-events: none, dus je klikt er dwars
    doorheen. Wie bewegende beelden heeft uitgezet krijgt helemaal niets.
@@ -38,10 +39,10 @@ function maak(n: number): Vlok[] {
     uit.push({
       links: Math.min(99, Math.max(0, strook * 100 + (Math.random() * 12 - 6))),
       maat: 12 + Math.random() * 18,
-      duur: 13 + Math.random() * 14,
+      duur: 16 + Math.random() * 16,
       wacht: -Math.random() * 25,
       zwaai: (Math.random() * 2 - 1) * (26 + Math.random() * 40),
-      dekking: 0.4 + Math.random() * 0.45,
+      dekking: 0.3 + Math.random() * 0.35,
       tol: 7 + Math.random() * 12,
     });
   }
@@ -94,7 +95,7 @@ export default function Sneeuw() {
        niet meer met wat er al stond. */
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const smal = window.matchMedia("(max-width: 767px)").matches;
-    setVlokken(maak(smal ? 16 : 30));
+    setVlokken(maak(smal ? 6 : 12));
   }, []);
 
   if (!vlokken.length) return null;
