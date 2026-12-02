@@ -25,8 +25,12 @@ import { discount, euro, stripBrand } from "@/lib/format";
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
+  /* Alleen de eerste paar vooraf bouwen. Elke pagina die hier bij komt is
+     tijdens de bouw een extra ronde langs de winkel, en die staat op
+     gedeelde hosting. De rest wordt bij het eerste bezoek gemaakt en
+     daarna net zo goed bewaard. */
   const { products } = await getCatalog();
-  return products.slice(0, 48).map((p) => ({ slug: p.slug }));
+  return products.slice(0, 12).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

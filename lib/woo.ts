@@ -235,10 +235,28 @@ async function grab(
   perPagina: number = PER_PAGE
 ): Promise<{ rijen: WooProduct[]; paginas: number; totaal: number }> {
   const url = `${BASE}/products?per_page=${perPagina}&page=${page}&_fields=${FIELDS}`;
-  const res = await fetch(url, {
-    next: { revalidate: TTL, tags: ["catalogus"] },
-    headers: { accept: "application/json" },
-  });
+
+  /* Hostinger knijpt af zodra er te veel verzoeken tegelijk binnenkomen,
+     en antwoordt dan met 503 of 429. Dat is geen storing maar een "niet
+     zo snel": even wachten en het lukt wel. Tijdens een bouw gebeurt dat
+     echt, want dan komen de catalogus, de sitemap en de productpagina's
+     vlak na elkaar langs.
+
+     Daarom hier drie pogingen met oplopende pauze. Zegt de server zelf
+     hoelang we moeten wachten, dan houden we dat aan. */
+  let res: Response | null = null;
+  for (let poging = 1; poging <= 3; poging++) {
+    res = await fetch(url, {
+      next: { revalidate: TTL, tags: ["catalogus"] },
+      headers: { accept: "application/json" },
+    });
+    if (res.status !== 503 && res.status !== 429) break;
+    if (poging === 3) break;
+    const zegt = Number(res.headers.get("retry-after"));
+    const wacht = Number.isFinite(zegt) && zegt > 0 ? Math.min(zegt * 1000, 8000) : poging * 1500;
+    await new Promise((r) => setTimeout(r, wacht));
+  }
+  if (!res) throw new Error(`geen antwoord op pagina ${page}`);
   if (!res.ok) throw new Error(`Store API gaf ${res.status} op pagina ${page}`);
 
   /* Eerst als tekst lezen en dan pas ontleden. Zo kunnen we het verschil
@@ -343,10 +361,13 @@ export const getCatalog = cache(async () => {
 
     const rest: WooProduct[][] = [];
     const nummers = Array.from({ length: Math.max(0, hoeveel - 1) }, (_, i) => i + 2);
-    const TEGELIJK = 3;
+    const TEGELIJK = 2;
     for (let i = 0; i < nummers.length; i += TEGELIJK) {
       const groep = await Promise.all(nummers.slice(i, i + TEGELIJK).map(metHerkansing));
       rest.push(...groep);
+      /* Even op adem laten komen. De winkel staat op gedeelde hosting en
+         bedient ondertussen gewoon klanten; die gaan voor. */
+      if (i + TEGELIJK < nummers.length) await new Promise((r) => setTimeout(r, 250));
     }
 
     const seen = new Map<number, Product>();
