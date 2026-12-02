@@ -102,6 +102,10 @@ export const haalZoneMethodes = (id: number) => haal<Methode[]>(`shipping/zones/
 export type Order = {
   id: number;
   number: string;
+  /** De sleutel die WooCommerce bij elke bestelling bewaart. Zonder die
+   *  sleutel kan niemand met alleen een nummer een bestelling van een
+   *  ander openen. */
+  order_key: string;
   status: string;
   total: string;
   currency: string;
@@ -118,3 +122,6 @@ export type Order = {
 /** De laatste bestellingen, om te zien of er een betaald binnenkomt. */
 export const haalOrders = (n = 10) =>
   haal<Order[]>(`orders?per_page=${n}&orderby=date&order=desc`);
+
+/** Eén bestelling, op nummer. Voor de bedankpagina. */
+export const haalOrder = (id: number) => haal<Order>(`orders/${id}`);
