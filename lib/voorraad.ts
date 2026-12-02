@@ -44,7 +44,12 @@ const MAX_PAGINAS = 40;
 
 /** Zo lang mag het ophalen duren. De route heeft zestig seconden, dus
  *  stoppen we er ruim voor en laten we de vorige lijst staan. */
-const DEADLINE = 45_000;
+const DEADLINE = 48_000;
+
+/** Hoe vaak we een pagina opnieuw proberen. Hostinger geeft er met enige
+ *  regelmaat een 503 op als er net veel tegelijk gebeurt; de catalogus
+ *  doet hetzelfde. Eén keer opgeven is zonde van de hele lijst. */
+const POGINGEN = 3;
 
 type Document = {
   /** Wanneer deze lijst is gemaakt. */
@@ -97,17 +102,28 @@ export async function voorraadLeeftijd(): Promise<number | null> {
 /* ------------------------------------------------------------- ophalen */
 
 async function haalPagina(pagina: number) {
-  const res = await fetch(
-    `${STORE_API}/products?type=variation&stock_status=instock` +
-      `&per_page=100&page=${pagina}&_fields=id`,
-    { cache: "no-store", headers: { accept: "application/json" } }
-  );
-  if (!res.ok) throw new Error(`pagina ${pagina} gaf ${res.status}`);
-  const rijen = (await res.json()) as { id: number }[];
-  return {
-    ids: Array.isArray(rijen) ? rijen.map((r) => r.id) : [],
-    paginas: Number(res.headers.get("x-wp-totalpages") ?? 1) || 1,
-  };
+  let laatste = "";
+  for (let poging = 1; poging <= POGINGEN; poging++) {
+    try {
+      const res = await fetch(
+        `${STORE_API}/products?type=variation&stock_status=instock` +
+          `&per_page=100&page=${pagina}&_fields=id`,
+        { cache: "no-store", headers: { accept: "application/json" } }
+      );
+      if (!res.ok) throw new Error(`gaf ${res.status}`);
+      const rijen = (await res.json()) as { id: number }[];
+      return {
+        ids: Array.isArray(rijen) ? rijen.map((r) => r.id) : [],
+        paginas: Number(res.headers.get("x-wp-totalpages") ?? 1) || 1,
+      };
+    } catch (e) {
+      laatste = e instanceof Error ? e.message : String(e);
+      if (poging < POGINGEN) {
+        await new Promise((r) => setTimeout(r, 400 * poging));
+      }
+    }
+  }
+  throw new Error(`pagina ${pagina} ${laatste}`);
 }
 
 export type Uitkomst = {
@@ -133,11 +149,11 @@ export async function haalEnBewaarVoorraad(): Promise<Uitkomst> {
     const rest: number[] = [];
     for (let p = 2; p <= paginas; p++) rest.push(p);
 
-    /* Vijf tegelijk. Meer maakt het niet sneller, want de server is de
-       rem, en minder haalt de deadline niet. */
-    for (let i = 0; i < rest.length; i += 5) {
+    /* Vier tegelijk. Meer maakt het niet sneller, want de server is de
+       rem, en het levert vooral meer 503'en op. */
+    for (let i = 0; i < rest.length; i += 4) {
       if (duur() > DEADLINE) throw new Error(`te lang onderweg (${duur()} ms)`);
-      const groep = await Promise.all(rest.slice(i, i + 5).map(haalPagina));
+      const groep = await Promise.all(rest.slice(i, i + 4).map(haalPagina));
       for (const g of groep) ids.push(...g.ids);
     }
 
