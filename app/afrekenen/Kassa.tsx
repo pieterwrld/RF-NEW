@@ -53,6 +53,8 @@ const LEEG: Adres = {
   phone: "",
 };
 
+type Tip = { adres: string; postcode: string; plaats: string; label: string };
+
 const LANDEN = [
   { code: "NL", naam: "Nederland" },
   { code: "BE", naam: "België" },
@@ -62,25 +64,33 @@ const LANDEN = [
 /* Hoe WooCommerce een betaalmethode noemt, en hoe wij hem noemen. Staat
    er een methode tussen die we niet kennen, dan tonen we gewoon de naam
    die WooCommerce zelf meegeeft. */
-const METHODES: Record<string, { naam: string; logo?: string; uitleg: string }> = {
+const METHODES: Record<
+  string,
+  { naam: string; logos: string[]; uitleg: string }
+> = {
   opuspro_ideal: {
     naam: "iDEAL",
-    logo: "/betaal/ideal.png",
+    logos: ["/betaal/ideal.png"],
     uitleg: "Je rondt de betaling af in de app van je eigen bank.",
   },
   opuspro_bancontact: {
     naam: "Bancontact",
-    logo: "/betaal/bancontact.png",
-    uitleg: "Je rondt de betaling af bij Bancontact.",
+    logos: ["/betaal/bancontact.png"],
+    uitleg: "Je rondt de betaling af in de app van Bancontact.",
   },
   opuspro_creditcard: {
     naam: "Creditcard",
-    logo: "/betaal/mastercard.png",
-    uitleg: "Visa en Mastercard, afgerond op de beveiligde pagina van de bank.",
+    logos: ["/betaal/mastercard.png", "/betaal/visa.png"],
+    uitleg: "Visa en Mastercard, afgerond op de beveiligde pagina van je kaartuitgever.",
+  },
+  opuspro_card: {
+    naam: "Creditcard",
+    logos: ["/betaal/mastercard.png", "/betaal/visa.png"],
+    uitleg: "Visa en Mastercard, afgerond op de beveiligde pagina van je kaartuitgever.",
   },
   opuspro_applepay: {
     naam: "Apple Pay",
-    logo: "/betaal/applepay.png",
+    logos: ["/betaal/applepay.png"],
     uitleg: "Betaal met Face ID of Touch ID.",
   },
 };
@@ -145,7 +155,8 @@ export default function Kassa() {
   const { lines, count } = useCart();
   const [stand, setStand] = useState<WagenStand | null>(null);
   const [adres, setAdres] = useState<Adres>(LEEG);
-  const [huisnr, setHuisnr] = useState("");
+  const [tips, setTips] = useState<Tip[]>([]);
+  const [tipsOpen, setTipsOpen] = useState(false);
   const [opzoeken, setOpzoeken] = useState(false);
   const [gevonden, setGevonden] = useState(false);
   const [methode, setMethode] = useState<string>("");
@@ -157,6 +168,7 @@ export default function Kassa() {
   const [codeFout, setCodeFout] = useState<string | null>(null);
   const berekend = useRef("");
   const gezocht = useRef("");
+  const zelfGekozen = useRef(false);
 
   /* De wagen van de browser overzetten naar die van WooCommerce. */
   useEffect(() => {
@@ -182,37 +194,54 @@ export default function Kassa() {
     if (!methode && stand?.betaalmethodes.length) setMethode(stand.betaalmethodes[0]);
   }, [stand, methode]);
 
-  /* Postcode plus huisnummer: straat en woonplaats erbij zoeken. */
+  /* Suggesties terwijl je de straat typt. Het Kadaster kent elk adres in
+     Nederland, dus zodra er genoeg staat om op te zoeken komen er een
+     paar echte adressen terug. Kies je er een, dan vullen postcode en
+     woonplaats zichzelf in.
+
+     Alleen Nederland. Voor België en Duitsland gebeurt er niets, en dat
+     merkt de bezoeker niet: hij typt het gewoon zelf. */
   useEffect(() => {
-    if (adres.country !== "NL") return;
-    const pc = adres.postcode.replace(/\s+/g, "").toUpperCase();
-    if (!/^\d{4}[A-Z]{2}$/.test(pc) || !/^\d{1,5}$/.test(huisnr)) {
-      setGevonden(false);
+    if (adres.country !== "NL") {
+      setTips([]);
       return;
     }
-    const sleutel = `${pc}|${huisnr}`;
-    if (gezocht.current === sleutel) return;
+    if (zelfGekozen.current) {
+      zelfGekozen.current = false;
+      return;
+    }
+    const vraag = adres.address_1.trim();
+    if (vraag.length < 4) {
+      setTips([]);
+      return;
+    }
+    if (gezocht.current === vraag) return;
     const t = setTimeout(async () => {
-      gezocht.current = sleutel;
+      gezocht.current = vraag;
       setOpzoeken(true);
       try {
-        const res = await fetch(`/api/adres?pc=${pc}&nr=${huisnr}`);
-        const d = (await res.json()) as { gevonden: boolean; straat?: string; plaats?: string };
-        if (d.gevonden && d.straat && d.plaats) {
-          setAdres((a) => ({ ...a, address_1: `${d.straat} ${huisnr}`, city: d.plaats as string }));
-          setVelden((f) => ({ ...f, address_1: undefined, city: undefined }));
-          setGevonden(true);
-        } else {
-          setGevonden(false);
-        }
+        const res = await fetch(`/api/adres?q=${encodeURIComponent(vraag)}`);
+        const d = (await res.json()) as { treffers: Tip[] };
+        setTips(d.treffers ?? []);
+        setTipsOpen((d.treffers ?? []).length > 0);
       } catch {
-        setGevonden(false);
+        setTips([]);
       } finally {
         setOpzoeken(false);
       }
-    }, 450);
+    }, 350);
     return () => clearTimeout(t);
-  }, [adres.postcode, adres.country, huisnr]);
+  }, [adres.address_1, adres.country]);
+
+  function kiesTip(t: Tip) {
+    zelfGekozen.current = true;
+    setAdres((a) => ({ ...a, address_1: t.adres, postcode: t.postcode, city: t.plaats }));
+    setVelden((f) => ({ ...f, address_1: undefined, postcode: undefined, city: undefined }));
+    setTips([]);
+    setTipsOpen(false);
+    setGevonden(true);
+    setFout(null);
+  }
 
   /* Zodra het adres compleet genoeg is: verzendkosten opvragen. Niet bij
      elke toetsaanslag, en niet twee keer voor hetzelfde adres. */
@@ -304,6 +333,75 @@ export default function Kassa() {
         <div className="min-w-0">
           <h1 className="display text-[clamp(1.5rem,4.5vw,2rem)]">Afrekenen</h1>
 
+          {/* Kortingscode meteen onder de titel. Iemand met een code uit
+              de nieuwsbrief zoekt hem bovenaan, niet achteraan tussen de
+              bedragen. WooCommerce rekent zelf na of hij geldig is, of
+              het minimumbedrag gehaald is en of hij op deze artikelen
+              mag; wij geven door wat hij zegt. */}
+          <div className="mt-4 rounded-xl border border-line p-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="kortingscode" className="text-[13px] font-medium">
+                Kortingscode
+              </label>
+              <div className="flex min-w-[240px] flex-1 gap-2">
+                <input
+                  id="kortingscode"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase());
+                    setCodeFout(null);
+                  }}
+                  placeholder="Heb je een code?"
+                  className="h-[42px] w-full min-w-0 rounded-lg border border-line bg-white px-3 text-[13px] uppercase outline-none transition placeholder:normal-case placeholder:text-mute-2 focus:border-bos"
+                />
+                <button
+                  type="button"
+                  disabled={bezig || !code.trim()}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await probeerCode(code);
+                      if (r.ok) {
+                        setStand(r.stand);
+                        setCode("");
+                        setCodeFout(null);
+                      } else setCodeFout(r.fout);
+                    })
+                  }
+                  className="h-[42px] shrink-0 rounded-lg bg-bos px-4 text-[13px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+                >
+                  Toepassen
+                </button>
+              </div>
+            </div>
+            {codeFout && <p className="mt-1.5 text-[12px] font-medium">{codeFout}</p>}
+            {(stand?.codes.length ?? 0) > 0 && (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {stand!.codes.map((c) => (
+                  <li
+                    key={c.code}
+                    className="flex items-center gap-1.5 rounded-full bg-surf-2 px-3 py-1 text-[12px] font-medium"
+                  >
+                    {c.code} · −{euro(c.bedrag)}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        start(async () => {
+                          const r = await verwijderCode(c.code);
+                          if (r.ok) setStand(r.stand);
+                          else setCodeFout(r.fout);
+                        })
+                      }
+                      aria-label={`Code ${c.code} verwijderen`}
+                      className="text-mute-2 hover:text-ink"
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3">
             <Veld
               label="Voornaam"
@@ -343,30 +441,81 @@ export default function Kassa() {
             />
           </div>
 
-          {/* Land als drie knoppen. Een uitklaplijst met drie regels kost
-              evenveel ruimte en twee handelingen meer. */}
-          <div className="mt-5">
+          {/* Land als uitklaplijst. Daaronder eerst de straat, want dat is
+              waar iemand aan denkt als hij zijn adres opschrijft, en het
+              Kadaster vult de rest zelf aan. */}
+          <label className="mt-5 block">
             <span className="mb-1 block text-[12px] font-medium text-mute">Land</span>
-            <div className="flex gap-1.5">
+            <select
+              value={adres.country}
+              onChange={(e) => {
+                zet("country", e.target.value);
+                gezocht.current = "";
+                setTips([]);
+              }}
+              className="h-[46px] w-full rounded-lg border border-line bg-white px-3.5 text-[14px] outline-none transition focus:border-bos"
+            >
               {LANDEN.map((l) => (
-                <button
-                  key={l.code}
-                  type="button"
-                  onClick={() => {
-                    zet("country", l.code);
-                    gezocht.current = "";
-                  }}
-                  aria-pressed={adres.country === l.code}
-                  className={`h-[40px] flex-1 rounded-lg border text-[13px] font-medium transition ${
-                    adres.country === l.code
-                      ? "border-bos bg-bos text-white"
-                      : "border-line hover:border-bos"
-                  }`}
-                >
+                <option key={l.code} value={l.code}>
                   {l.naam}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
+          </label>
+
+          {/* Straat en huisnummer, met suggesties uit het adressenregister
+              terwijl je typt. Kies je er een, dan staan postcode en
+              woonplaats er meteen bij. Een los huisnummerveld is dan
+              dubbelop. */}
+          <div className="relative mt-3">
+            <label className="block">
+              <span className="mb-1 flex items-baseline justify-between gap-2 text-[12px] font-medium text-mute">
+                <span>Straat en huisnummer</span>
+                {adres.country === "NL" && opzoeken && (
+                  <span className="text-[11px] text-bos">zoeken…</span>
+                )}
+                {gevonden && !opzoeken && <span className="text-[11px] text-bos">gevonden</span>}
+              </span>
+              <input
+                value={adres.address_1}
+                onChange={(e) => {
+                  zet("address_1", e.target.value);
+                  setGevonden(false);
+                }}
+                onFocus={() => tips.length && setTipsOpen(true)}
+                onBlur={() => setTimeout(() => setTipsOpen(false), 150)}
+                autoComplete="street-address"
+                placeholder="Bijvoorbeeld Kalverstraat 1"
+                aria-invalid={velden.address_1 ? true : undefined}
+                aria-expanded={tipsOpen}
+                className={`h-[46px] w-full rounded-lg border bg-white px-3.5 text-[14px] outline-none transition placeholder:text-mute-2 focus:border-bos ${
+                  velden.address_1 ? "border-bos bg-bos/[0.03]" : "border-line"
+                }`}
+              />
+            </label>
+            {velden.address_1 && (
+              <span className="mt-1 block text-[12px] font-medium">{velden.address_1}</span>
+            )}
+
+            {tipsOpen && tips.length > 0 && (
+              <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-line bg-white shadow-lg">
+                {tips.map((t, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => kiesTip(t)}
+                      className="block w-full px-3.5 py-2.5 text-left text-[13.5px] transition hover:bg-surf-2"
+                    >
+                      <span className="block font-medium">{t.adres}</span>
+                      <span className="block text-[12px] text-mute">
+                        {t.postcode} {t.plaats}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
@@ -377,31 +526,6 @@ export default function Kassa() {
               zet={zet}
               autoComplete="postal-code"
               fout={velden.postcode}
-              hint={adres.country === "NL" && opzoeken ? "zoeken…" : undefined}
-            />
-            {/* Het huisnummer staat los, want samen met de postcode haalt
-                het de straat en de woonplaats op. In het adres zelf komt
-                het er weer bij. */}
-            <label className="block min-w-0">
-              <span className="mb-1 block text-[12px] font-medium text-mute">Huisnummer</span>
-              <input
-                value={huisnr}
-                onChange={(e) => {
-                  setHuisnr(e.target.value.replace(/\D/g, ""));
-                  setFout(null);
-                }}
-                inputMode="numeric"
-                className="h-[46px] w-full rounded-lg border border-line bg-white px-3.5 text-[14px] outline-none transition focus:border-bos"
-              />
-            </label>
-            <Veld
-              label="Straat en huisnummer"
-              naam="address_1"
-              waarde={adres.address_1}
-              zet={zet}
-              autoComplete="street-address"
-              fout={velden.address_1}
-              hint={gevonden ? "gevonden" : undefined}
             />
             <Veld
               label="Woonplaats"
@@ -410,7 +534,6 @@ export default function Kassa() {
               zet={zet}
               autoComplete="address-level2"
               fout={velden.city}
-              hint={gevonden ? "gevonden" : undefined}
             />
             <Veld
               label="Toevoeging"
@@ -459,7 +582,7 @@ export default function Kassa() {
           )}
 
           {/* ---------------------------------------------- betaalwijze */}
-          <h2 className="mt-7 text-[14px] font-bold tracking-tight">Betaalwijze</h2>
+          <h2 className="mt-7 text-[14px] font-bold tracking-tight">Betaalmethode</h2>
           <div className="mt-2.5 space-y-2">
             {(stand?.betaalmethodes ?? []).map((m) => {
               const k = METHODES[m];
@@ -481,14 +604,14 @@ export default function Kassa() {
                     {aan && <Check className="h-3 w-3 stroke-white" />}
                   </span>
                   <span className="flex-1">{k?.naam ?? m}</span>
-                  {k?.logo && (
+                  {(k?.logos ?? []).map((l) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={k.logo} alt="" aria-hidden className="h-6 w-auto" />
-                  )}
+                    <img key={l} src={l} alt="" aria-hidden className="h-6 w-auto" />
+                  ))}
                 </button>
               );
             })}
-            {!stand && <p className="text-[13px] text-mute">Betaalwijzen ophalen…</p>}
+            {!stand && <p className="text-[13px] text-mute">Betaalmethodes ophalen…</p>}
           </div>
           {gekozenMethode && <p className="mt-2 text-[12px] text-mute">{gekozenMethode.uitleg}</p>}
         </div>
@@ -533,23 +656,7 @@ export default function Kassa() {
                 </div>
                 {stand.codes.map((c) => (
                   <div key={c.code} className="flex justify-between">
-                    <dt className="flex items-center gap-1.5 text-mute">
-                      Code {c.code}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          start(async () => {
-                            const r = await verwijderCode(c.code);
-                            if (r.ok) setStand(r.stand);
-                            else setCodeFout(r.fout);
-                          })
-                        }
-                        aria-label={`Code ${c.code} verwijderen`}
-                        className="text-mute-2 underline hover:text-ink"
-                      >
-                        weg
-                      </button>
-                    </dt>
+                    <dt className="text-mute">Code {c.code}</dt>
                     <dd className="tnum">−{euro(c.bedrag)}</dd>
                   </div>
                 ))}
@@ -574,43 +681,6 @@ export default function Kassa() {
                 ))}
               </ul>
             ) : null}
-
-            {/* Kortingscode. WooCommerce rekent hem na, wij tonen wat hij
-                zegt: of hij geldig is, of het minimumbedrag gehaald is, of
-                hij op deze artikelen mag. */}
-            <div className="mt-4 border-t border-line pt-3.5">
-              <label className="block text-[12px] font-medium text-mute">Kortingscode</label>
-              <div className="mt-1.5 flex gap-2">
-                <input
-                  value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value.toUpperCase());
-                    setCodeFout(null);
-                  }}
-                  placeholder="Heb je een code?"
-                  aria-label="Kortingscode"
-                  className="h-[42px] w-full min-w-0 rounded-lg border border-line bg-white px-3 text-[13px] uppercase outline-none transition placeholder:normal-case placeholder:text-mute-2 focus:border-bos"
-                />
-                <button
-                  type="button"
-                  disabled={bezig || !code.trim()}
-                  onClick={() =>
-                    start(async () => {
-                      const r = await probeerCode(code);
-                      if (r.ok) {
-                        setStand(r.stand);
-                        setCode("");
-                        setCodeFout(null);
-                      } else setCodeFout(r.fout);
-                    })
-                  }
-                  className="h-[42px] shrink-0 rounded-lg border border-line px-4 text-[13px] font-semibold transition hover:border-bos disabled:text-mute-2"
-                >
-                  Toepassen
-                </button>
-              </div>
-              {codeFout && <p className="mt-1.5 text-[12px] font-medium">{codeFout}</p>}
-            </div>
 
             {fout && <p className="mt-3 text-[13px] font-medium">{fout}</p>}
 
