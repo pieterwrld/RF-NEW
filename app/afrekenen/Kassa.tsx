@@ -718,7 +718,7 @@ export default function Kassa() {
             >
               <span className="block">{knopTekst}</span>
               {knopRegel && (
-                <span className="mt-[5px] block text-[9px] tracking-[0.08em] opacity-80">
+                <span className="mt-[5px] block whitespace-nowrap text-[9px] tracking-[0.08em] opacity-80">
                   {knopRegel}
                 </span>
               )}
@@ -777,7 +777,7 @@ export default function Kassa() {
             >
               <span className="block">{knopTekst}</span>
               {knopRegel && (
-                <span className="mt-[4px] block text-[8.5px] tracking-[0.06em] opacity-80">
+                <span className="mt-[4px] block whitespace-nowrap text-[8.5px] tracking-[0.06em] opacity-80">
                   {knopRegel}
                 </span>
               )}
