@@ -12,8 +12,17 @@
    WordPress wijst moet dus op datzelfde moment mee. Dat kan niet half.
    ========================================================================== */
 
-/** De host waar WordPress draait, zonder schema. */
-export const WP_HOST = (process.env.WP_HOST || "ryanfashionshop.com").replace(/^https?:\/\//, "");
+/** De host waar WordPress draait, zonder schema.
+ *
+ *  Twee namen, met opzet. `WP_HOST` is voor de server. Code die in de
+ *  browser belandt krijgt alleen variabelen te zien die met
+ *  NEXT_PUBLIC_ beginnen; zonder die tweede zou een paar foto-adressen
+ *  in het menu terugvallen op het oude domein. */
+export const WP_HOST = (
+  process.env.NEXT_PUBLIC_WP_HOST ||
+  process.env.WP_HOST ||
+  "ryanfashionshop.com"
+).replace(/^https?:\/\//, "");
 
 /** De volledige basis van WordPress. */
 export const WP = `https://${WP_HOST}`;

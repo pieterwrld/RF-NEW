@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { isIngelogd } from "@/lib/beheer-auth";
+import { WP_HOST } from "@/lib/wp";
 import {
   haalGateways,
   haalLeveringen,
@@ -115,6 +116,16 @@ export default async function Koppeling() {
           niets. Klopt er iets niet, dan pas je dat in WordPress aan en ververs je deze pagina.
         </p>
       </div>
+
+      <Kaart
+        titel="Waar de site leest"
+        uitleg="De host waar WordPress draait. Alles wat de site toont komt hiervandaan."
+      >
+        <p className="text-[14px] font-medium">{WP_HOST}</p>
+        <p className="mt-1 text-[12px] text-mute">
+          Omzetten gaat via de omgevingsvariabele WP_HOST in Vercel, niet via de code.
+        </p>
+      </Kaart>
 
       {/* ------------------------------------------------------ webhooks */}
       <Kaart

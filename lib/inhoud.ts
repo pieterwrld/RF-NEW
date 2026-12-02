@@ -1,4 +1,5 @@
 import "server-only";
+import { wpUrl } from "./wp";
 import { cache } from "react";
 import { list, put } from "@vercel/blob";
 import zaad from "@/data/content.json";
@@ -101,9 +102,26 @@ function voegSamen(basis: Zaad, boven: Beheerd | null): Zaad & Beheerd {
   return uit as Zaad & Beheerd;
 }
 
+/* In de inhoud staan volledige adressen van foto's, ooit ingevoerd toen
+   WordPress nog op het hoofddomein stond: hero-slides, de foto bij Over
+   ons, de categoriebeelden. Zodra dat domein van ons is, bestaan die
+   adressen daar niet meer. Ze hier bij het inlezen omzetten scheelt het
+   nalopen van elk veld in het beheerpaneel, en het werkt ook voor wat er
+   later nog wordt ingevoerd. */
+function hostOm<T>(waarde: T): T {
+  if (typeof waarde === "string") return wpUrl(waarde) as T;
+  if (Array.isArray(waarde)) return waarde.map(hostOm) as T;
+  if (waarde && typeof waarde === "object") {
+    const uit: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(waarde)) uit[k] = hostOm(v);
+    return uit as T;
+  }
+  return waarde;
+}
+
 /** De inhoud zoals de site hem gebruikt. Eén keer per render-pass. */
 export const getInhoud = cache(async (): Promise<Zaad & Beheerd> => {
-  return voegSamen(basis, await leesBlob());
+  return hostOm(voegSamen(basis, await leesBlob()));
 });
 
 /** Alleen het beheerde deel, voor de formulieren in het paneel. */

@@ -1,5 +1,7 @@
 "use client";
 
+import { UPLOADS } from "@/lib/wp";
+
 /* ==========================================================================
    Inhoud van het geopende headerpaneel.
 
@@ -25,7 +27,7 @@ export type NavInfo = {
 };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const MEDIA = "https://ryanfashionshop.com/wp-content/uploads/";
+const MEDIA = UPLOADS;
 
 type Treffer = { s: string; n: string; b: string; i: string; p: number };
 

@@ -147,6 +147,11 @@ function strip(html?: string) {
 /** WordPress maakt zelf al kleinere versies. Daar pakken we de kleinste uit
  *  die breed genoeg is voor een kaart, zodat we geen foto van 1200 pixels
  *  laden in een vakje van 400. */
+/* Elke foto die uit WooCommerce komt draagt nog het adres van het
+   hoofddomein, want zo staat WordPress ingesteld. Zodra dat domein van
+   ons is, zou elke foto als omweg via onze server gaan. Dat werkt wel
+   (we vangen /wp-content op) maar het is traag en het kost bandbreedte,
+   dus we zetten ze meteen om naar de host waar WordPress echt draait. */
 function cardSrc(img: WooImage, want = 500) {
   const options: [number, string][] = [];
   for (const part of (img.srcset ?? "").split(",")) {
@@ -155,7 +160,7 @@ function cardSrc(img: WooImage, want = 500) {
   }
   options.sort((a, b) => a[0] - b[0]);
   const hit = options.find(([w]) => w >= want);
-  return hit?.[1] ?? options.at(-1)?.[1] ?? img.src ?? "";
+  return wpUrl(hit?.[1] ?? options.at(-1)?.[1] ?? img.src ?? "");
 }
 
 function toCents(v?: string) {
@@ -210,7 +215,7 @@ function shape(p: WooProduct, rang: number): Product | null {
     price,
     regular,
     images: raw.slice(0, 8).map((im) => ({
-      s: im.src ?? "",
+      s: wpUrl(im.src ?? ""),
       c: cardSrc(im),
     })),
     sizes,
