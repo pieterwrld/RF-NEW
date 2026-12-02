@@ -1,4 +1,4 @@
-import { STORE_API } from "./wp";
+import { STORE_API, wpUrl } from "./wp";
 import "server-only";
 import { cache } from "react";
 import type { Product } from "./woo";
@@ -43,7 +43,7 @@ export const getCatImages = cache(async (): Promise<Map<string, string>> => {
     const rijen: WooCat[] = await res.json();
     const uit = new Map<string, string>();
     for (const c of rijen) {
-      const src = pick(c.image, 700);
+      const src = wpUrl(pick(c.image, 700));
       if (src) uit.set(c.slug, src);
     }
     return uit;
