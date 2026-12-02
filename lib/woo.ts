@@ -415,8 +415,20 @@ export const getCatalog = cache(async () => {
       console.error("[catalogus]", err.message);
       throw err;
     }
-    // De winkel is echt niet bereikbaar. De preview draait door op een
-    // handvol artikelen, zodat er nooit een lege pagina staat.
+
+    /* De winkel is niet bereikbaar.
+       Op een live winkel is terugvallen op de noodset van vijftig
+       artikelen het verkeerde antwoord: dan vervangen we achthonderd
+       artikelen door vijftig en ziet een klant een halflege winkel.
+       Beter is hier stoppen, want dan houdt Next de vorige, volledige
+       versie in de lucht totdat de winkel weer antwoordt.
+       De noodset is er nog voor een omgeving waar nog nooit een
+       catalogus is opgehaald; dan is vijftig artikelen beter dan een
+       foutpagina. */
+    if (process.env.NODE_ENV === "production" && process.env.WP_HOST) {
+      console.error("[catalogus] winkel onbereikbaar, vorige versie blijft staan:", err);
+      throw err;
+    }
     console.error("[catalogus] terugval op noodset:", err);
     return build(SPARE.map((r, i) => unpack(r, i)));
   }
