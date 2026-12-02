@@ -1,6 +1,7 @@
+import { UPLOADS } from "@/lib/wp";
 import { getCatalog } from "@/lib/catalog";
 
-const PREFIX = "https://ryanfashionshop.com/wp-content/uploads/";
+const PREFIX = UPLOADS;
 
 /** De zoekindex apart serveren in plaats van hem bij elke paginalading mee
  *  te sturen. Hij wordt pas opgehaald zodra iemand het zoekveld opent, en

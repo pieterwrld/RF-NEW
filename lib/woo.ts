@@ -1,4 +1,5 @@
 import "server-only";
+import { STORE_API, WP, wpUrl } from "./wp";
 import { cache } from "react";
 
 /* ==========================================================================
@@ -14,8 +15,8 @@ import { cache } from "react";
    door op een kleine meegeleverde set.
    ========================================================================== */
 
-const BASE = "https://ryanfashionshop.com/wp-json/wc/store/v1";
-const MEDIA_HOST = "https://ryanfashionshop.com";
+const BASE = STORE_API;
+const MEDIA_HOST = WP;
 /* Hoeveel pagina's we maximaal ophalen. Dit is een noodrem, geen
    instelling: hoeveel pagina's er echt zijn vraagt de code aan
    WooCommerce zelf. Stond hier eerst een vaste 8, en toen de winkel over

@@ -1,4 +1,5 @@
 import "server-only";
+import { STORE_API } from "./wp";
 
 /* ==========================================================================
    De kassa.
@@ -28,7 +29,7 @@ import "server-only";
    Deze laag praat alleen; wat er met de uitkomst gebeurt staat elders.
    ========================================================================== */
 
-const BASIS = "https://ryanfashionshop.com/wp-json/wc/store/v1";
+const BASIS = STORE_API;
 
 export type Regel = { variatieId: number | null; productId: number; aantal: number };
 

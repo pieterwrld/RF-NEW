@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { betaalPagina } from "@/lib/wp";
 import {
   bestel,
   bouwWagen,
@@ -131,21 +132,25 @@ export async function plaatsBestelling(
 
   const r = await bestel(vers.stand.spoor, adres, kies, opmerking);
   if (!r.ok) return { ok: false, fout: r.fout };
+  /* Het vangnet. Komt er geen betaallink terug, dan sturen we de klant
+     naar de eigen betaalpagina van WooCommerce voor deze bestelling.
+     Die werkt altijd, want dat is de weg die de winkel al jaren gebruikt.
+     Hij ziet er anders uit, maar hij heeft zijn bestelling al ingevuld en
+     dan is betalen belangrijker dan mooi.
+
+     Dit is met opzet geen foutmelding. Een klant die hier strandt heeft
+     het hele formulier al doorlopen; die mag je niet kwijtraken aan iets
+     wat hij zelf niet kan oplossen. */
+  const betaalUrl = r.betaalUrl || betaalPagina(r.orderId, r.orderKey);
   if (!r.betaalUrl) {
-    /* De order staat er wel, maar we weten niet waar hij moet betalen.
-       Dan is doorsturen naar de kassa van de winkel beter dan hem hier
-       laten staan met een bestelling die in de lucht hangt. */
-    return {
-      ok: false,
-      fout:
-        "De bestelling is aangemaakt maar we konden je niet doorsturen naar iDEAL. " +
-        `Neem contact op en noem bestelnummer ${r.orderId}.`,
-    };
+    console.warn(
+      `[kassa] geen betaallink van de gateway voor bestelling ${r.orderId}; doorgestuurd naar de betaalpagina van WooCommerce`
+    );
   }
 
   /* De wagen is weg zodra de order bestaat; laat de koek niet rondslingeren. */
   const pot = await cookies();
   pot.delete(KOEK);
 
-  return { ok: true, betaalUrl: r.betaalUrl, orderId: r.orderId };
+  return { ok: true, betaalUrl, orderId: r.orderId };
 }

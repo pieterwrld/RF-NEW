@@ -1,3 +1,4 @@
+import { STORE_API } from "./wp";
 import "server-only";
 import { cache } from "react";
 import type { Product } from "./woo";
@@ -13,7 +14,7 @@ import type { Product } from "./woo";
    dat automatisch voorrang.
    ========================================================================== */
 
-const BASE = "https://ryanfashionshop.com/wp-json/wc/store/v1";
+const BASE = STORE_API;
 const TTL = 3600;
 
 type WooCatImage = { src?: string; srcset?: string } | null;
