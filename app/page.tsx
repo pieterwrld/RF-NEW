@@ -211,7 +211,7 @@ export default async function Home() {
               Vandaag besteld, morgen in huis
             </h2>
             <p className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-relaxed text-white/70">
-              Bestel voor 17:00 op werkdagen. Verzending {"€"}9,99 met tracking en veertien
+              Bestel voor 17:00 op werkdagen. Gratis verzending vanaf {"€"}250 en veertien
               dagen om je te bedenken.
             </p>
             <Link

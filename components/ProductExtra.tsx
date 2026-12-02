@@ -199,7 +199,7 @@ export const VRAGEN = [
   },
   {
     v: "Wat kost verzending",
-    a: "Binnen Nederland 9,99 euro met PostNL, inclusief tracking. Naar België en Duitsland 14,99 euro. Je ziet het exacte bedrag in de kassa zodra je je adres hebt ingevuld.",
+    a: "Binnen Nederland 9,99 euro, naar België en Duitsland 14,99 euro. Vanaf 250 euro is de verzending gratis naar Nederland en België. In je winkelwagen zie je hoeveel er nog bij moet voor die grens.",
   },
   {
     v: "Kan ik ruilen of retourneren",

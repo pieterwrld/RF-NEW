@@ -137,12 +137,27 @@ function naarCent(waarde: string | undefined, eenheid: number): number {
   return eenheid === 2 ? n : Math.round((n / 10 ** eenheid) * 100);
 }
 
+/** WooCommerce zet HTML-tekens in de namen van verzendopties: "Gratis
+ *  verzending &#8211; PostNL" bijvoorbeeld. Die moeten eruit, anders
+ *  staat die code letterlijk op het scherm. */
+function leesbaar(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
 function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
   const e = w.totals?.currency_minor_unit ?? 2;
   return {
     spoor,
     regels: (w.items ?? []).map((i) => ({
-      naam: i.name,
+      naam: leesbaar(i.name),
       aantal: i.quantity,
       prijs: naarCent(i.prices?.price, i.prices?.currency_minor_unit ?? e) * i.quantity,
       maat: (i.variation ?? []).map((v) => v.value).join(", "),
@@ -155,7 +170,7 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
     totaal: naarCent(w.totals?.total_price, e),
     verzendopties: (w.shipping_rates?.[0]?.shipping_rates ?? []).map((r) => ({
       id: r.rate_id,
-      naam: r.name,
+      naam: leesbaar(r.name),
       prijs: naarCent(r.price, e),
       gekozen: r.selected,
     })),

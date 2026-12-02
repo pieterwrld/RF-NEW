@@ -210,7 +210,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     body: (
                       <ul className="space-y-1.5">
                         <li>Voor 17:00 uur besteld op werkdagen is de volgende werkdag in huis.</li>
-                        <li>Verzending {"€"}9,99 binnen Nederland, met tracking.</li>
+                        <li>Gratis verzending vanaf {"€"}250, daaronder {"€"}9,99 in Nederland.</li>
                         <li>Je ontvangt een track en trace zodra het pakket onderweg is.</li>
                       </ul>
                     ),

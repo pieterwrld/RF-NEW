@@ -7,9 +7,9 @@ export const metadata = {
 };
 
 const TARIEVEN = [
-  { land: "Nederland", prijs: "€ 9,99", tijd: "Doorgaans de volgende werkdag" },
-  { land: "België", prijs: "€ 14,99", tijd: "Doorgaans binnen 1 tot 3 werkdagen" },
-  { land: "Duitsland", prijs: "€ 14,99", tijd: "Doorgaans binnen 2 tot 5 werkdagen" },
+  { land: "Nederland", prijs: "€ 9,99", gratis: "Vanaf € 250 gratis", tijd: "Doorgaans de volgende werkdag" },
+  { land: "België", prijs: "€ 14,99", gratis: "Vanaf € 250 gratis", tijd: "Doorgaans binnen 1 tot 3 werkdagen" },
+  { land: "Duitsland", prijs: "€ 14,99", gratis: "—", tijd: "Doorgaans binnen 2 tot 5 werkdagen" },
 ];
 
 export default function Verzending() {
@@ -28,6 +28,7 @@ export default function Verzending() {
                 <tr className="border-b border-line bg-surf-2 text-left">
                   <th className="px-4 py-3 font-semibold text-ink">Bezorgland</th>
                   <th className="px-4 py-3 font-semibold text-ink">Kosten</th>
+                  <th className="px-4 py-3 font-semibold text-ink">Gratis vanaf</th>
                   <th className="hidden px-4 py-3 font-semibold text-ink sm:table-cell">Levertijd</th>
                 </tr>
               </thead>
@@ -36,6 +37,7 @@ export default function Verzending() {
                   <tr key={t.land} className="border-b border-line last:border-0">
                     <td className="px-4 py-3 font-medium text-ink">{t.land}</td>
                     <td className="tnum px-4 py-3">{t.prijs}</td>
+                    <td className="px-4 py-3">{t.gratis}</td>
                     <td className="hidden px-4 py-3 sm:table-cell">{t.tijd}</td>
                   </tr>
                 ))}
@@ -43,8 +45,12 @@ export default function Verzending() {
             </table>
           </div>
           <p>
+            Bestel je voor € 250 of meer, dan verzenden wij gratis naar Nederland en België. Naar
+            Duitsland geldt dat niet; daar blijft het € 14,99.
+          </p>
+          <p>
             Het bedrag dat je betaalt zie je in de kassa, zodra je je postcode en woonplaats hebt
-            ingevuld. Daar staat ook of je een andere bezorgoptie kunt kiezen.
+            ingevuld. In je winkelwagen zie je ook hoeveel er nog bij moet voor de gratis grens.
           </p>
         </Blok>
 

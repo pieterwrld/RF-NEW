@@ -145,8 +145,8 @@ export default async function Koppeling() {
                   </p>
                   {lev.length === 0 ? (
                     <p className="mt-2 text-[12px] text-mute">
-                      Nog geen aflevering vastgelegd. Dat kan kloppen als er sinds het aanmaken
-                      niets is gewijzigd.
+                      Geen afleverlog. WooCommerce legt die alleen vast als dat in WordPress
+                      aan staat, dus dit zegt niets over of de webhook aankomt.
                     </p>
                   ) : (
                     <>

@@ -39,7 +39,7 @@ const GROEPEN: { kop: string; vragen: { q: string; a: string }[] }[] = [
       },
       {
         q: "Wat kost de verzending?",
-        a: "Binnen Nederland € 9,99, naar België en Duitsland € 14,99. Het exacte bedrag zie je in de kassa zodra je je postcode en woonplaats hebt ingevuld.",
+        a: "Binnen Nederland € 9,99, naar België en Duitsland € 14,99. Vanaf € 250 is de verzending gratis naar Nederland en België. Het exacte bedrag zie je in de kassa zodra je je postcode en woonplaats hebt ingevuld.",
       },
       {
         q: "Kan ik mijn pakket volgen?",
