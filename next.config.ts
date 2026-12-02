@@ -94,6 +94,11 @@ const config: NextConfig = {
       /* Alles onder /wp-admin en /my-account hoort bij WordPress zelf en
          verhuist mee naar het subdomein. */
       {
+        source: "/wp-admin",
+        destination: `https://${WP_HOST}/wp-admin/`,
+        permanent: false,
+      },
+      {
         source: "/wp-admin/:pad*",
         destination: `https://${WP_HOST}/wp-admin/:pad*`,
         permanent: false,
