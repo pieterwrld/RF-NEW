@@ -21,10 +21,11 @@ import { haalEnBewaarVoorraad, VOORRAAD_TAG } from "@/lib/voorraad";
    ========================================================================== */
 
 export const dynamic = "force-dynamic";
-/* Zestig seconden is wat een functie bij Vercel op elk pakket mag duren.
-   Het ophalen zelf stopt na vijfenveertig, dus er is lucht om het antwoord
-   nog netjes terug te geven. */
-export const maxDuration = 60;
+/* Vijf minuten. Met zestig seconden ging het niet: veertien pagina's van
+   vier seconden, met een herkansing hier en daar, kwamen uit op zevenen-
+   vijftig seconden en liepen precies tegen de grens. Het ophalen zelf
+   stopt na vier minuten, dus er blijft lucht om nog netjes te antwoorden. */
+export const maxDuration = 300;
 
 function gelijk(a: string, b: string): boolean {
   const x = Buffer.from(a);

@@ -42,9 +42,14 @@ export const VOORRAAD_TAG = "voorraad";
  *  er om niet eindeloos door te gaan als de server iets geks antwoordt. */
 const MAX_PAGINAS = 40;
 
-/** Zo lang mag het ophalen duren. De route heeft zestig seconden, dus
- *  stoppen we er ruim voor en laten we de vorige lijst staan. */
-const DEADLINE = 48_000;
+/** Zo lang mag het ophalen duren. De route krijgt vijf minuten; we
+ *  stoppen er ruim voor en laten dan de vorige lijst staan.
+ *
+ *  Met zestig seconden ging dit niet: één echte poging kwam uit op 57
+ *  seconden en liep daar precies tegenaan. WordPress doet ongeveer vier
+ *  seconden per verzoek en soms een 503 ertussendoor, en veertien
+ *  pagina's met herkansingen passen daar niet in. */
+const DEADLINE = 240_000;
 
 /** Hoe vaak we een pagina opnieuw proberen. Hostinger geeft er met enige
  *  regelmaat een 503 op als er net veel tegelijk gebeurt; de catalogus
