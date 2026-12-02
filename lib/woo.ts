@@ -1,6 +1,7 @@
 import "server-only";
 import { STORE_API, WP, wpUrl } from "./wp";
 import { leesbaar } from "./tekst";
+import { leesVoorraadIds } from "./voorraad";
 import { cache } from "react";
 
 /* ==========================================================================
@@ -243,44 +244,18 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
   };
 }
 
-/* ====================================================== voorraad per maat
+/* ======================================================= voorraad per maat
 
-   Een artikel staat als "op voorraad" in de catalogus zodra er nog één
-   maat te krijgen is. Welke maat dat is staat daar niet bij; dat zit op
-   de varianten, en die zijn er ruim vierduizend.
+   Welke maten er nog liggen komt uit lib/voorraad.ts: een lijst met de
+   nummers van alle varianten die op voorraad zijn, bewaard in Vercel Blob
+   en bijgewerkt door /api/voorraad. Hier lezen we hem alleen.
 
-   Ze allemaal ophalen zou veertig verzoeken kosten. Dat hoeft niet: we
-   vragen alleen de varianten die op voorraad liggen, en alleen hun
-   nummer. Dat zijn er dertienhonderd, in veertien kleine antwoorden van
-   een paar kilobyte. Daarna weten we van elke maat of hij te bestellen
-   is, want het nummer van de variant staat al in de catalogus.
+   Dat is met opzet zo. Die lijst rechtstreeks bij WooCommerce ophalen kost
+   ongeveer een halve minuut, en samen met de catalogus (vierenveertig
+   seconden) komt dat ruim boven de minuut die Vercel een pagina geeft om
+   te bouwen. De hele winkel weigerde daardoor te bouwen.
 
-   Komt die lijst niet binnen, dan geven we niets terug en tonen we alle
-   maten. Een artikel dat leeg lijkt terwijl er voorraad is, is erger dan
-   een maat te veel. */
-
-async function haalVoorraadPerMaat(): Promise<Set<number> | null> {
-  const uit = new Set<number>();
-  try {
-    for (let pagina = 1; pagina <= 25; pagina++) {
-      const res = await fetch(
-        `${BASE}/products?type=variation&stock_status=instock&per_page=100&page=${pagina}&_fields=id`,
-        { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
-      );
-      if (!res.ok) throw new Error(`Store API gaf ${res.status} op varianten ${pagina}`);
-      const rijen = (await res.json()) as { id: number }[];
-      if (!Array.isArray(rijen) || !rijen.length) break;
-      for (const r of rijen) uit.add(r.id);
-      const paginas = Number(res.headers.get("x-wp-totalpages") ?? 0);
-      if (pagina >= paginas) break;
-      await new Promise((r) => setTimeout(r, 120));
-    }
-    return uit.size ? uit : null;
-  } catch (e) {
-    console.warn("[catalogus] voorraad per maat niet opgehaald, alle maten blijven staan:", e);
-    return null;
-  }
-}
+   Komt er niets terug, dan tonen we alle maten. */
 
 /* -------------------------------------------------------------- ophalen */
 
@@ -396,8 +371,8 @@ export const getCatalog = cache(async () => {
   try {
     /* Eerst één pagina, want die vertelt hoeveel er zijn en hoeveel
        artikelen de winkel in totaal heeft. */
-    /* De voorraad per maat ernaast ophalen, niet erachteraan. */
-    const [eerste, voorraad] = await Promise.all([grab(1), haalVoorraadPerMaat()]);
+    /* De bewaarde voorraadlijst ernaast ophalen, niet erachteraan. */
+    const [eerste, voorraad] = await Promise.all([grab(1), leesVoorraadIds()]);
     const hoeveel = Math.min(eerste.paginas, MAX_PAGINAS);
 
     /* Een pagina is bijna een megabyte. Haal je er acht tegelijk op, dan

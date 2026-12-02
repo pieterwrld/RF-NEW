@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { haalEnBewaarVoorraad, voorraadLeeftijd, VOORRAAD_TAG } from "@/lib/voorraad";
 
 /* ==========================================================================
    Verversen op commando.
@@ -34,6 +35,10 @@ import { NextResponse } from "next/server";
    ========================================================================== */
 
 export const dynamic = "force-dynamic";
+/* De voorraadlijst bijwerken duurt ongeveer een halve minuut en gebeurt
+   hieronder na het antwoord. Zestig seconden is wat een functie bij Vercel
+   op elk pakket mag duren. */
+export const maxDuration = 60;
 
 function gelijk(a: string, b: string): boolean {
   const x = Buffer.from(a);
@@ -54,8 +59,32 @@ function magWebhook(handtekening: string, lijf: string, geheim: string): boolean
   return gelijk(handtekening, eigen);
 }
 
+/** Hoe vaak we de voorraadlijst hoogstens opnieuw ophalen. Wie twintig
+ *  producten achter elkaar bijwerkt, stuurt twintig webhooks; dan hoeft
+ *  die halve minuut niet twintig keer. */
+const RUST = 2 * 60 * 1000;
+
 function ververs() {
   revalidateTag("catalogus");
+
+  /* En daarna, als de webhook al antwoord heeft gehad, de lijst met maten
+     die op voorraad liggen. Die kan niet in de pagina zelf worden
+     opgehaald; lib/voorraad.ts legt uit waarom. */
+  after(async () => {
+    try {
+      const leeftijd = await voorraadLeeftijd();
+      if (leeftijd !== null && leeftijd < RUST) return;
+      const uit = await haalEnBewaarVoorraad();
+      if (uit.ok) {
+        revalidateTag(VOORRAAD_TAG);
+        revalidateTag("catalogus");
+        console.log(`[ververs] voorraad per maat bijgewerkt: ${uit.aantal} varianten in ${uit.duur} ms`);
+      }
+    } catch (e) {
+      console.warn("[ververs] voorraad per maat niet bijgewerkt:", e);
+    }
+  });
+
   return NextResponse.json({
     ok: true,
     ververst: "catalogus",
