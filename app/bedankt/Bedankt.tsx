@@ -30,17 +30,15 @@ import { Check, Clock, Retour, Support, Truck } from "@/components/icons";
      krijgt bericht per mail.
    ========================================================================== */
 
-const WP = "https://wp.ryanfashionshop.com";
 const TUSSENPOOS = 3000;
 const MAX = 5 * 60 * 1000;
 
 type Stand = {
-  order_id: number;
-  order_number: string;
+  nummer: string;
   status: string;
-  paid: boolean;
-  total: string | number;
-  currency: string;
+  betaald: boolean;
+  totaal: string | number | null;
+  munt: string;
 };
 
 type Fase = "wachten" | "betaald" | "mislukt" | "duurt-lang" | "onvindbaar";
@@ -73,14 +71,16 @@ export default function Bedankt({
     async function kijk(): Promise<void> {
       if (gestopt.current) return;
       try {
-        /* Rechtstreeks vanuit de browser naar WordPress. De sleutel komt
-           zo niet langs onze server en staat dus ook nergens in een log. */
+        /* Via ons eigen adres. Rechtstreeks naar WordPress gaat mis: de
+           CDN die ervoor staat bewaart het antwoord zonder CORS-kop en
+           varieert niet op Origin, dus de browser weigert het de ene keer
+           wel en de andere keer niet. Nagemeten op de live site. */
         const res = await fetch(
-          `${WP}/wp-json/opuspro/v1/order/${encodeURIComponent(bestelling)}?key=${encodeURIComponent(sleutel)}`,
+          `/api/bestelstand?bestelling=${encodeURIComponent(bestelling)}&sleutel=${encodeURIComponent(sleutel)}`,
           { headers: { accept: "application/json" }, cache: "no-store" }
         );
 
-        if (res.status === 403 || res.status === 404) {
+        if (res.status === 404 || res.status === 400) {
           gestopt.current = true;
           setFase("onvindbaar");
           return;
@@ -88,7 +88,7 @@ export default function Bedankt({
         if (res.ok) {
           const d = (await res.json()) as Stand;
           setStand(d);
-          if (d.paid) {
+          if (d.betaald) {
             gestopt.current = true;
             setFase("betaald");
             return;
@@ -119,8 +119,8 @@ export default function Bedankt({
     };
   }, [bestelling, sleutel]);
 
-  const nummer = stand?.order_number || bestelling;
-  const totaal = stand ? bedrag(stand.total, stand.currency) : "";
+  const nummer = stand?.nummer || bestelling;
+  const totaal = stand?.totaal != null ? bedrag(stand.totaal, stand.munt) : "";
 
   /* -------------------------------------------------------- onvindbaar */
   if (fase === "onvindbaar") {
