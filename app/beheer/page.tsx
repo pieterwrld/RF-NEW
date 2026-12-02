@@ -24,6 +24,12 @@ const KAARTEN = [
     uitleg: "Bepaal zelf welke artikelen vooraan staan binnen een categorie.",
   },
   {
+    href: "/beheer/koppeling",
+    titel: "Koppeling",
+    uitleg:
+      "Wat er in WooCommerce aan staat: de webhook, de betaalmethodes, de verzendtarieven en de laatste bestellingen.",
+  },
+  {
     href: "/beheer/wachtlijst",
     titel: "Wachtlijst",
     uitleg:
