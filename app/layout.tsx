@@ -53,11 +53,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getCatalog(),
   ]);
 
-  // Drie artikelen voor de winkelwagen: op voorraad, met maten, en met een
-  // prijs die bij een aanvulling past in plaats van bij een tweede hoofdstuk.
+  /* De voorraadkast waar de winkelwagen zijn suggesties uit haalt.
+     Welke drie er uiteindelijk verschijnen bepaalt de wagen zelf, want
+     dat hangt af van wat erin ligt: bij schoenen past een trui, bij een
+     jas passen schoenen. Hier leveren we alleen een ruime keuze aan:
+     op voorraad, met maten, en in een prijsklasse die bij een aanvulling
+     past en niet bij een tweede hoofdaankoop.
+
+     Bestsellers eerst, want van die artikelen weten we dat ze het doen. */
   const suggesties = products
-    .filter((p) => p.inStock && p.sizes.length > 0 && p.price <= 12000)
-    .slice(0, 6)
+    .filter((p) => p.inStock && p.sizes.length > 0 && p.price <= 15000 && p.images[0])
+    .sort((a, b) => {
+      const ba = a.cats.includes("bestsellers") ? 0 : 1;
+      const bb = b.cats.includes("bestsellers") ? 0 : 1;
+      return ba - bb || a.rang - b.rang;
+    })
+    .slice(0, 60)
     .map(toCard);
 
   return (

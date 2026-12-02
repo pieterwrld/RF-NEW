@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { discount, euro, stripBrand } from "@/lib/format";
 import type { CardData } from "@/lib/catalog";
@@ -20,6 +20,14 @@ export default function ProductCard({
 }) {
   const [bad, setBad] = useState(false);
   const [over, setOver] = useState(false);
+  /* Op een scherm zonder muis bestaat zweven niet: de eerste tik telt
+     dan als "muis erboven" en pas de tweede als klik. Daardoor moest je
+     twee keer tikken voordat je bij het artikel was. Het maatvlak
+     verschijnt daarom alleen waar er echt een muis is. */
+  const [muis, setMuis] = useState(false);
+  useEffect(() => {
+    setMuis(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }, []);
   const { add } = useCart();
   const off = discount(p.regular, p.price);
   const second = p.images[1]?.c;
@@ -28,7 +36,7 @@ export default function ProductCard({
   return (
     <article
       className="group relative flex flex-col"
-      onMouseEnter={() => setOver(true)}
+      onMouseEnter={() => muis && setOver(true)}
       onMouseLeave={() => setOver(false)}
     >
       <Link
@@ -92,7 +100,7 @@ export default function ProductCard({
 
         {/* Maten verschijnen over de foto zodra je er met de muis op komt.
             Je maat kiezen is meteen toevoegen. */}
-        {!compact && p.inStock && p.sizes.length > 0 && (
+        {!compact && muis && p.inStock && p.sizes.length > 0 && (
           <AnimatePresence>
             {over && (
               <motion.div

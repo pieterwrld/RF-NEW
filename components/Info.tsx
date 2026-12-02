@@ -18,9 +18,12 @@ export function InfoKop({
   titel: string;
   lead?: string;
 }) {
+  /* De sitebalk staat vast bovenaan en neemt geen ruimte in de pagina
+     in. Zonder deze marge schuift de kop eronder en lees je de titel
+     niet. */
   return (
-    <header className="border-b border-line bg-surf-2">
-      <div className="wrap py-10 sm:py-14">
+    <header className="border-b border-line bg-surf-2 pt-[var(--kop-h)]">
+      <div className="wrap py-8 sm:py-12">
         <nav className="micro flex items-center gap-1.5 text-mute">
           <Link href="/" className="hover:text-ink">
             Home
@@ -28,7 +31,7 @@ export function InfoKop({
           <span aria-hidden>/</span>
           <span className="text-ink">{kruimel}</span>
         </nav>
-        <h1 className="display mt-3 text-[clamp(1.9rem,6vw,3.2rem)] leading-[0.95]">{titel}</h1>
+        <h1 className="display mt-3 text-[clamp(1.9rem,6vw,3.2rem)] leading-[1.02]">{titel}</h1>
         {lead && (
           <p className="mt-4 max-w-[62ch] text-[15px] leading-relaxed text-mute">{lead}</p>
         )}

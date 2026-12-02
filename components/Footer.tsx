@@ -11,6 +11,7 @@
 
 import Link from "next/link";
 import Logo from "./Logo";
+import FooterMenu from "./FooterMenu";
 import { Clock, Instagram, Lock, Retour, Shield, Support, Tiktok, Truck } from "./icons";
 
 const SOCIAL = {
@@ -25,19 +26,18 @@ const BELOFTES = [
   { icoon: Lock, titel: "Veilig betalen", sub: "iDEAL, via je eigen bank" },
 ];
 
-const HULP: [string, string][] = [
-  ["Verzending en levering", "/verzending"],
-  ["Retourneren", "/retourneren"],
-  ["Maattabel", "/maattabel"],
-  ["Veelgestelde vragen", "/veelgestelde-vragen"],
+const HULP = [
+  { naam: "Verzending en levering", naar: "/verzending" },
+  { naam: "Retourneren", naar: "/retourneren" },
+  { naam: "Veelgestelde vragen", naar: "/veelgestelde-vragen" },
+  { naam: "Contact", naar: "/contact" },
 ];
 
-const OVER: [string, string][] = [
-  ["Over Ryanfashion", "/over"],
-  ["Alle merken", "/merken"],
-  ["Beoordelingen", "/beoordelingen"],
-  ["Algemene voorwaarden", "/voorwaarden"],
-  ["Privacy", "/privacy"],
+const OVER = [
+  { naam: "Over Ryanfashion", naar: "/over" },
+  { naam: "Alle merken", naar: "/merken" },
+  { naam: "Algemene voorwaarden", naar: "/voorwaarden" },
+  { naam: "Privacy", naar: "/privacy" },
 ];
 
 /* De logo's van de betaalmethodes waar de winkel echt mee werkt. Eerder
@@ -159,53 +159,6 @@ export default function Footer({ cats }: { cats: { slug: string; name: string }[
           </div>
 
           <div>
-            <p className="micro mb-4 text-white/40">Shop</p>
-            <ul className="space-y-2">
-              {cats.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/collectie?cat=${c.slug}`}
-                    className="text-[14px] text-white/80 hover:text-white"
-                  >
-                    <span className="ul-draw">{c.name}</span>
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/collectie" className="text-[14px] text-white/80 hover:text-white">
-                  <span className="ul-draw">Alle artikelen</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="micro mb-4 text-white/40">Hulp</p>
-            <ul className="space-y-2 text-[14px] text-white/80">
-              {HULP.map(([naam, pad]) => (
-                <li key={pad}>
-                  <Link href={pad} className="hover:text-white">
-                    {naam}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="micro mb-4 text-white/40">Ryanfashion</p>
-            <ul className="space-y-2 text-[14px] text-white/80">
-              {OVER.map(([naam, pad]) => (
-                <li key={pad}>
-                  <Link href={pad} className="hover:text-white">
-                    {naam}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
             <p className="micro mb-4 text-white/40">Contact</p>
             <a
               href="mailto:support@ryanfashionshop.com"
@@ -220,6 +173,24 @@ export default function Footer({ cats }: { cats: { slug: string; name: string }[
             </p>
           </div>
         </div>
+
+        {/* ------------------------------------------------------- menu
+            Drie koppen met een plus ernaast in plaats van drie kolommen
+            met kleine lettertjes. Dat leest beter en scheelt op een
+            telefoon een halve meter scrollen. */}
+        <FooterMenu
+          groepen={[
+            {
+              kop: "Shop",
+              links: [
+                ...cats.map((c) => ({ naam: c.name, naar: `/collectie?cat=${c.slug}` })),
+                { naam: "Alle artikelen", naar: "/collectie" },
+              ],
+            },
+            { kop: "Hulp", links: HULP },
+            { kop: "Ryanfashion", links: OVER },
+          ]}
+        />
 
         {/* --------------------------------------------------- betaalmethodes */}
         <ul className="flex flex-wrap items-center gap-2 border-t border-white/12 py-8">

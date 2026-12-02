@@ -30,9 +30,9 @@ export default async function NietGevonden() {
   const cats = await navCats(6).catch(() => []);
 
   return (
-    <div className="wrap py-14 sm:py-20">
+    <div className="wrap pt-[calc(var(--kop-h)+2rem)] pb-14 sm:pb-20">
       <p className="micro text-mute">Pagina niet gevonden</p>
-      <h1 className="display mt-3 max-w-[18ch] text-[clamp(2rem,7vw,3.6rem)] leading-[0.92]">
+      <h1 className="display mt-3 max-w-[18ch] text-[clamp(2rem,7vw,3.6rem)] leading-[1.0]">
         Deze pagina is er niet meer
       </h1>
       <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-mute">

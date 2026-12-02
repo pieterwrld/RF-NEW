@@ -133,7 +133,7 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
       </div>
 
       {/* ------------------------------------------------------------ tekst */}
-      <div className="relative z-10 flex flex-col justify-end px-[var(--gut)] pb-12 pt-[calc(var(--kop-h)+2rem)] lg:order-1 lg:col-start-1 lg:justify-center lg:py-16 lg:pl-[var(--gut)] lg:pr-10">
+      <div className="relative z-10 flex flex-col justify-end px-[var(--gut)] pb-12 pt-[calc(var(--kop-h)+2rem)] lg:order-1 lg:col-start-1 lg:justify-center lg:pb-16 lg:pl-[var(--gut)] lg:pr-10 lg:pt-[calc(var(--kop-h)+2rem)]">
         <div className="w-full max-w-[640px] lg:ml-auto">
           {/* Bewust zonder AnimatePresence: die wacht eerst tot het oude
               weg is, en dan staat er een halve seconde niets. Door de key

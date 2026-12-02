@@ -83,12 +83,12 @@ export function TrustpilotBalk({
       href="https://www.trustpilot.com/review/ryanfashionshop.com"
       target="_blank"
       rel="noreferrer noopener"
-      /* Altijd op één regel. Dit stond op flex-wrap, en dan viel op een
-         telefoon "4,9/5 op Trustpilot" onder de zin eronder. Nu breekt er
-         niets meer: het aantal klanten komt er pas bij als er plek voor is,
-         en mocht het alsnog te krap worden dan kort de laatste zin af met
-         een beletselteken in plaats van naar de volgende regel te gaan. */
-      className="flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-xl bg-surf-2 px-3 py-2.5 text-[12px] transition hover:bg-zand sm:gap-x-2.5 sm:px-3.5 sm:text-[13px]"
+      /* Altijd op één regel, en niet breder dan nodig. Als flex liep de
+         beige balk over de volle breedte door terwijl er maar een paar
+         woorden in staan; met inline-flex en w-fit stopt hij waar de
+         tekst stopt. Breekt er toch iets af op een smal scherm, dan kort
+         de laatste zin af in plaats van naar de volgende regel te gaan. */
+      className="inline-flex w-fit max-w-full min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden whitespace-nowrap rounded-xl bg-surf-2 px-3 py-2 text-[12px] transition hover:bg-zand sm:gap-x-2.5 sm:px-3.5 sm:text-[12.5px]"
     >
       <span className="flex shrink-0 gap-[2px]">
         {[0, 1, 2, 3, 4].map((n) => (
@@ -101,8 +101,7 @@ export function TrustpilotBalk({
         {rating.toString().replace(".", ",")}/5
       </span>
       <span className="min-w-0 truncate text-mute">
-        op Trustpilot
-        <span className="hidden sm:inline"> · {customers} klanten</span>
+        op Trustpilot · {customers} klanten
       </span>
     </a>
   );

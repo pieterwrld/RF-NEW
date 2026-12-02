@@ -39,11 +39,11 @@ export default async function Over() {
   return (
     <>
       {/* ------------------------------------------------------------- kop */}
-      <header className="border-b border-line">
-        <div className="wrap grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
+      <header className="border-b border-line pt-[var(--kop-h)]">
+        <div className="wrap grid gap-8 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
           <div>
             <p className="micro text-mute">Over Ryanfashion</p>
-            <h1 className="display mt-3 text-[clamp(2rem,6.5vw,3.6rem)] leading-[0.92]">
+            <h1 className="display mt-3 text-[clamp(2rem,6.5vw,3.6rem)] leading-[1.0]">
               Merkkleding uit eigen voorraad
             </h1>
             <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-mute">

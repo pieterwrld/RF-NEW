@@ -109,10 +109,44 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
   const togo = GRATIS - total;
   const pct = grens ? Math.min(100, (total / GRATIS) * 100) : 0;
 
-  // Suggesties die nog niet in de wagen liggen
+  /* Wat we erbij laten zien.
+     Niet nog meer van hetzelfde. Wie schoenen in zijn wagen heeft, heeft
+     niets aan een tweede paar schoenen: dan moet er een trui of een jas
+     naast. Daarom kijken we eerst naar welke hoek van de winkel er al in
+     de wagen ligt, en zoeken we vooral in de andere hoeken.
+
+     Dezelfde volgorde die de winkel aanlevert blijft gelden, en die zet
+     de bestsellers vooraan. Zo krijg je iets aanvullends waarvan we ook
+     weten dat het verkoopt, in plaats van steeds hetzelfde artikel. */
   const extra = useMemo(() => {
     const erin = new Set(lines.map((l) => l.id));
-    return suggesties.filter((s) => !erin.has(s.id)).slice(0, 3);
+    const vrij = suggesties.filter((s) => !erin.has(s.id));
+    if (!lines.length) return vrij.slice(0, 3);
+
+    /* De hoek waar een artikel in valt. Een jas en een trui zitten in
+       dezelfde hoek; schoenen zitten in een andere. */
+    const hoekVan = (cats: string[] = []) => {
+      const c = cats.join(" ");
+      if (/schoen|sneaker|loafer|laars|slipper|sandal/.test(c)) return "schoenen";
+      if (/tas|accessoir|sieraad|horloge|muts|sjaal|pet|riem|zonnebril|parfum/.test(c))
+        return "accessoires";
+      if (/jas|winterjas|tussenjas|bodywarmer/.test(c)) return "jassen";
+      if (/broek|jean|short|zwembroek/.test(c)) return "broeken";
+      return "kleding";
+    };
+
+    /* Welke hoeken liggen er al? De wagen kent de categorieën van een
+       regel niet, dus zoeken we het artikel erbij in de voorraadkast;
+       lukt dat niet, dan raden we het aan de naam. */
+    const opId = new Map(suggesties.map((s) => [s.id, s.cats]));
+    const bezet = new Set(
+      lines.map((l) => hoekVan(opId.get(l.id) ?? [l.name.toLowerCase()]))
+    );
+
+    const anders = vrij.filter((s) => !bezet.has(hoekVan(s.cats)));
+    /* Eerst wat er niet in de wagen ligt, en als dat op is de rest. Een
+       lege rij is slechter dan een minder scherpe suggestie. */
+    return [...anders, ...vrij.filter((s) => bezet.has(hoekVan(s.cats)))].slice(0, 3);
   }, [suggesties, lines]);
 
   return (

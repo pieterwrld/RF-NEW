@@ -242,6 +242,7 @@ export type CardData = Pick<
   | "sizes"
   | "maatIds"
   | "inStock"
+  | "cats"
 >;
 
 export function toCard(p: Product): CardData {
@@ -256,6 +257,7 @@ export function toCard(p: Product): CardData {
     sizes: p.sizes.slice(0, 8),
     maatIds: p.maatIds,
     inStock: p.inStock,
+    cats: p.cats,
   };
 }
 
