@@ -17,6 +17,31 @@ const config: NextConfig = {
   },
   eslint: { ignoreDuringBuilds: true },
 
+  async headers() {
+    return [
+      {
+        source: "/:pad*",
+        headers: [
+          /* Niemand mag de winkel in een onzichtbaar venster op zijn
+             eigen site zetten en de klant op onze knoppen laten klikken. */
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          /* Een bestand is wat de kop zegt dat het is, en de browser mag
+             er niet zelf iets anders van maken. */
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          /* Een andere site krijgt wel te zien dat iemand van ons kwam,
+             maar niet op welke productpagina hij was. */
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          /* De winkel heeft geen camera, microfoon of locatie nodig. Dan
+             vraagt hij er ook niet om. */
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+          },
+        ],
+      },
+    ];
+  },
+
   async rewrites() {
     return [
       /* Zodra het hoofddomein naar ons wijst, bestaat
