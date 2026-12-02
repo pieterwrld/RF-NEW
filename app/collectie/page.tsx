@@ -4,6 +4,7 @@ import FilterBar from "@/components/FilterBar";
 import ProductCard from "@/components/ProductCard";
 import GridIn from "@/components/GridIn";
 import { Arrow } from "@/components/icons";
+import { getBeheerd } from "@/lib/inhoud";
 import {
   apply,
   bannerVoor,
@@ -32,8 +33,13 @@ export default async function Collectie({ searchParams }: { searchParams: Promis
   const max = asOne(sp.max);
   const n = Math.min(Number(asOne(sp.n)) || 48, 240);
 
+  /* De eigen volgorde uit het beheerpaneel, voor deze categorie. */
+  const beheerd = await getBeheerd();
+  const vooraan = cat ? (beheerd.volgorde ?? {})[cat] : undefined;
+
   const list = apply(products, {
     cat: cat || undefined,
+    vooraan,
     brand: brand.length ? brand : undefined,
     size: size.length ? size : undefined,
     max: max ? Number(max) * 100 : undefined,

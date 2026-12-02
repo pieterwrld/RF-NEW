@@ -123,6 +123,9 @@ export type Query = {
   max?: number;
   sort?: string;
   q?: string;
+  /** Productslugs die in de gewone volgorde vooraan moeten staan, uit het
+   *  beheerpaneel. In deze volgorde, de rest erachter. */
+  vooraan?: string[];
 };
 
 export function apply(all: Product[], q: Query) {
@@ -180,6 +183,22 @@ export function apply(all: Product[], q: Query) {
       /* De volgorde van de winkel zelf: zoals WooCommerce hem geeft en
          zoals de oude site hem toont. */
       sorted.sort((a, b) => a.rang - b.rang);
+
+      /* En daar bovenop de eigen volgorde uit het beheerpaneel. Alleen
+         bij de gewone volgorde: kiest de bezoeker zelf op prijs of op
+         nieuwste, dan is dat wat hij wil zien en niet wat wij vooraan
+         hadden gezet. */
+      if (q.vooraan?.length) {
+        const plek = new Map(q.vooraan.map((slug, i) => [slug, i]));
+        sorted.sort((a, b) => {
+          const pa = plek.get(a.slug);
+          const pb = plek.get(b.slug);
+          if (pa !== undefined && pb !== undefined) return pa - pb;
+          if (pa !== undefined) return -1;
+          if (pb !== undefined) return 1;
+          return 0;
+        });
+      }
   }
   return sorted;
 }

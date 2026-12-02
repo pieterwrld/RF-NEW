@@ -1,5 +1,6 @@
 import "server-only";
 import { STORE_API, WP, wpUrl } from "./wp";
+import { leesbaar } from "./tekst";
 import { cache } from "react";
 
 /* ==========================================================================
@@ -208,10 +209,10 @@ function shape(p: WooProduct, rang: number): Product | null {
     id: p.id,
     rang,
     slug: p.slug,
-    name: p.name,
-    brand: p.brands?.[0]?.name ?? "",
+    name: leesbaar(p.name),
+    brand: leesbaar(p.brands?.[0]?.name ?? ""),
     cats: (p.categories ?? []).map((c) => c.slug),
-    catNames: (p.categories ?? []).map((c) => c.name),
+    catNames: (p.categories ?? []).map((c) => leesbaar(c.name)),
     price,
     regular,
     images: raw.slice(0, 8).map((im) => ({

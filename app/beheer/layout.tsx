@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { isIngelogd } from "@/lib/beheer-auth";
 import { uitloggen } from "./acties";
+import Zijbalk from "@/components/beheer/Zijbalk";
 
 export const metadata = { title: "Beheer", robots: { index: false, follow: false } };
 
@@ -14,37 +15,17 @@ export const metadata = { title: "Beheer", robots: { index: false, follow: false
    routegroep te zetten; dan kan deze regel weg.
    ========================================================================== */
 
-const MENU = [
-  { href: "/beheer", label: "Overzicht" },
-  { href: "/beheer/teksten", label: "Teksten" },
-  { href: "/beheer/maattabellen", label: "Maattabellen" },
-  { href: "/beheer/volgorde", label: "Volgorde" },
-];
-
 export default async function BeheerLayout({ children }: { children: React.ReactNode }) {
   const ingelogd = await isIngelogd();
 
   return (
-    <div className="beheer-root min-h-screen bg-surf-2">
+    <div className="beheer-root min-h-screen bg-surf">
       {ingelogd && (
-        <header className="sticky top-0 z-20 border-b border-line bg-surf">
-          <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3.5">
+        <header className="sticky top-0 z-20 border-b border-line bg-surf/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-5 py-3">
             <Link href="/beheer" className="text-[15px] font-bold tracking-tight">
               Ryanfashion <span className="font-normal text-mute">beheer</span>
             </Link>
-
-            <nav className="flex flex-wrap gap-x-4 gap-y-1">
-              {MENU.map((m) => (
-                <Link
-                  key={m.href}
-                  href={m.href}
-                  className="text-[13.5px] text-mute transition hover:text-ink"
-                >
-                  {m.label}
-                </Link>
-              ))}
-            </nav>
-
             <div className="ml-auto flex items-center gap-3">
               <Link
                 href="/"
@@ -66,7 +47,16 @@ export default async function BeheerLayout({ children }: { children: React.React
         </header>
       )}
 
-      <main className="mx-auto max-w-[1100px] px-5 py-8">{children}</main>
+      {ingelogd ? (
+        <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-7 lg:grid-cols-[230px_1fr] lg:gap-10">
+          <aside className="lg:sticky lg:top-[72px] lg:self-start">
+            <Zijbalk />
+          </aside>
+          <main className="min-w-0">{children}</main>
+        </div>
+      ) : (
+        <main className="mx-auto max-w-[1100px] px-5 py-8">{children}</main>
+      )}
     </div>
   );
 }

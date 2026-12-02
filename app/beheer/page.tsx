@@ -2,45 +2,26 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isIngelogd } from "@/lib/beheer-auth";
 import { getBeheerd } from "@/lib/inhoud";
+import { getCatalog } from "@/lib/catalog";
+import { getWachtlijst } from "@/lib/wachtlijst";
+import { GROEPEN } from "@/components/beheer/menu";
 import { WP } from "@/lib/wp";
 import { versCatalogus } from "./acties";
 
 export const dynamic = "force-dynamic";
 
-const KAARTEN = [
-  {
-    href: "/beheer/teksten",
-    titel: "Teksten",
-    uitleg: "Sectiekoppen, de hero-slides, het verhaal over de winkel en de servicepunten.",
-  },
-  {
-    href: "/beheer/maattabellen",
-    titel: "Maattabellen",
-    uitleg:
-      "Eén tabel per categorie, met de mogelijkheid om er voor een los artikel van af te wijken.",
-  },
-  {
-    href: "/beheer/volgorde",
-    titel: "Volgorde",
-    uitleg: "Bepaal zelf welke artikelen vooraan staan binnen een categorie.",
-  },
-  {
-    href: "/beheer/koppeling",
-    titel: "Koppeling",
-    uitleg:
-      "Wat er in WooCommerce aan staat: de webhook, de betaalmethodes, de verzendtarieven en de laatste bestellingen.",
-  },
-  {
-    href: "/beheer/wachtlijst",
-    titel: "Wachtlijst",
-    uitleg:
-      "Wie gemaild wil worden zodra een uitverkochte maat terug is, gegroepeerd per artikel.",
-  },
-];
-
 export default async function BeheerStart() {
   if (!(await isIngelogd())) redirect("/beheer/inloggen");
-  const beheerd = await getBeheerd();
+
+  const [beheerd, { products, facets }, wachtlijst] = await Promise.all([
+    getBeheerd(),
+    getCatalog(),
+    getWachtlijst().catch(() => []),
+  ]);
+
+  const opVoorraad = products.filter((p) => p.inStock).length;
+  const afgeprijsd = products.filter((p) => p.regular > p.price).length;
+  const geordend = Object.keys(beheerd.volgorde ?? {}).length;
 
   const bijgewerkt = beheerd.bijgewerkt
     ? new Date(beheerd.bijgewerkt).toLocaleString("nl-NL", {
@@ -48,6 +29,17 @@ export default async function BeheerStart() {
         timeStyle: "short",
       })
     : null;
+
+  /* De cijfers waar je 's ochtends naar kijkt. Ze komen rechtstreeks uit
+     de winkel, dus ze kloppen met wat een bezoeker ziet. */
+  const CIJFERS: [string, string, string][] = [
+    [String(products.length), "artikelen in de winkel", ""],
+    [String(opVoorraad), "op voorraad", `${products.length - opVoorraad} uitverkocht`],
+    [String(afgeprijsd), "in de sale", ""],
+    [String(facets.brands.length), "merken", `${facets.cats.length} afdelingen`],
+    [String(wachtlijst.length), "op de wachtlijst", wachtlijst.length ? "wacht op bericht" : ""],
+    [String(geordend), "afdelingen geordend", "de rest op winkelvolgorde"],
+  ];
 
   return (
     <div>
@@ -58,22 +50,41 @@ export default async function BeheerStart() {
         alleen getoond, nooit overschreven.
       </p>
 
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {CIJFERS.map(([getal, wat, bij]) => (
+          <li key={wat} className="rounded-xl border border-line p-4">
+            <span className="display-500 block text-[24px] leading-none">{getal}</span>
+            <span className="mt-1.5 block text-[12.5px] leading-snug">{wat}</span>
+            {bij && <span className="mt-0.5 block text-[11.5px] text-mute">{bij}</span>}
+          </li>
+        ))}
+      </ul>
+
       <p className="mt-3 text-[13px] text-mute">
         {bijgewerkt ? `Laatst opgeslagen op ${bijgewerkt}.` : "Er is nog niets aangepast."}
       </p>
 
-      <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {KAARTEN.map((k) => (
-          <Link
-            key={k.href}
-            href={k.href}
-            className="group rounded-xl border border-line bg-surf p-5 transition hover:border-bos/40"
-          >
-            <p className="text-[15px] font-bold tracking-tight group-hover:text-bos">{k.titel}</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-mute">{k.uitleg}</p>
-          </Link>
-        ))}
-      </div>
+      {GROEPEN.map((g) => (
+        <section key={g.kop} className="mt-7">
+          <h2 className="text-[15px] font-bold tracking-tight">{g.kop}</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items
+              .filter((k) => k.href !== "/beheer")
+              .map((k) => (
+                <Link
+                  key={k.href}
+                  href={k.href}
+                  className="group rounded-xl border border-line p-5 transition hover:border-bos/40"
+                >
+                  <p className="text-[15px] font-bold tracking-tight group-hover:text-bos">
+                    {k.label}
+                  </p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-mute">{k.uitleg}</p>
+                </Link>
+              ))}
+          </div>
+        </section>
+      ))}
 
       {/* Vers ophalen. De catalogus wordt elk uur vanzelf opnieuw
           opgehaald; deze knop is voor als je net een prijs hebt aangepast

@@ -1,5 +1,6 @@
 import "server-only";
 import { STORE_API, wpUrl } from "./wp";
+import { leesbaar } from "./tekst";
 
 /* ==========================================================================
    De kassa.
@@ -136,21 +137,6 @@ function naarCent(waarde: string | undefined, eenheid: number): number {
   const n = Number(waarde ?? 0);
   if (!Number.isFinite(n)) return 0;
   return eenheid === 2 ? n : Math.round((n / 10 ** eenheid) * 100);
-}
-
-/** WooCommerce zet HTML-tekens in de namen van verzendopties: "Gratis
- *  verzending &#8211; PostNL" bijvoorbeeld. Die moeten eruit, anders
- *  staat die code letterlijk op het scherm. */
-function leesbaar(s: string): string {
-  return s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .trim();
 }
 
 function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
