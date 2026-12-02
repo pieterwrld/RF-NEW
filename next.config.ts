@@ -29,6 +29,34 @@ const config: NextConfig = {
          bereikbaar, ook als een koppeling nog het oude adres gebruikt. */
       { source: "/wp-content/:pad*", destination: `https://${WP_HOST}/wp-content/:pad*` },
       { source: "/wp-json/:pad*", destination: `https://${WP_HOST}/wp-json/:pad*` },
+      { source: "/wp-includes/:pad*", destination: `https://${WP_HOST}/wp-includes/:pad*` },
+
+      /* Hier zou het stilletjes misgaan als we het vergaten. Een
+         betaalprovider meldt de uitkomst van een betaling terug aan
+         WooCommerce op een vast adres dat bij hem staat opgeslagen, en
+         dat adres is het hoofddomein. Wijst dat straks naar ons, dan komt
+         die melding bij ons binnen in plaats van bij WordPress en blijft
+         een betaalde bestelling op "in afwachting" staan.
+
+         WooCommerce gebruikt daarvoor /wc-api/..., /?wc-api=... en
+         /?rest_route=.... Alle drie gaan door naar WordPress. Hetzelfde
+         geldt voor de terugmeldingen van MyParcel en Klaviyo. */
+      { source: "/wc-api/:pad*", destination: `https://${WP_HOST}/wc-api/:pad*` },
+      {
+        source: "/",
+        has: [{ type: "query", key: "wc-api" }],
+        destination: `https://${WP_HOST}/`,
+      },
+      {
+        source: "/",
+        has: [{ type: "query", key: "rest_route" }],
+        destination: `https://${WP_HOST}/`,
+      },
+      {
+        source: "/:pad*",
+        has: [{ type: "query", key: "wc-ajax" }],
+        destination: `https://${WP_HOST}/:pad*`,
+      },
     ];
   },
 

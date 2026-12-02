@@ -1,129 +1,157 @@
-# Draaiboek: van WordPress naar de headless frontend
+# Draaiboek: ryanfashionshop.com naar de nieuwe site
 
-Dit is het stappenplan om `ryanfashionshop.com` naar Vercel te verhuizen
-zonder dat de winkel een minuut uit de lucht gaat. Lees het een keer helemaal
-door voordat je aan stap 1 begint.
+Lees dit een keer helemaal door voordat je begint. De winkel verkoopt
+elke dag, dus de volgorde is belangrijker dan de snelheid.
 
-## Wat er nu staat
+## Waar we nu staan
 
-| Onderdeel | Waar | Verandert |
-|---|---|---|
-| Producten, prijzen, voorraad, varianten | WooCommerce | nee, blijft de bron |
-| Bestellingen, klanten, mails | WooCommerce | nee |
-| Betalen via iDEAL (`opuspro_ideal`) | WooCommerce | nee |
-| Verzendlabels (MyParcel) | WooCommerce | nee |
-| Nieuwsbrief en flows (Klaviyo) | WordPress | alleen het domein |
-| Teksten, beelden, volgorde, maattabellen | beheerpaneel op `/beheer` | ja, nieuw |
-| Etalage, categorie- en productpagina's | Next.js op Vercel | ja, nieuw |
+| | |
+|---|---|
+| Nieuwe site | `new.ryanfashionshop.com`, draait op Vercel |
+| WordPress | `ryanfashionshop.com`, bij Hostinger, onaangeroerd |
+| Producten, prijzen, voorraad | live uit WooCommerce, 855 van de 856 |
+| Bestellingen, iDEAL, mails, MyParcel, Klaviyo | WooCommerce, blijft zo |
+| Hoofddomein in Vercel | staat klaar, DNS wijst er nog niet heen |
 
-De frontend **leest** alleen uit WooCommerce, via de publieke Store API. Er
-gaat geen enkel verzoek naar binnen dat iets wijzigt.
+De nieuwe site **leest** alleen uit WooCommerce. Er gaat geen enkel
+verzoek naartoe dat iets verandert, behalve een bestelling.
 
-## Waarom deze volgorde
+## Het idee in één zin
 
-Twee dingen moeten kloppen voordat je het hoofddomein omzet:
-
-1. **WordPress moet al op zijn eigen subdomein werken.** Zet je het domein om
-   voordat je dat getest hebt, dan staat de winkel stil terwijl je zoekt.
-2. **De checkout moet de winkelwagen kunnen overnemen.** Dat lukt pas netjes
-   als frontend en WordPress onder hetzelfde hoofddomein hangen, want dan
-   mogen ze een cookie delen op `.ryanfashionshop.com`. Op `vercel.app` is
-   alles cross-origin en draagt de sessie niet over.
+WordPress verhuist naar `wp.ryanfashionshop.com` en blijft daar gewoon
+draaien zoals hij draait; het hoofddomein gaat naar de nieuwe site. Je
+Elementor-pagina's, je admin, je bestellingen en je gateway blijven
+bestaan, alleen op een ander adres.
 
 ---
 
 ## Stap 1 — WordPress bereikbaar maken op `wp.ryanfashionshop.com`
 
-Nog niets omzetten: het subdomein komt er alleen bij.
+**Dit is het enige dat ik niet voor je kan doen.** Alles hierna hangt
+hiervan af.
 
-1. In Hostinger: voeg `wp.ryanfashionshop.com` toe als alias of extra domein
-   dat naar dezelfde WordPress-installatie wijst.
-2. Vraag een SSL-certificaat aan voor het subdomein.
-3. Controleer dat `https://wp.ryanfashionshop.com/wp-json/wc/store/v1/products?per_page=1`
-   een product teruggeeft.
+In Hostinger (hPanel):
 
-Op dit moment zijn beide adressen bruikbaar en is er nog niets veranderd voor
-je klanten.
+1. Ga naar **Domeinen → Subdomeinen**.
+2. Maak `wp` aan onder `ryanfashionshop.com`.
+3. **Belangrijk:** zet de documentroot op dezelfde map als het
+   hoofddomein, meestal `public_html`. Dus niet op een nieuwe lege map.
+   Het moet dezelfde WordPress-installatie zijn, geen tweede.
+4. Ga naar **Beveiliging → SSL** en vraag een certificaat aan voor
+   `wp.ryanfashionshop.com`.
 
-## Stap 2 — De frontend naar het subdomein laten kijken
+Verander in WordPress zelf nog **niets**. Je winkel blijft gewoon op
+`ryanfashionshop.com` draaien en verkopen.
 
-In de code staat de host op één plek. Zet in `lib/woo.ts`, `lib/cats.ts` en
-`data/content.json` de host om naar `wp.ryanfashionshop.com`, of beter: zet
-hem in een omgevingsvariabele zodat je kunt wisselen zonder code te wijzigen.
+**Klaar als dit werkt:**
 
-Daarna een deploy, en controleren dat de preview nog steeds alle artikelen
-toont en niet op de terugvalset draait. In het buildlog mag
-`[catalogus] terugval op noodset` niet voorkomen.
+```bash
+curl -s "https://wp.ryanfashionshop.com/wp-json/wc/store/v1/products?per_page=1&_fields=slug"
+```
 
-## Stap 3 — De checkout koppelen
+Dat hoort een product terug te geven. Zeg het zodra dat zo is.
 
-De klant stelt zijn winkelwagen samen op de nieuwe site en rekent af op
-WooCommerce. Dat houdt iDEAL, de orderafhandeling, de bevestigingsmails,
-MyParcel en Klaviyo precies zoals ze nu werken.
+## Stap 2 — De nieuwe site naar het subdomein laten kijken
 
-Technisch:
+Dit doe ik. Eén instelling in Vercel (`WP_HOST=wp.ryanfashionshop.com`)
+en een nieuwe versie. Daarna loop ik na of alle 855 artikelen er nog
+staan, of de foto's laden en of de kassa de winkelwagen nog aanneemt.
 
-1. De frontend bouwt de winkelwagen via `POST /wc/store/v1/cart/add-item` en
-   bewaart de `Cart-Token` die terugkomt.
-2. Bij het afrekenen stuur je de klant naar
-   `https://wp.ryanfashionshop.com/checkout/`, met dezelfde sessie.
-3. Zet in `wp-config.php` de cookiedomeinen op het hoofddomein, zodat de
-   sessie geldig is op zowel de frontend als WordPress:
+Voor je klanten verandert er nog steeds niets.
 
-   ```php
-   define( 'COOKIE_DOMAIN', '.ryanfashionshop.com' );
-   define( 'COOKIEPATH', '/' );
-   define( 'SITECOOKIEPATH', '/' );
-   ```
+## Stap 3 — De TTL van het domein omlaag
 
-> Dit werkt pas echt zodra stap 4 is gedaan. Daarvoor zitten frontend en
-> WordPress op verschillende domeinen en worden de cookies als van derden
-> behandeld. Test de checkout dus na de domeinomzetting, met een echte
-> bestelling van een paar euro die je daarna terugboekt.
+Nog in Hostinger, bij de DNS-instellingen van `ryanfashionshop.com`: zet
+de TTL van de A-records op **300 seconden**.
 
-## Stap 4 — Het hoofddomein omzetten
+Waarom: de TTL bepaalt hoelang de rest van de wereld het oude antwoord
+onthoudt. Staat hij op een uur, dan duurt terugdraaien ook een uur. Op
+vijf minuten ben je binnen vijf minuten terug waar je was.
 
-Doe dit op een rustig moment, niet op vrijdagavond en niet tijdens een actie.
+Wacht daarna één keer de oude TTL af voordat je stap 4 doet. Staat hij nu
+op 14400, dan is dat vier uur. Dat is saai maar het is je vangnet.
 
-1. Zet in WordPress onder *Instellingen → Algemeen* zowel het WordPress-adres
-   als het site-adres op `https://wp.ryanfashionshop.com`.
-2. Draai een zoek-en-vervang over de database van `https://ryanfashionshop.com`
-   naar `https://wp.ryanfashionshop.com`, met een tool die geserialiseerde
-   data begrijpt (WP-CLI: `wp search-replace --precise --recurse-objects`).
-   Maak eerst een back-up.
-3. Zet de DNS van het hoofddomein om naar Vercel: een A-record op het IP dat
-   Vercel geeft, plus het `www`-CNAME.
-4. Voeg `ryanfashionshop.com` toe als domein bij het Vercel-project.
-5. Leg omleidingen aan van de oude WordPress-URL's naar de nieuwe, zodat je
-   posities in Google niet weglopen. Let op `/product/...`,
-   `/product-category/...`, `/winkelwagen`, `/afrekenen` en `/mijn-account`.
+## Stap 4 — Het omzetten zelf
 
-## Stap 5 — Nalopen na de omzetting
+Doe dit op een rustig moment, niet op zaterdagmiddag. Twee dingen, vlak
+na elkaar.
 
-- [ ] Een echte bestelling plaatsen en betalen met iDEAL
-- [ ] Bevestigingsmail komt aan bij klant én winkel
-- [ ] De bestelling staat in WooCommerce met de juiste regels en prijs
-- [ ] MyParcel maakt een label aan
-- [ ] Klaviyo ontvangt het event
-- [ ] De Facebook-pixel en Google Analytics meten op het nieuwe domein
-- [ ] `/wp-admin` werkt op het subdomein
-- [ ] Oude productlinks leiden door naar de nieuwe
-- [ ] `robots.txt` en de sitemap wijzen naar het hoofddomein
-- [ ] Het subdomein staat op `noindex`, anders concurreer je met jezelf
+**4a. In WordPress, in `wp-config.php`**, boven de regel
+`/* That's all, stop editing! */`:
 
-## Terugdraaien
+```php
+define( 'WP_HOME',    'https://wp.ryanfashionshop.com' );
+define( 'WP_SITEURL', 'https://wp.ryanfashionshop.com' );
+```
 
-Gaat er iets mis, dan zet je de DNS van het hoofddomein terug naar Hostinger
-en draai je de zoek-en-vervang terug naar `https://ryanfashionshop.com`.
-Zolang stap 1 goed is gedaan staat de volledige WordPress-installatie er nog,
-ongewijzigd. Houd de TTL van je DNS-records in de dagen vóór de omzetting
-laag (300 seconden), dan is een terugdraai binnen minuten zichtbaar.
+In `wp-config.php` en niet in Instellingen → Algemeen, om twee redenen:
+het werkt meteen, en je draait het terug door twee regels weg te halen.
+Via de instellingenpagina kun je jezelf buitensluiten.
 
-## Wat je per se niet moet doen
+**4b. In Hostinger, de DNS van `ryanfashionshop.com`:**
 
-- De database overzetten of producten dupliceren naar een eigen database.
-  WooCommerce blijft de bron; twee lijsten lopen altijd uit de pas.
-- Het hoofddomein omzetten voordat de checkout op het subdomein getest is.
-- De zoek-en-vervang met een gewone SQL-query doen. WordPress bewaart
-  geserialiseerde arrays waarin de tekstlengte is meegeschreven; een domme
-  vervanging breekt die stilletjes.
+| Type | Naam | Waarde | TTL |
+|---|---|---|---|
+| A | `@` | `216.150.1.1` | 300 |
+| A | `@` | `216.150.16.1` | 300 |
+| CNAME | `www` | `e269bf90b3539ddb.vercel-dns-016.com.` | 300 |
+
+De bestaande A-records van het hoofddomein (`148.135.128.126` en
+`92.112.198.240`) haal je weg. **Het record van `wp` laat je staan**,
+anders is WordPress nergens meer.
+
+Binnen een paar minuten staat de nieuwe site op `ryanfashionshop.com`.
+Vercel regelt het certificaat zelf.
+
+## Stap 5 — Nalopen
+
+Dit doe ik, en ik zeg precies wat ik zie:
+
+- de nieuwe site op het hoofddomein, met certificaat;
+- alle 855 artikelen, met prijzen en voorraad;
+- `wp.ryanfashionshop.com/wp-admin` werkt en stuurt niet in een kringetje;
+- de oude adressen komen goed uit: `/shop`, `/product-category/...`,
+  `/over-ons`, `/verzendbeleid`, `/retourbeleid`, `/privacybeleid`,
+  `/algemene-voorwaarden`, `/faq`;
+- de foto's: alles onder `/wp-content/...` blijft werken, want dat halen
+  wij bij WordPress op en leveren we onder het oude adres;
+- de terugmeldingen van de betaalprovider: `/wc-api/...`, `/?wc-api=...`
+  en `/wp-json/...` gaan door naar WordPress.
+
+## Stap 6 — De dingen die buiten je site staan
+
+Deze weten niet dat je bent verhuisd en moeten een zetje:
+
+- **OpusPro.** De terugkeer- en meldadressen in je account. Als ze op
+  `ryanfashionshop.com` staan werkt het nog, want wij geven die adressen
+  door, maar netter is het ze op `wp.ryanfashionshop.com` te zetten.
+- **Klaviyo.** De webhooks staan op WooCommerce-niveau en blijven werken.
+  Het domein in je Klaviyo-account zelf wil je bijwerken.
+- **MyParcel.** Controleer of de koppeling nog bestellingen ophaalt.
+- **De verversings-webhook.** Die wijst nu naar
+  `rf-test-acme-b883.vercel.app`. Dat werkt, maar ik zet hem om naar het
+  echte domein.
+- **Google Search Console.** Voeg het domein opnieuw toe en dien de
+  nieuwe sitemap in. De omleidingen die wij serveren vertellen Google
+  waar alles heen is.
+- **Je advertenties en je TikTok-bio**, als daar diepe links in staan.
+
+## Stap 7 — De kassa
+
+De eerste bestellingen lopen gewoon door onze kassa naar dezelfde iDEAL.
+Er zit een vangnet in: komt er om wat voor reden ook geen betaallink
+terug van de gateway, dan gaat de klant naar de eigen betaalpagina van
+WooCommerce voor zijn eigen bestelling. Hij betaalt dan via de weg die de
+winkel al jaren gebruikt.
+
+Doe zodra het kan één bestelling van een paar euro en boek hem terug. In
+het beheerpaneel onder **Koppeling** zie je hem binnenkomen, met de
+betaalstatus en met `store-api` in de kolom Via, zodat je weet dat hij
+van de nieuwe site kwam.
+
+## Als het misgaat
+
+Zet de A-records terug op `148.135.128.126` en `92.112.198.240` en haal
+de twee regels uit `wp-config.php`. Met een TTL van 300 ben je binnen
+vijf minuten terug op de oude situatie, met alles erop en eraan. Er is in
+WordPress niets weggegooid en niets overgeschreven.
