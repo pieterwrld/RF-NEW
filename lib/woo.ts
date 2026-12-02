@@ -273,21 +273,25 @@ async function grab(
     `${BASE}/products?per_page=${perPagina}&page=${page}` +
     `&orderby=date&order=desc&_fields=${FIELDS}`;
 
-  /* Hostinger knijpt af zodra er te veel verzoeken tegelijk binnenkomen,
-     en antwoordt dan met 503 of 429. Dat is geen storing maar een "niet
-     zo snel": even wachten en het lukt wel. Tijdens een bouw gebeurt dat
-     echt, want dan komen de catalogus, de sitemap en de productpagina's
+  /* Hostinger knijpt af zodra er te veel verzoeken tegelijk binnenkomen.
+     Soms antwoordt hij dan met 503 of 429, soms blijft PHP zo lang hangen
+     dat de proxy er een 504 of 502 van maakt. Dat is geen storing maar een
+     "niet zo snel": even wachten en het lukt wel. Tijdens een bouw gebeurt
+     dat echt, want dan komen de catalogus, de sitemap en de productpagina's
      vlak na elkaar langs.
 
-     Daarom hier drie pogingen met oplopende pauze. Zegt de server zelf
-     hoelang we moeten wachten, dan houden we dat aan. */
+     Een bouw is er nog op omgevallen met "Store API gaf 504 op pagina 1",
+     omdat alleen 503 en 429 een herkansing kregen. Nu alles vanaf 500, plus
+     429. Drie pogingen met oplopende pauze; zegt de server zelf hoelang we
+     moeten wachten, dan houden we dat aan. */
+  const nogmaals = (status: number) => status >= 500 || status === 429;
   let res: Response | null = null;
   for (let poging = 1; poging <= 3; poging++) {
     res = await fetch(url, {
       next: { revalidate: TTL, tags: ["catalogus"] },
       headers: { accept: "application/json" },
     });
-    if (res.status !== 503 && res.status !== 429) break;
+    if (!nogmaals(res.status)) break;
     if (poging === 3) break;
     const zegt = Number(res.headers.get("retry-after"));
     const wacht = Number.isFinite(zegt) && zegt > 0 ? Math.min(zegt * 1000, 8000) : poging * 1500;
