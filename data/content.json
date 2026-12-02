@@ -116,28 +116,40 @@
   ],
   "hero": [
     {
+      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5807.jpg",
+      "label": "New drop",
+      "eyebrow": "New Arrivals",
+      "titel": "New season. New fits.",
+      "glans": "fits.",
+      "sub": "De nieuwste designer streetwear. Van premium hoodies tot winterjassen.",
+      "cta": "Shop winterjassen",
+      "href": "/collectie?cat=winterjassen",
+      "cta2": "Shop hoodies",
+      "href2": "/collectie?cat=hoodies"
+    },
+    {
       "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5808.jpg",
+      "label": "Op voorraad",
       "eyebrow": "Herfst winter",
-      "titel": "De winterjassen zijn binnen",
-      "sub": "Jassen, knitwear en sets voor het koude seizoen. Shop de nieuwe collectie heren.",
-      "cta": "Shop heren",
-      "href": "/collectie?cat=heren"
+      "titel": "De nieuwste sneakers & streetwear.",
+      "glans": "streetwear.",
+      "sub": "Shop de nieuwste items van jouw favoriete merken. Direct uit voorraad leverbaar.",
+      "cta": "Shop schoenen",
+      "href": "/collectie?cat=schoenen",
+      "cta2": "Shop New Arrivals",
+      "href2": "/collectie?cat=nieuw"
     },
     {
       "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5809.jpg",
+      "label": "Nieuw binnen",
       "eyebrow": "Dames",
-      "titel": "Nieuw voor dames",
-      "sub": "Tassen, accessoires en kleding van de merken die je kent.",
+      "titel": "Voor haar, net binnen.",
+      "glans": "binnen.",
+      "sub": "Tassen, jassen en accessoires van de merken die je kent. Met de populairste maten als eerste weg.",
       "cta": "Shop dames",
-      "href": "/collectie?cat=dames"
-    },
-    {
-      "img": "https://ryanfashionshop.com/wp-content/uploads/2026/11/IMG_5807.jpg",
-      "eyebrow": "New Arrivals",
-      "titel": "Net binnengekomen",
-      "sub": "De nieuwste stukken uit onze collectie, met de populairste maten als eerste weg.",
-      "cta": "Shop New Arrivals",
-      "href": "/collectie?cat=nieuw"
+      "href": "/collectie?cat=dames",
+      "cta2": "Shop tassen",
+      "href2": "/collectie?cat=dames-tassen"
     }
   ],
   "cirkels": [

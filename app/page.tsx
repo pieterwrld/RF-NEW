@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HeroSlides from "@/components/HeroSlides";
+import Sneeuw from "@/components/Sneeuw";
 import { Afdelingen, Marquee, RondeCats, Stappen, UspBand } from "@/components/Bands";
 import Collecties, { type CatTab, type PoolItem } from "@/components/Collecties";
 import ProductRail from "@/components/ProductRail";
@@ -118,6 +119,10 @@ export default async function Home() {
 
   return (
     <>
+      {/* Sneeuw over de hele pagina. Ligt boven de inhoud maar vangt
+          geen klikken; wie bewegende beelden heeft uitgezet ziet niets. */}
+      <Sneeuw />
+
       <HeroSlides slides={content.hero} />
 
       <Marquee regels={content.marquee} />

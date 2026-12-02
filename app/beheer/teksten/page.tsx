@@ -70,6 +70,24 @@ export default async function Teksten() {
                 hint="Bijvoorbeeld /collectie?cat=heren"
               />
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Veld
+                naam={`hero.${i}.label`}
+                label="Labeltje erboven"
+                waarde={h.label}
+                hint="Bijvoorbeeld New drop. Leeg laten mag."
+              />
+              <Veld
+                naam={`hero.${i}.glans`}
+                label="Woord dat oplicht"
+                waarde={h.glans}
+                hint="Moet het laatste woord van de kop zijn."
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Veld naam={`hero.${i}.cta2`} label="Tweede knop" waarde={h.cta2} />
+              <Veld naam={`hero.${i}.href2`} label="Waar die knop heen gaat" waarde={h.href2} />
+            </div>
             <Veld
               naam={`hero.${i}.img`}
               label="Foto"

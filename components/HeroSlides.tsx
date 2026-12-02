@@ -30,6 +30,14 @@ export type Slide = {
   sub: string;
   cta: string;
   href: string;
+  /** Het kleine label dat zachtjes ademt. Weglaten mag. */
+  label?: string;
+  /** Het slotwoord van de kop dat oplicht en iets scheef staat. Moet
+   *  letterlijk het einde van de titel zijn, anders slaan we het over. */
+  glans?: string;
+  /** Een tweede knop ernaast. Weglaten mag. */
+  cta2?: string;
+  href2?: string;
 };
 
 export default function HeroSlides({ slides }: { slides: Slide[] }) {
@@ -56,7 +64,15 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
   const s = slides[i];
   if (!s) return null;
 
-  const woorden = s.titel.split(" ");
+  /* De kop in twee stukken: het gewone deel, en het slotwoord dat
+     oplicht. Dat laatste krijgt een lichte schuine stand en een glans
+     die er traag overheen loopt. */
+  const glans = s.glans?.trim() ?? "";
+  const kaal =
+    glans && s.titel.toLowerCase().trim().endsWith(glans.toLowerCase())
+      ? s.titel.trim().slice(0, s.titel.trim().length - glans.length).trim()
+      : s.titel;
+  const woorden = kaal ? kaal.split(" ") : [];
 
   return (
     <section
@@ -139,11 +155,29 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
               weg is, en dan staat er een halve seconde niets. Door de key
               te wisselen vervangt React het blok in een keer en loopt de
               nieuwe tekst meteen in. */}
+          {s.label && (
+            <motion.span
+              key={`l-${i}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1.5 backdrop-blur-sm"
+            >
+              {/* Een stip die ademt in plaats van knippert. Knipperen
+                  trekt de aandacht wég van de kop. */}
+              <span className="relative grid h-2 w-2 place-items-center">
+                <span className="absolute h-2 w-2 animate-ping rounded-full bg-trust/70" />
+                <span className="relative h-2 w-2 rounded-full bg-trust" />
+              </span>
+              <span className="micro text-white/85">{s.label}</span>
+            </motion.span>
+          )}
+
           <motion.p
             key={`e-${i}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.06 }}
             className="micro mb-4 text-trust"
           >
             {s.eyebrow}
@@ -162,11 +196,22 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
                   animate={{ y: 0 }}
                   transition={{ duration: 0.9, ease: EASE, delay: 0.14 + n * 0.07 }}
                 >
-                  {w}
-                  {n < woorden.length - 1 ? " " : ""}
+                  {w}&nbsp;
                 </motion.span>
               </span>
             ))}
+            {glans && (
+              <span className="inline-block overflow-hidden px-[0.08em] align-bottom">
+                <motion.span
+                  className="glans inline-block"
+                  initial={{ y: "108%", rotate: 0 }}
+                  animate={{ y: 0, rotate: -2.4 }}
+                  transition={{ duration: 0.95, ease: EASE, delay: 0.18 + woorden.length * 0.07 }}
+                >
+                  {glans}
+                </motion.span>
+              </span>
+            )}
           </h1>
 
           <motion.div
@@ -186,10 +231,10 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
                 {s.cta}
               </Link>
               <Link
-                href="/collectie"
+                href={s.href2 ?? "/collectie"}
                 className="glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-semibold text-white transition hover:bg-white/20"
               >
-                Alles bekijken
+                {s.cta2 ?? "Alles bekijken"}
               </Link>
             </div>
           </motion.div>

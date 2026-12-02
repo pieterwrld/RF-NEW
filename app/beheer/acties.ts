@@ -76,6 +76,10 @@ export async function bewaarHero(form: FormData) {
         sub: String(form.get(`hero.${i}.sub`) ?? ""),
         cta: String(form.get(`hero.${i}.cta`) ?? ""),
         href: String(form.get(`hero.${i}.href`) ?? ""),
+        label: String(form.get(`hero.${i}.label`) ?? ""),
+        glans: String(form.get(`hero.${i}.glans`) ?? ""),
+        cta2: String(form.get(`hero.${i}.cta2`) ?? ""),
+        href2: String(form.get(`hero.${i}.href2`) ?? ""),
       });
     }
     return hero.length ? { ...d, hero } : d;

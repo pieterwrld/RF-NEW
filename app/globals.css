@@ -337,3 +337,125 @@ body:has(.kassa-root) > main {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ======================================================= glanzend woord
+
+   Het slotwoord van een kop. Hij staat een paar graden scheef en er
+   loopt traag een lichtstreep overheen, zoals licht over satijn. De
+   streep is smal en de pauze ertussen lang: een glans die elke seconde
+   langskomt is geen glans meer maar een knipperlicht.
+
+   Het verloop zit in de tekst zelf, niet in een laagje erboven, zodat
+   het woord gewoon te selecteren blijft en de schermlezer er niets van
+   merkt. */
+.glans {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-trust) 0%,
+    var(--color-trust) 36%,
+    #eafff6 46%,
+    #ffffff 50%,
+    #eafff6 54%,
+    var(--color-trust) 64%,
+    var(--color-trust) 100%
+  );
+  background-size: 280% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: glans-loop 6.5s ease-in-out 0.9s infinite;
+}
+
+@keyframes glans-loop {
+  0%,
+  22% {
+    background-position: 120% 0;
+  }
+  48%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+/* ============================================================== sneeuw
+
+   Vlokken die over de hele pagina naar beneden dwarrelen. Drie dingen
+   maken het verschil tussen sneeuw en stof:
+
+   - elke vlok heeft zijn eigen snelheid, grootte en zijwaartse zwaai,
+     anders valt alles in hetzelfde ritme en ziet het er mechanisch uit;
+   - ze draaien onderweg, want een echte vlok tuimelt;
+   - ze zijn zacht aan de randen en halftransparant, zodat ze over een
+     donkere foto wel te zien zijn en over een lichte pagina niet
+     opdringen.
+
+   Alles is pointer-events: none, dus je klikt er dwars doorheen. */
+.sneeuw {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vlok {
+  position: absolute;
+  top: -8vh;
+  color: #fff;
+  will-change: transform;
+  animation-name: vlok-val;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  /* Twee schaduwen, want de pagina is half donkergroen en half wit. De
+     zachte witte gloed laat de vlok zien op de foto's en op het groen;
+     het dunne donkere randje laat hem zien op de witte stukken, waar
+     wit op wit anders helemaal verdwijnt. */
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55))
+    drop-shadow(0 1px 1.5px rgba(12, 43, 32, 0.28));
+}
+
+.vlok svg {
+  display: block;
+  animation: vlok-tol var(--vlok-tol, 9s) linear infinite;
+}
+
+@keyframes vlok-val {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--vlok-op, 0.75);
+  }
+  50% {
+    transform: translate3d(var(--vlok-zwaai, 20px), 50vh, 0);
+  }
+  92% {
+    opacity: var(--vlok-op, 0.75);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes vlok-tol {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wie liever geen beweging ziet, krijgt geen sneeuw. */
+@media (prefers-reduced-motion: reduce) {
+  .sneeuw {
+    display: none;
+  }
+  .glans {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
