@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { meldVoorMaat, type MeldUit } from "@/app/acties";
 import { useCart } from "@/lib/cart";
 import { discount, euro } from "@/lib/format";
-import { Bel, Check } from "./icons";
+import { Bag, Bel, Check } from "./icons";
 
 export type BuyInfo = {
   id: number;
@@ -171,17 +171,19 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
           type="button"
           onClick={buy}
           disabled={Boolean(wacht) || !p.inStock || (p.sizes.length > 0 && !kiezen)}
-          className="knop mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-bold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line"
+          className="knop glim mt-6 flex h-[56px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-bos px-4 text-[12px] font-bold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line sm:text-[13.5px]"
         >
-          {/* Bij een uitverkochte maat blijft het label gewoon staan; het
-              paneel eronder legt al uit wat er aan de hand is. Twee keer
-              hetzelfde zeggen helpt niemand. */}
+          {/* Een tasje ervoor in plaats van de prijs erachter. De prijs
+              staat al groot boven deze knop; hem hier herhalen maakte de
+              regel zo breed dat hij op een telefoon in tweeën brak. Bij
+              een uitverkochte maat blijft het label staan; het paneel
+              eronder legt al uit wat er aan de hand is. */}
+          <Bag className="h-[18px] w-[18px] shrink-0 stroke-current" />
           <span>
             {p.inStock && (kiezen || p.sizes.length === 0)
               ? "Toevoegen aan winkelwagen"
               : "Uitverkocht"}
           </span>
-          {p.inStock && <span className="tnum opacity-80">{euro(p.price)}</span>}
         </button>
 
         <AnimatePresence initial={false}>
@@ -242,8 +244,9 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
               <button
                 type="button"
                 onClick={buy}
-                className="knop h-12 shrink-0 rounded-xl bg-bos px-7 text-[14px] font-bold text-white"
+                className="knop glim flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-bos px-5 text-[12px] font-bold text-white"
               >
+                <Bag className="h-4 w-4 shrink-0 stroke-current" />
                 {!kiezen || size ? "Toevoegen" : `Kies ${sizeLabel.toLowerCase()}`}
               </button>
             </div>

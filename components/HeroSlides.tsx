@@ -225,16 +225,21 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
             <p className="mt-5 max-w-[42ch] text-[15px] leading-relaxed text-white/75 sm:text-[16.5px]">
               {s.sub}
             </p>
-            <div className="mt-7 flex flex-wrap gap-2.5">
+            {/* Naast elkaar, ook op een telefoon. Ze braken eerder in
+                tweeën omdat de letters in hoofdletters breed zijn; met
+                een kleiner formaat en strakkere ruimte passen ze samen
+                op één regel, en dat leest als één keuze in plaats van
+                twee losse stappen. */}
+            <div className="mt-7 flex flex-nowrap items-center gap-2">
               <Link
                 href={s.href}
-                className="knop grid h-[54px] place-items-center rounded-full bg-white px-8 text-[14px] font-bold text-bos transition hover:bg-white/88"
+                className="knop grid h-[50px] min-w-0 shrink place-items-center whitespace-nowrap rounded-full bg-white px-4 text-[11px] font-bold text-bos transition hover:bg-white/88 sm:h-[54px] sm:px-7 sm:text-[13px]"
               >
                 {s.cta}
               </Link>
               <Link
                 href={s.href2 ?? "/collectie"}
-                className="knop glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-bold text-white transition hover:bg-white/20"
+                className="knop glas-groen grid h-[50px] min-w-0 shrink place-items-center whitespace-nowrap rounded-full px-4 text-[11px] font-bold text-white transition hover:bg-white/20 sm:h-[54px] sm:px-7 sm:text-[13px]"
               >
                 {s.cta2 ?? "Alles bekijken"}
               </Link>

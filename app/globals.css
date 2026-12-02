@@ -203,6 +203,56 @@ img { display: block; max-width: 100%; }
     letter-spacing: 0.045em;
   }
 
+  /* Op een telefoon is elke pixel er een. Hoofdletters hebben daar
+     minder lucht nodig dan op een breed scherm, anders passen twee
+     knoppen niet naast elkaar. */
+  @media (max-width: 480px) {
+    .knop {
+      letter-spacing: 0.02em;
+    }
+  }
+
+  /* Een glans die over een knop loopt. Eén smalle lichtstreep die er
+     traag overheen schuift, met een lange pauze ertussen: genoeg om het
+     oog te trekken, te weinig om te storen.
+
+     De streep zit in een laagje erboven dat geen klikken vangt, zodat de
+     knop zelf gewoon een knop blijft. */
+  .glim {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .glim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.28) 48%,
+      rgba(255, 255, 255, 0.42) 50%,
+      rgba(255, 255, 255, 0.28) 52%,
+      transparent 65%
+    );
+    background-size: 260% 100%;
+    background-position: 140% 0;
+    animation: glim-loop 5.2s ease-in-out 1.2s infinite;
+  }
+
+  @keyframes glim-loop {
+    0%,
+    30% {
+      background-position: 140% 0;
+    }
+    55%,
+    100% {
+      background-position: -60% 0;
+    }
+  }
+
   .display-500 {
     font-family: var(--font-display);
     font-variation-settings: "wdth" 118;
@@ -478,5 +528,9 @@ body:has(.kassa-root) > main {
   .glans {
     animation: none;
     background-position: 50% 0;
+  }
+  .glim::after {
+    animation: none;
+    opacity: 0;
   }
 }
