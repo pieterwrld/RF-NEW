@@ -34,7 +34,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { products } = await getCatalog();
   const p = products.find((x) => x.slug === slug);
   if (!p) return { title: "Niet gevonden" };
-  return { title: `${p.brand} ${stripBrand(p.name, p.brand)}`.trim() };
+  const titel = `${p.brand} ${stripBrand(p.name, p.brand)}`.trim();
+  const omschrijving =
+    p.desc?.slice(0, 160) ||
+    `${titel} bij Ryanfashion. Voor 17:00 besteld is morgen in huis, gratis verzending vanaf € 250.`;
+  return {
+    title: titel,
+    description: omschrijving,
+    /* Eén adres per artikel. Zonder dit ziet Google /product/x en
+       /product/x?iets als twee pagina's met dezelfde inhoud, en kiest hij
+       zelf welke hij toont. */
+    alternates: { canonical: `/product/${p.slug}` },
+    openGraph: {
+      type: "website",
+      title: titel,
+      description: omschrijving,
+      url: `/product/${p.slug}`,
+      images: p.images[0]?.s ? [{ url: p.images[0].s }] : undefined,
+    },
+  };
 }
 
 /** Categorieën die eerder een etiket zijn dan een afdeling; die horen niet
@@ -54,6 +72,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
+
+  /* De productgegevens in de taal die Google leest. Hiermee kan de prijs,
+     de voorraad en de merknaam in het zoekresultaat zelf staan in plaats
+     van alleen een blauwe link. */
+  const gegevens = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${p.brand} ${stripBrand(p.name, p.brand)}`.trim(),
+    image: p.images.map((i) => i.s).filter(Boolean),
+    description: p.desc || undefined,
+    sku: String(p.id),
+    brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+    offers: {
+      "@type": "Offer",
+      url: `https://ryanfashionshop.com/product/${p.slug}`,
+      priceCurrency: "EUR",
+      price: (p.price / 100).toFixed(2),
+      availability: p.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: "Ryanfashion" },
+    },
+  };
 
   const titel = stripBrand(p.name, p.brand);
   const off = discount(p.regular, p.price);
@@ -91,6 +133,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   }
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(gegevens) }}
+      />
     <div className="pt-[calc(var(--kop-h)+20px)]">
       <Seen slug={p.slug} />
 
@@ -279,5 +327,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
     </div>
+    </>
   );
 }

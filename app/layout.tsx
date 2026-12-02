@@ -9,13 +9,35 @@ import { content, getCatalog, navCats, navData, toCard } from "@/lib/catalog";
 import { navSlugs } from "@/lib/nav";
 
 export const metadata: Metadata = {
+  /* metadataBase laat Next elke relatieve link naar een volledig adres
+     maken: de canonieke verwijzing, de deelplaatjes, de sitemap. Zonder
+     dit staan er halve adressen in en weet Google niet welke versie van
+     een pagina de echte is. */
+  metadataBase: new URL("https://ryanfashionshop.com"),
   title: {
     default: "Ryanfashion, designerkleding morgen in huis",
     template: "%s · Ryanfashion",
   },
   description:
     "Stone Island, Loro Piana, Prada, Moncler en Dior. Voor 17:00 besteld is morgen in huis. 4,9 op Trustpilot.",
-  robots: { index: false, follow: false },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "nl_NL",
+    siteName: "Ryanfashion",
+    url: "https://ryanfashionshop.com",
+    title: "Ryanfashion, designerkleding morgen in huis",
+    description:
+      "Stone Island, Loro Piana, Prada, Moncler en Dior. Voor 17:00 besteld is morgen in huis.",
+  },
+  /* Hier stond noindex, nofollow, uit de tijd dat dit een voorbeeld op
+     een vercel.app-adres was. Op het echte domein is dat het ergste wat
+     er kan staan: Google haalt de winkel dan uit de zoekresultaten. */
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
 };
 
 export const viewport: Viewport = {

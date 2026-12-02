@@ -68,15 +68,50 @@ const config: NextConfig = {
 
          WordPress zelf blijft bereikbaar op wp.ryanfashionshop.com; deze
          regels gaan alleen over het hoofddomein. */
+      /* Alle 32 pagina's die op de oude WordPress stonden, nagelopen in
+         de lijst van de site zelf, elk naar de plek waar dat onderwerp nu
+         staat. Niet naar de homepage, want dan moet iemand opnieuw
+         zoeken wat hij al gevonden had. */
       { source: "/shop", destination: "/collectie", permanent: true },
+      { source: "/shop-2", destination: "/collectie", permanent: true },
       { source: "/shop/:pad*", destination: "/collectie", permanent: true },
       { source: "/winkel", destination: "/collectie", permanent: true },
+      { source: "/categories", destination: "/collectie", permanent: true },
+      { source: "/brands", destination: "/merken", permanent: true },
+      { source: "/wishlist-2", destination: "/collectie", permanent: true },
+      { source: "/blog", destination: "/collectie", permanent: true },
+      { source: "/shop-cart", destination: "/collectie", permanent: true },
+      { source: "/shop-checkout", destination: "/afrekenen", permanent: true },
+      { source: "/order-tracking", destination: "/verzending", permanent: true },
+      { source: "/terms-conditions", destination: "/voorwaarden", permanent: true },
+      { source: "/shipping", destination: "/verzending", permanent: true },
+      { source: "/returns-exchanges", destination: "/retourneren", permanent: true },
+      { source: "/store-locations", destination: "/over", permanent: true },
+      { source: "/our-store-2", destination: "/over", permanent: true },
+      { source: "/timeline", destination: "/over", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/home-women", destination: "/collectie?cat=dames", permanent: true },
+      { source: "/homepage-black-friday-concept", destination: "/", permanent: true },
+      { source: "/coming-soon", destination: "/", permanent: true },
+      { source: "/sample-page", destination: "/", permanent: true },
+      { source: "/sample-page-2", destination: "/", permanent: true },
+
+      /* Zoeken op de oude site ging via ?s=. Dat brengen we naar onze
+         eigen zoekopdracht in plaats van naar een lege pagina. */
+      {
+        source: "/",
+        has: [{ type: "query", key: "s", value: "(?<zoek>.*)" }],
+        destination: "/collectie?q=:zoek",
+        permanent: false,
+      },
+      { source: "/product-tag/:slug", destination: "/collectie?q=:slug", permanent: true },
       { source: "/product-category/:slug", destination: "/collectie?cat=:slug", permanent: true },
       { source: "/product-category/:ouder/:slug", destination: "/collectie?cat=:slug", permanent: true },
       { source: "/merk/:slug", destination: "/collectie?merk=:slug", permanent: true },
       { source: "/brand/:slug", destination: "/collectie?merk=:slug", permanent: true },
 
       { source: "/over-ons", destination: "/over", permanent: true },
+      { source: "/contact-2", destination: "/contact", permanent: true },
       { source: "/verzendbeleid", destination: "/verzending", permanent: true },
       { source: "/retourbeleid", destination: "/retourneren", permanent: true },
       { source: "/privacybeleid", destination: "/privacy", permanent: true },
@@ -86,6 +121,9 @@ const config: NextConfig = {
 
       /* De winkelwagen en de kassa van WordPress. Wie zo'n link nog heeft
          staan hoort bij ons uit te komen, niet bij een lege pagina. */
+      /* De winkelwagen is bij ons een lade die over de pagina schuift en
+         geen eigen adres. Wie zo'n oude link opent hoort in de collectie
+         uit te komen, met zijn wagen gewoon nog gevuld. */
       { source: "/cart", destination: "/collectie", permanent: false },
       { source: "/winkelwagen", destination: "/collectie", permanent: false },
       { source: "/checkout", destination: "/afrekenen", permanent: false },
@@ -106,6 +144,16 @@ const config: NextConfig = {
       {
         source: "/wp-login.php",
         destination: `https://${WP_HOST}/wp-login.php`,
+        permanent: false,
+      },
+      {
+        source: "/my-account",
+        destination: `https://${WP_HOST}/my-account/`,
+        permanent: false,
+      },
+      {
+        source: "/mijn-account",
+        destination: `https://${WP_HOST}/mijn-account/`,
         permanent: false,
       },
       {
