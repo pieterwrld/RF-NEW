@@ -48,6 +48,8 @@ export type Adres = {
 
 export type Verzendoptie = { id: string; naam: string; prijs: number; gekozen: boolean };
 
+export type Kortingscode = { code: string; bedrag: number };
+
 export type WagenStand = {
   spoor: Spoor;
   regels: { naam: string; aantal: number; prijs: number; maat: string; foto: string }[];
@@ -55,6 +57,8 @@ export type WagenStand = {
   subtotaal: number;
   verzending: number;
   btw: number;
+  korting: number;
+  codes: Kortingscode[];
   totaal: number;
   verzendopties: Verzendoptie[];
   moetVerzonden: boolean;
@@ -117,11 +121,13 @@ type WooWagen = {
   }[];
   items_count: number;
   needs_shipping: boolean;
+  coupons?: { code: string; totals?: { total_discount: string } }[];
   payment_methods: string[];
   errors?: { message: string }[];
   totals: {
     total_items: string;
     total_shipping: string;
+    total_discount: string;
     total_tax: string;
     total_price: string;
     currency_minor_unit: number;
@@ -154,6 +160,11 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
     subtotaal: naarCent(w.totals?.total_items, e),
     verzending: naarCent(w.totals?.total_shipping, e),
     btw: naarCent(w.totals?.total_tax, e),
+    korting: naarCent(w.totals?.total_discount, e),
+    codes: (w.coupons ?? []).map((c) => ({
+      code: c.code.toUpperCase(),
+      bedrag: naarCent(c.totals?.total_discount, e),
+    })),
     totaal: naarCent(w.totals?.total_price, e),
     verzendopties: (w.shipping_rates?.[0]?.shipping_rates ?? []).map((r) => ({
       id: r.rate_id,
@@ -319,4 +330,38 @@ export async function bestel(
     orderKey: res.data.order_key,
     betaalUrl: res.data.payment_result?.redirect_url ?? null,
   };
+}
+
+/* --------------------------------------------------------- kortingen */
+
+/** Een kortingscode toepassen. WooCommerce rekent hem zelf na: of hij
+ *  bestaat, of hij nog geldig is, of het minimumbedrag gehaald is en of
+ *  hij op deze artikelen mag. Wij geven alleen door wat hij zegt; zou ik
+ *  het hier nabouwen, dan is het wachten op de dag dat de winkel een
+ *  andere korting rekent dan de kassa toont. */
+export async function pasCodeToe(
+  spoor: Spoor,
+  code: string
+): Promise<{ ok: true; stand: WagenStand } | { ok: false; fout: string }> {
+  const res = await praat<WooWagen>("/cart/apply-coupon", {
+    methode: "POST",
+    spoor,
+    body: { code: code.trim() },
+  });
+  if (!res.ok) return { ok: false, fout: res.fout };
+  return { ok: true, stand: vormWagen(res.spoor, res.data) };
+}
+
+/** En er weer af. */
+export async function haalCodeWeg(
+  spoor: Spoor,
+  code: string
+): Promise<{ ok: true; stand: WagenStand } | { ok: false; fout: string }> {
+  const res = await praat<WooWagen>("/cart/remove-coupon", {
+    methode: "POST",
+    spoor,
+    body: { code: code.trim() },
+  });
+  if (!res.ok) return { ok: false, fout: res.fout };
+  return { ok: true, stand: vormWagen(res.spoor, res.data) };
 }

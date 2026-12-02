@@ -501,3 +501,31 @@ export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
     return {};
   }
 }
+
+/* ================================================ één los artikel ======
+
+   De catalogus wordt elk uur ververst. Een artikel dat net in WooCommerce
+   is gezet staat dus nog niet in die lijst, en ook een artikel dat
+   bewust buiten de etalage is gehouden staat er niet in. In beide
+   gevallen hoort de productpagina gewoon te werken als je het adres hebt.
+
+   Daarom deze: als een artikel niet in de catalogus zit, halen we het
+   los op. Dat kost één verzoek en alleen voor een artikel dat er anders
+   helemaal niet was geweest.
+   ======================================================================= */
+
+export async function haalArtikel(slug: string): Promise<Product | null> {
+  try {
+    const res = await fetch(
+      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=${FIELDS}`,
+      { next: { revalidate: 60, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+    );
+    if (!res.ok) return null;
+    const rijen = (await res.json()) as WooProduct[];
+    const rauw = Array.isArray(rijen) ? rijen[0] : null;
+    return rauw ? shape(rauw, 0) : null;
+  } catch (e) {
+    console.warn("[catalogus] los artikel niet op te halen:", slug, e);
+    return null;
+  }
+}

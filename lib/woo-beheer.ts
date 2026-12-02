@@ -28,6 +28,35 @@ function sleutel(): string | null {
   return "Basic " + Buffer.from(`${k}:${s}`).toString("base64");
 }
 
+async function stuur<T>(
+  pad: string,
+  methode: "POST" | "PUT" | "DELETE",
+  lijf?: unknown
+): Promise<Uitkomst<T>> {
+  const auth = sleutel();
+  if (!auth) return { ok: false, fout: "Er staat geen WooCommerce-sleutel ingesteld." };
+  try {
+    const res = await fetch(`${BASIS}/${pad}`, {
+      method: methode,
+      headers: {
+        Authorization: auth,
+        accept: "application/json",
+        ...(lijf ? { "content-type": "application/json" } : {}),
+      },
+      body: lijf ? JSON.stringify(lijf) : undefined,
+      cache: "no-store",
+    });
+    const data = (await res.json().catch(() => ({}))) as T & { message?: string };
+    if (!res.ok) {
+      return { ok: false, fout: data?.message || `WooCommerce gaf ${res.status} op ${pad}.` };
+    }
+    return { ok: true, data };
+  } catch (e) {
+    console.warn("[woo-beheer]", methode, pad, e);
+    return { ok: false, fout: "WooCommerce is even niet bereikbaar." };
+  }
+}
+
 async function haal<T>(pad: string): Promise<Uitkomst<T>> {
   const auth = sleutel();
   if (!auth) return { ok: false, fout: "Er staat geen WooCommerce-sleutel ingesteld." };
@@ -125,3 +154,63 @@ export const haalOrders = (n = 10) =>
 
 /** Eén bestelling, op nummer. Voor de bedankpagina. */
 export const haalOrder = (id: number) => haal<Order>(`orders/${id}`);
+
+/* ------------------------------------------------------- testartikel */
+
+export const TEST_SLUG = "ryanfashion-testartikel";
+
+export type Artikel = {
+  id: number;
+  name: string;
+  slug: string;
+  permalink: string;
+  price: string;
+  status: string;
+};
+
+/** Zoekt het testartikel op, als het er is. */
+export async function zoekTestartikel(): Promise<Artikel | null> {
+  const r = await haal<Artikel[]>(`products?slug=${TEST_SLUG}&status=any`);
+  return r.ok && Array.isArray(r.data) && r.data.length ? r.data[0] : null;
+}
+
+/** Maakt een artikel van één euro aan om een echte bestelling mee te
+ *  doen.
+ *
+ *  Drie keuzes die erin zitten:
+ *
+ *  - `virtual`, zodat WooCommerce geen verzending rekent. Een euro blijft
+ *    dan een euro; de gratis-verzendregel van de winkel begint pas bij
+ *    tweehonderdvijftig en die wil je voor een test niet halen.
+ *  - `catalog_visibility: hidden`, zodat hij niet tussen je echte
+ *    artikelen in de winkel komt te staan. Via de link is hij gewoon
+ *    bereikbaar; onze productpagina haalt een artikel dat niet in de
+ *    etalage staat los op.
+ *  - De naam zegt wat het is, voor het geval iemand hem toch tegenkomt.
+ */
+export async function maakTestartikel(): Promise<Uitkomst<Artikel>> {
+  const bestaat = await zoekTestartikel();
+  if (bestaat) return { ok: true, data: bestaat };
+
+  return stuur<Artikel>("products", "POST", {
+    name: "Testartikel — niet bestellen",
+    slug: TEST_SLUG,
+    type: "simple",
+    status: "publish",
+    catalog_visibility: "hidden",
+    virtual: true,
+    regular_price: "1.00",
+    description:
+      "Dit artikel bestaat alleen om het bestellen en betalen te testen. Het wordt niet verzonden.",
+    short_description: "Testartikel. Hier wordt niets van verstuurd.",
+    manage_stock: false,
+    stock_status: "instock",
+    images: [],
+  });
+}
+
+/** Weer weg ermee, als de test gedaan is. In de prullenbak, niet
+ *  definitief: een bestelling die ernaar verwijst blijft dan leesbaar. */
+export async function verwijderTestartikel(id: number): Promise<Uitkomst<Artikel>> {
+  return stuur<Artikel>(`products/${id}`, "DELETE", undefined);
+}

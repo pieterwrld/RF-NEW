@@ -18,7 +18,7 @@ import {
   VragenKop,
 } from "@/components/ProductExtra";
 import { content, getCatalog, merkTegels, toCard, type Product } from "@/lib/catalog";
-import { maatVoorraad } from "@/lib/woo";
+import { haalArtikel, maatVoorraad } from "@/lib/woo";
 import { getTikTok } from "@/lib/tiktok";
 import { discount, euro, stripBrand } from "@/lib/format";
 
@@ -32,7 +32,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { products } = await getCatalog();
-  const p = products.find((x) => x.slug === slug);
+  const p = products.find((x) => x.slug === slug) ?? (await haalArtikel(slug));
   if (!p) return { title: "Niet gevonden" };
   const titel = `${p.brand} ${stripBrand(p.name, p.brand)}`.trim();
   const omschrijving =
@@ -70,7 +70,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     merkTegels(16),
     maatVoorraad(slug),
   ]);
-  const p = products.find((x) => x.slug === slug);
+  /* Staat het artikel niet in de catalogus, dan halen we het los op. Dat
+     is het geval bij een artikel dat net is toegevoegd en bij een artikel
+     dat bewust buiten de etalage is gehouden. */
+  const p = products.find((x) => x.slug === slug) ?? (await haalArtikel(slug));
   if (!p) notFound();
 
   /* De productgegevens in de taal die Google leest. Hiermee kan de prijs,

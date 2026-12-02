@@ -5,6 +5,8 @@ import { betaalPagina } from "@/lib/wp";
 import {
   bestel,
   bouwWagen,
+  haalCodeWeg,
+  pasCodeToe,
   kiesVerzending,
   zetAdres,
   type Adres,
@@ -88,6 +90,27 @@ export async function berekenMet(adres: Adres): Promise<KassaUit> {
   if (!r.ok) {
     return { ok: false, fout: leesbaar(r.fout) };
   }
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, stand: r.stand };
+}
+
+/** Een kortingscode proberen. Klopt hij niet, dan zegt WooCommerce
+ *  precies waarom en geven we dat door. */
+export async function probeerCode(code: string): Promise<KassaUit> {
+  const spoor = await leesSpoor();
+  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+  if (!code.trim()) return { ok: false, fout: "Vul een code in." };
+  const r = await pasCodeToe(spoor, code);
+  if (!r.ok) return { ok: false, fout: leesbaar(r.fout) };
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, stand: r.stand };
+}
+
+export async function verwijderCode(code: string): Promise<KassaUit> {
+  const spoor = await leesSpoor();
+  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+  const r = await haalCodeWeg(spoor, code);
+  if (!r.ok) return { ok: false, fout: leesbaar(r.fout) };
   await bewaarSpoor(r.stand.spoor);
   return { ok: true, stand: r.stand };
 }

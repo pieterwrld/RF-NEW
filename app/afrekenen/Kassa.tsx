@@ -5,7 +5,14 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useCart } from "@/lib/cart";
 import { euro } from "@/lib/format";
 import type { Adres, WagenStand } from "@/lib/kassa";
-import { berekenMet, kiesVerzendoptie, plaatsBestelling, startKassa } from "./acties";
+import {
+  berekenMet,
+  kiesVerzendoptie,
+  plaatsBestelling,
+  probeerCode,
+  startKassa,
+  verwijderCode,
+} from "./acties";
 import { Check, Clock, Lock, Retour, Shield } from "@/components/icons";
 
 /* ==========================================================================
@@ -146,6 +153,8 @@ export default function Kassa() {
   const [velden, setVelden] = useState<Partial<Record<keyof Adres, string>>>({});
   const [bezig, start] = useTransition();
   const [afrekenen, setAfrekenen] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeFout, setCodeFout] = useState<string | null>(null);
   const berekend = useRef("");
   const gezocht = useRef("");
 
@@ -522,6 +531,28 @@ export default function Kassa() {
                   <dt className="text-mute">Artikelen</dt>
                   <dd className="tnum">{euro(stand.subtotaal)}</dd>
                 </div>
+                {stand.codes.map((c) => (
+                  <div key={c.code} className="flex justify-between">
+                    <dt className="flex items-center gap-1.5 text-mute">
+                      Code {c.code}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          start(async () => {
+                            const r = await verwijderCode(c.code);
+                            if (r.ok) setStand(r.stand);
+                            else setCodeFout(r.fout);
+                          })
+                        }
+                        aria-label={`Code ${c.code} verwijderen`}
+                        className="text-mute-2 underline hover:text-ink"
+                      >
+                        weg
+                      </button>
+                    </dt>
+                    <dd className="tnum">−{euro(c.bedrag)}</dd>
+                  </div>
+                ))}
                 <div className="flex justify-between">
                   <dt className="text-mute">Verzending</dt>
                   <dd className="tnum">{stand.verzending ? euro(stand.verzending) : "Gratis"}</dd>
@@ -543,6 +574,43 @@ export default function Kassa() {
                 ))}
               </ul>
             ) : null}
+
+            {/* Kortingscode. WooCommerce rekent hem na, wij tonen wat hij
+                zegt: of hij geldig is, of het minimumbedrag gehaald is, of
+                hij op deze artikelen mag. */}
+            <div className="mt-4 border-t border-line pt-3.5">
+              <label className="block text-[12px] font-medium text-mute">Kortingscode</label>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase());
+                    setCodeFout(null);
+                  }}
+                  placeholder="Heb je een code?"
+                  aria-label="Kortingscode"
+                  className="h-[42px] w-full min-w-0 rounded-lg border border-line bg-white px-3 text-[13px] uppercase outline-none transition placeholder:normal-case placeholder:text-mute-2 focus:border-bos"
+                />
+                <button
+                  type="button"
+                  disabled={bezig || !code.trim()}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await probeerCode(code);
+                      if (r.ok) {
+                        setStand(r.stand);
+                        setCode("");
+                        setCodeFout(null);
+                      } else setCodeFout(r.fout);
+                    })
+                  }
+                  className="h-[42px] shrink-0 rounded-lg border border-line px-4 text-[13px] font-semibold transition hover:border-bos disabled:text-mute-2"
+                >
+                  Toepassen
+                </button>
+              </div>
+              {codeFout && <p className="mt-1.5 text-[12px] font-medium">{codeFout}</p>}
+            </div>
 
             {fout && <p className="mt-3 text-[13px] font-medium">{fout}</p>}
 

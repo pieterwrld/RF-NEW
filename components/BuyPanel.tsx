@@ -55,8 +55,14 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
     return () => io.disconnect();
   }, []);
 
+  /* Of er überhaupt iets te kiezen valt. Een artikel zonder maten, of
+     een artikel waarvan elke maat op is, hoort niet om een maat te
+     vragen: daar valt niets te kiezen en dan is die melding alleen maar
+     verwarrend. */
+  const kiezen = eerste.length > 0;
+
   function buy() {
-    if (p.sizes.length && !size) {
+    if (kiezen && !size) {
       setWarn(true);
       return;
     }
@@ -164,13 +170,17 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
         <button
           type="button"
           onClick={buy}
-          disabled={Boolean(wacht) || !p.inStock}
+          disabled={Boolean(wacht) || !p.inStock || (p.sizes.length > 0 && !kiezen)}
           className="mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line"
         >
           {/* Bij een uitverkochte maat blijft het label gewoon staan; het
               paneel eronder legt al uit wat er aan de hand is. Twee keer
               hetzelfde zeggen helpt niemand. */}
-          <span>{p.inStock ? "Toevoegen aan winkelwagen" : "Uitverkocht"}</span>
+          <span>
+            {p.inStock && (kiezen || p.sizes.length === 0)
+              ? "Toevoegen aan winkelwagen"
+              : "Uitverkocht"}
+          </span>
           {p.inStock && <span className="tnum opacity-80">{euro(p.price)}</span>}
         </button>
 
@@ -234,7 +244,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
                 onClick={buy}
                 className="h-12 shrink-0 rounded-xl bg-bos px-7 text-[14px] font-semibold text-white"
               >
-                {size ? "Toevoegen" : "Kies maat"}
+                {!kiezen || size ? "Toevoegen" : `Kies ${sizeLabel.toLowerCase()}`}
               </button>
             </div>
           </motion.div>

@@ -8,8 +8,11 @@ import {
   haalWebhooks,
   haalZoneMethodes,
   haalZones,
+  zoekTestartikel,
+  TEST_SLUG,
   type Levering,
 } from "@/lib/woo-beheer";
+import { zetTestartikel, weghalenTestartikel } from "../acties";
 
 export const dynamic = "force-dynamic";
 
@@ -64,11 +67,12 @@ function tijd(s: string | null | undefined) {
 export default async function Koppeling() {
   if (!(await isIngelogd())) redirect("/beheer/inloggen");
 
-  const [webhooks, gateways, zones, orders] = await Promise.all([
+  const [webhooks, gateways, zones, orders, test] = await Promise.all([
     haalWebhooks(),
     haalGateways(),
     haalZones(),
     haalOrders(8),
+    zoekTestartikel(),
   ]);
 
   /* Van elke webhook de laatste leveringen erbij: een webhook die er wel
@@ -240,6 +244,55 @@ export default async function Koppeling() {
               </p>
             )}
           </>
+        )}
+      </Kaart>
+
+      {/* -------------------------------------------------- testartikel */}
+      <Kaart
+        titel="Testartikel"
+        uitleg="Een artikel van één euro om één echte bestelling mee te doen: betalen, bevestigingsmail, en of alles netjes in WooCommerce landt. Het staat niet tussen je gewone artikelen en er wordt niets van verzonden."
+      >
+        {test ? (
+          <div className="space-y-3">
+            <p className="text-[13px]">
+              <Stip goed tekst={`${test.name} staat klaar voor € ${Number(test.price).toFixed(2).replace(".", ",")}`} />
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={`/product/${TEST_SLUG}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center rounded-lg bg-bos px-4 text-[13px] font-semibold text-white transition hover:bg-bos-2"
+              >
+                Open het testartikel
+              </a>
+              <form action={weghalenTestartikel}>
+                <input type="hidden" name="id" value={test.id} />
+                <button
+                  type="submit"
+                  className="h-10 rounded-lg border border-line px-4 text-[13px] font-medium transition hover:border-bos"
+                >
+                  Weghalen
+                </button>
+              </form>
+            </div>
+            <p className="text-[12px] leading-relaxed text-mute">
+              Reken hem af zoals een klant dat doet. In de tabel hieronder zie je hem binnenkomen,
+              met <code className="rounded bg-surf-2 px-1">store-api</code> in de kolom Via.
+            </p>
+          </div>
+        ) : (
+          <form action={zetTestartikel}>
+            <button
+              type="submit"
+              className="h-10 rounded-lg bg-bos px-4 text-[13px] font-semibold text-white transition hover:bg-bos-2"
+            >
+              Testartikel aanmaken
+            </button>
+            <p className="mt-2 text-[12px] text-mute">
+              Dit schrijft naar WooCommerce. Het is het enige wat dit paneel daar aanmaakt.
+            </p>
+          </form>
         )}
       </Kaart>
 

@@ -1,6 +1,8 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { maakTestartikel, verwijderTestartikel } from "@/lib/woo-beheer";
+
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { isIngelogd, wachtwoordKlopt, wisSessie, zetSessie } from "@/lib/beheer-auth";
 import { bewaarInhoud, getBeheerd, INHOUD_TAG, type Beheerd, type Maattabel } from "@/lib/inhoud";
@@ -208,4 +210,28 @@ export async function schrapAanmelding(formulier: FormData) {
 export async function versCatalogus() {
   await eisToegang();
   revalidateTag("catalogus");
+}
+
+/* -------------------------------------------------------- testartikel */
+
+/** Zet een artikel van één euro in de winkel om één echte bestelling mee
+ *  te doen. Het staat niet tussen je gewone artikelen; via de link is het
+ *  wel gewoon te bestellen. */
+export async function zetTestartikel() {
+  const r = await maakTestartikel();
+  if (!r.ok) console.warn("[testartikel]", r.fout);
+  revalidateTag("catalogus");
+  revalidatePath("/beheer/koppeling");
+}
+
+/** En weer weg. Gaat naar de prullenbak van WordPress, zodat een
+ *  bestelling die ernaar verwijst leesbaar blijft. */
+export async function weghalenTestartikel(form: FormData) {
+  const id = Number(form.get("id"));
+  if (Number.isFinite(id) && id > 0) {
+    const r = await verwijderTestartikel(id);
+    if (!r.ok) console.warn("[testartikel]", r.fout);
+  }
+  revalidateTag("catalogus");
+  revalidatePath("/beheer/koppeling");
 }
