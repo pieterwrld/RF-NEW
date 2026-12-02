@@ -26,6 +26,8 @@ import content from "@/data/content.json";
 import { Check, Clock, Close, Lock, Minus, Plus, Retour, Shield, Truck } from "./icons";
 
 const GRATIS = content.shop.freeShipping;
+const VERZEND = content.shop.verzendNL;
+const VERZEND_EU = content.shop.verzendEU;
 const VEER = { type: "spring" as const, stiffness: 300, damping: 34 };
 
 /** Milliseconden tot de volgende werkdag-deadline van 17:00. */
@@ -91,8 +93,13 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
     return () => window.removeEventListener("keydown", esc);
   }, [setOpen]);
 
+  /* Zolang WooCommerce geen gratis-verzendregel heeft staat deze grens op
+     nul, en dan laten we de balk weg in plaats van een grens te beloven
+     die de kassa niet kent. Zet je die regel later wel aan, dan zet je
+     `freeShipping` in het beheerpaneel en komt de balk terug. */
+  const grens = GRATIS > 0;
   const togo = GRATIS - total;
-  const pct = Math.min(100, (total / GRATIS) * 100);
+  const pct = grens ? Math.min(100, (total / GRATIS) * 100) : 0;
 
   // Suggesties die nog niet in de wagen liggen
   const extra = useMemo(() => {
@@ -142,7 +149,9 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                 <div className="shrink-0 border-b border-line bg-surf-2 px-5 py-3.5">
                   <p className="flex items-center gap-2 text-[13px] font-medium">
                     <Truck className="h-4 w-4 shrink-0 stroke-bos" />
-                    {togo > 0 ? (
+                    {!grens ? (
+                      <span>Verzending {euro(VERZEND)} met PostNL-tracking</span>
+                    ) : togo > 0 ? (
                       <span>
                         Nog <span className="tnum font-semibold">{euro(togo)}</span> voor gratis
                         verzending
@@ -151,14 +160,16 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                       <span className="text-bos">Je verzending is gratis</span>
                     )}
                   </p>
-                  <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-line">
-                    <motion.div
-                      className="h-full rounded-full bg-bos"
-                      initial={false}
-                      animate={{ width: `${pct}%` }}
-                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    />
-                  </div>
+                  {grens && (
+                    <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-line">
+                      <motion.div
+                        className="h-full rounded-full bg-bos"
+                        initial={false}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                      />
+                    </div>
+                  )}
                   <div className="mt-3">
                     <Aftellen />
                   </div>
@@ -174,8 +185,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                     </span>
                     <p className="display-500 text-[21px]">Je winkelwagen is leeg</p>
                     <p className="mx-auto mt-2 max-w-[30ch] text-[14px] text-mute">
-                      Gratis verzending vanaf {euro(GRATIS)} en voor 17:00 besteld is morgen in
-                      huis.
+                      Voor 17:00 besteld is morgen in huis, met tracking van PostNL.
                     </p>
                     <Link
                       href="/collectie"
@@ -335,17 +345,20 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                     <span className="tnum display-500 text-[24px]">{euro(total)}</span>
                   </p>
                   <p className="mb-3.5 mt-1 text-[12px] text-mute">
-                    {togo > 0
-                      ? `Verzending ${euro(495)}, gratis vanaf ${euro(GRATIS)}.`
-                      : "Verzending is gratis."}
+                    {!grens
+                      ? `Verzending ${euro(VERZEND)} in Nederland, ${euro(VERZEND_EU)} naar België en Duitsland.`
+                      : togo > 0
+                        ? `Verzending ${euro(VERZEND)}, gratis vanaf ${euro(GRATIS)}.`
+                        : "Verzending is gratis."}
                   </p>
 
-                  <button
-                    type="button"
+                  <Link
+                    href="/afrekenen"
+                    onClick={() => setOpen(false)}
                     className="grid h-[54px] w-full place-items-center rounded-full bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2"
                   >
                     Afrekenen
-                  </button>
+                  </Link>
 
                   <ul className="mt-3.5 grid grid-cols-3 gap-2 text-[11px] text-mute">
                     <li className="flex items-center gap-1.5">

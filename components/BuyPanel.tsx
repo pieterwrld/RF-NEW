@@ -200,7 +200,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
           {/* Twee punten die niet al in het blok eronder staan. Vijf keer
               hetzelfde argument op een pagina overtuigt niemand. */}
           {[
-            "Gratis verzending vanaf €250",
+            "Verzending €9,99 met PostNL-tracking",
             "Op voorraad, vandaag verzonden",
           ].map((t) => (
             <li key={t} className="flex items-center gap-2">

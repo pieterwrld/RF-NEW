@@ -7,8 +7,10 @@
     "ratingLabel": "Uitstekend",
     "customers": "4.500+",
     "email": "support@ryanfashionshop.com",
-    "freeShipping": 25000,
-    "currency": "EUR"
+    "freeShipping": 0,
+    "currency": "EUR",
+    "verzendNL": 999,
+    "verzendEU": 1499
   },
   "socials": {
     "tiktok": "https://www.tiktok.com/@ryanfashion_",
@@ -80,7 +82,7 @@
     },
     {
       "icoon": "truck",
-      "tekst": "Gratis verzending vanaf €250"
+      "tekst": "Verzending \u20ac9,99, altijd met tracking"
     },
     {
       "icoon": "ster",

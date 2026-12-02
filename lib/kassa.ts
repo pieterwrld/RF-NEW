@@ -48,7 +48,7 @@ export type Verzendoptie = { id: string; naam: string; prijs: number; gekozen: b
 
 export type WagenStand = {
   spoor: Spoor;
-  regels: { naam: string; aantal: number; prijs: number; maat: string }[];
+  regels: { naam: string; aantal: number; prijs: number; maat: string; foto: string }[];
   aantal: number;
   subtotaal: number;
   verzending: number;
@@ -110,6 +110,7 @@ type WooWagen = {
     name: string;
     quantity: number;
     prices: WooPrijzen;
+    images?: { thumbnail?: string; src?: string }[];
     variation?: { attribute: string; value: string }[];
   }[];
   items_count: number;
@@ -145,6 +146,7 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
       aantal: i.quantity,
       prijs: naarCent(i.prices?.price, i.prices?.currency_minor_unit ?? e) * i.quantity,
       maat: (i.variation ?? []).map((v) => v.value).join(", "),
+      foto: i.images?.[0]?.thumbnail || i.images?.[0]?.src || "",
     })),
     aantal: w.items_count ?? 0,
     subtotaal: naarCent(w.totals?.total_items, e),

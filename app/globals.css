@@ -316,6 +316,19 @@ body:has(.beheer-root) > main {
   padding: 0;
 }
 
+/* De kassa draait op dezelfde manier: wie gaat betalen krijgt geen menu,
+   geen zoekbalk en geen winkelwagenknop te zien, want elke knop daar leidt
+   hem weg bij het enige wat nog moet gebeuren. De pagina zet zijn eigen,
+   kale kop en voet neer. */
+body:has(.kassa-root) > header,
+body:has(.kassa-root) > footer,
+body:has(.kassa-root) .skip {
+  display: none;
+}
+body:has(.kassa-root) > main {
+  padding: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail { animation: none; }
   *, *::before, *::after {

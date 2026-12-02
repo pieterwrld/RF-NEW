@@ -36,87 +36,76 @@ heb", punt 2.
 De winkel is dus geen kopie en geen export. WooCommerce blijft de bron
 en wordt nooit overschreven.
 
-## Wat er nog niet werkt
+## De kassa staat er
 
-**De knop Afrekenen doet niets.** Dat is het enige echte gat. Je kunt op
-de nieuwe site alles bekijken en in de wagen leggen, maar niet betalen.
-Zolang dat zo is kan de nieuwe site niet de winkel zijn.
+De knop Afrekenen werkt. Hij gaat niet meer naar de oude winkel met een
+ander thema, een andere kop en een andere voet, maar naar `/afrekenen` op
+de nieuwe site: onze eigen pagina, zonder menu en zonder zoekbalk, want
+wie gaat betalen moet niet meer worden weggeleid.
 
-Alles eromheen staat al klaar: de winkelwagen draagt sinds vandaag de
-variant-id van elke maat met zich mee, en dat is precies wat WooCommerce
-nodig heeft om te weten wélk artikel in welke maat het is.
+Wat er onder water gebeurt:
 
-## Wat ik heb nagemeten over het afrekenen
+1. Onze server legt je wagen bij WooCommerce neer, met de variant-id van
+   elke maat, dus de juiste maat van het juiste artikel.
+2. Je vult je adres in; WooCommerce rekent verzending en btw uit.
+3. Je drukt op betalen; WooCommerce maakt de bestelling aan en stuurt je
+   door naar iDEAL.
 
-De Store API van je winkel biedt niet alleen producten maar ook een
-winkelwagen en een kassa:
+De bestelling komt dus gewoon in WooCommerce terecht. Bevestigingsmail,
+MyParcel en Klaviyo blijven werken zoals ze werkten. Aan WordPress is
+niets veranderd.
 
-```
-/wc/store/v1/cart            /wc/store/v1/cart/add-item
-/wc/store/v1/checkout        /wc/store/v1/cart/select-shipping-rate
-```
+**De bedragen komen uit WooCommerce en worden door ons nooit nagerekend.**
+Wat er op het scherm staat is wat er wordt afgeschreven. Zou ik de btw of
+de verzendkosten zelf uitrekenen, dan is het wachten op de dag dat die
+twee uit elkaar lopen.
 
-Belangrijker nog: de kassa meldt zelf welke betaalmethode eraan hangt, en
-dat is `opuspro_ideal`. Je iDEAL is dus bereikbaar via deze weg. Dat is
-het halve antwoord op de vraag of het kan.
+### Wat ik heb nagelopen
 
-Eén ding staat niet open: de browser van een bezoeker mag deze endpoints
-niet rechtstreeks aanroepen vanaf een ander domein. Onze eigen server
-mag dat wel. Dat is geen probleem, alleen een bouwkeuze: het verkeer
-loopt via onze server in plaats van via de browser.
+| | |
+|---|---|
+| Wagen overdragen, juiste maat | werkt |
+| Voorraadgrens | werkt (2 op voorraad = geen 15 in de wagen) |
+| Verzending Nederland | € 9,99 PostNL |
+| Verzending België | € 14,99 BPost |
+| Verzending Duitsland | € 14,99 DHL |
+| Postcode die niet bij het land past | nette melding in plaats van een foutcode |
+| Betaalmethode | `opuspro_ideal`, de enige die de winkel aanbiedt |
+| Op mobiel | eigen balk onderin met bedrag en knop |
 
-## Drie manieren om af te rekenen
+### Twee dingen die je moet weten
 
-### 1. Overdragen aan WooCommerce, één artikel
+**1. Er is géén gratis verzending.** Dat is het enige wat ik onderweg
+echt ben tegengekomen. De site beloofde overal "gratis verzending vanaf
+€ 250, daaronder € 4,95". WooCommerce rekent € 9,99 binnen Nederland,
+ongeacht het bedrag; op een bestelling van € 215,99 kwam er gewoon € 9,99
+bij. Er staat geen gratis-verzendregel in je winkel.
 
-De bezoeker klikt Afrekenen en komt op `ryanfashionshop.com/checkout-2/`
-met het artikel al in de wagen. Vanaf daar is het jouw vertrouwde kassa:
-iDEAL, bevestigingsmails, MyParcel, Klaviyo, allemaal onaangeroerd.
+Ik heb die belofte overal weggehaald en vervangen door wat er echt
+gebeurt, want zodra het afrekenen openstaat ziet een klant anders € 9,99
+nadat hem € 4,95 is beloofd, en dat is erger dan een lelijke zin.
 
-- Werkt vandaag, zonder dat er iets aan WordPress verandert.
-- Geen enkel risico voor je geldstroom.
-- **Maar**: WooCommerce kent geen adres waarmee je meerdere artikelen
-  tegelijk in de wagen legt. Met twee truien in je mandje gaat dit niet.
+Wil je die gratis verzending wél, dan is dat een regel die je in
+WooCommerce aanzet (Verzending → zone Nederland → Gratis verzending, met
+een minimumbedrag). Zeg het als je dat doet, dan zet ik `freeShipping` in
+het beheerpaneel weer op € 250 en komt de balk "nog zoveel tot gratis
+verzending" vanzelf terug.
 
-### 2. Afrekenen op de nieuwe site
+**2. De bedankpagina is nog die van WooCommerce.** Na iDEAL stuurt de
+betaalprovider de klant terug naar `ryanfashionshop.com/checkout-2/
+order-received/...`, en dat is het oude thema. Die terugkeer-URL bouwt de
+gateway zelf; die kan ik niet omleggen zonder in WordPress te zijn. Zodra
+het domein verhuisd is valt dat vanzelf op zijn plek. Wil je het eerder,
+dan is er één regel in WordPress voor nodig en dat is precies wat je nu
+niet wil.
 
-Onze server bouwt de winkelwagen via de Store API, de bezoeker vult zijn
-adres in op onze pagina, en wij melden de bestelling aan bij WooCommerce.
-Die maakt de order aan en stuurt hem door naar iDEAL.
+## Wat er nog niet is nagelopen
 
-- Werkt met elk aantal artikelen.
-- Er verandert niets aan WordPress.
-- De order komt gewoon in WooCommerce terecht, dus mails, MyParcel en
-  Klaviyo blijven werken.
-- **Maar**: de bestelling wordt door onze code aangemaakt. Zit daar een
-  fout in, dan gaat er een echte bestelling mis. Dit moet getest worden
-  met een echte betaling voordat iemand het gebruikt.
-- En er is één onbekende: of `opuspro_ideal` via deze weg netjes
-  doorstuurt naar de bank. Dat kan ik niet uitzoeken zonder één echte
-  bestelling te plaatsen.
-
-### 3. Het domein verhuizen
-
-WordPress naar `wp.ryanfashionshop.com`, het hoofddomein naar Vercel.
-Dan delen beide kanten een koekje en kun je de wagen zonder trucs
-overdragen, met elk aantal artikelen, op de kassa die je nu al hebt.
-
-- Technisch het schoonst en op termijn waar we naartoe willen.
-- **Maar**: hiervoor moet er wél iets in WordPress veranderen, en dat wil
-  je nu juist niet. Zie `DRAAIBOEK.md` voor het volledige stappenplan.
-
-### Wat ik zou doen
-
-Nummer 2, maar niet vannacht in één ruk. Eerst bouwen en nalopen, dan
-samen één echte bestelling van een paar euro die je daarna terugboekt.
-Pas als die bestelling netjes in WooCommerce staat, met de juiste regels
-en de juiste prijs, zetten we hem open.
-
-Dat kan rustig, want er is geen haast die je denkt te hebben: de nieuwe
-site staat op `rf-test-acme-b883.vercel.app` en je echte domein wijst nog
-gewoon naar WordPress. Er kan vannacht dus niets omvallen. Het omzetten
-van het domein is een losse handeling, later, als het afrekenen bewezen
-werkt.
+Eén ding, en dat kan ik niet alleen: **of iDEAL langs deze weg netjes
+doorstuurt naar de bank.** De winkel meldt `opuspro_ideal` als
+betaalmethode en de bestelling wordt aangemaakt, maar of de provider ook
+een betaal-URL teruggeeft weet ik pas als er één echte bestelling is
+geplaatst. Daarom staat die hieronder.
 
 ## Wat ik van je nodig heb
 
@@ -161,9 +150,23 @@ betekenen:
 
 ### 4. Eén echte bestelling, voordat we het afrekenen openzetten
 
-Een goedkoop artikel, zelf besteld en betaald, die je daarna terugboekt.
-Dat is de enige manier om zeker te weten dat iDEAL, de bevestigingsmail,
-MyParcel en Klaviyo het alle vier doen langs de nieuwe weg.
+Dit is het enige wat nog tussen ons en een werkende winkel staat.
+
+Ga naar `https://new.ryanfashionshop.com`, leg iets goedkoops in je wagen
+(de Maison Margiela t-shirt staat op € 19,99), reken af met je eigen
+adres en betaal met iDEAL. Daarna boek je hem terug.
+
+Waar ik dan op let:
+
+- kom je bij je bank uit, of blijft de pagina hangen;
+- staat de bestelling in WooCommerce met de juiste regel, maat en prijs;
+- is de bevestigingsmail verstuurd;
+- heeft MyParcel hem opgepakt;
+- staat hij in Klaviyo.
+
+Pas als die vijf kloppen is dit af. Gaat er iets mis, dan staat er één
+bestelling van twintig euro in je systeem en verder niets: de oude winkel
+en WordPress zijn hierbij niet aangeraakt.
 
 ### 5. Een beslissing over de domeinverhuizing
 

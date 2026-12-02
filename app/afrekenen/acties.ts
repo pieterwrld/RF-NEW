@@ -1,0 +1,142 @@
+"use server";
+
+import { cookies } from "next/headers";
+import {
+  bestel,
+  bouwWagen,
+  kiesVerzending,
+  zetAdres,
+  type Adres,
+  type Regel,
+  type Spoor,
+  type WagenStand,
+} from "@/lib/kassa";
+
+/* ==========================================================================
+   De handelingen van de kassa.
+
+   Alles loopt hier, op de server. De browser van de bezoeker praat nooit
+   rechtstreeks met WooCommerce: die stuurt geen CORS-kop mee, en het is
+   ook niet nodig.
+
+   Het kaartje van de winkelwagen (`Cart-Token` plus de nonce) gaat in een
+   cookie op ons eigen domein, httpOnly, zodat geen script erbij kan. Zo
+   vindt iemand zijn wagen terug als hij het formulier halverwege verlaat.
+
+   Belangrijk: de bedragen die de bezoeker ziet komen uit WooCommerce en
+   worden hier niet nagerekend. Wat er staat is dus wat er wordt
+   afgeschreven. Zou ik de btw of de verzendkosten zelf uitrekenen, dan is
+   het wachten op de dag dat die twee uit elkaar lopen.
+   ========================================================================== */
+
+const KOEK = "rf_wagen";
+
+async function leesSpoor(): Promise<Spoor | undefined> {
+  const pot = await cookies();
+  const rauw = pot.get(KOEK)?.value;
+  if (!rauw) return undefined;
+  try {
+    const s = JSON.parse(rauw) as Spoor;
+    return s?.token ? s : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function bewaarSpoor(spoor: Spoor) {
+  const pot = await cookies();
+  pot.set(KOEK, JSON.stringify(spoor), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: true,
+    path: "/",
+    maxAge: 60 * 60 * 6,
+  });
+}
+
+/** WooCommerce controleert de postcode tegen het land en antwoordt dan
+ *  met "Ongeldige parameter(s): billing_address, shipping_address". Daar
+ *  heeft niemand iets aan, dus zeggen we wat er echt aan de hand is. */
+function leesbaar(fout: string): string {
+  if (/ongeldige parameter|invalid parameter/i.test(fout)) {
+    return "Je postcode past niet bij het gekozen land. Controleer allebei even.";
+  }
+  return fout;
+}
+
+export type KassaUit =
+  | { ok: true; stand: WagenStand }
+  | { ok: false; fout: string };
+
+/** Zet onze eigen winkelwagen over naar die van WooCommerce en geeft de
+ *  echte stand terug: regels, verzendkosten, btw en totaal. */
+export async function startKassa(regels: Regel[]): Promise<KassaUit> {
+  if (!regels.length) return { ok: false, fout: "Je winkelwagen is leeg." };
+  const r = await bouwWagen(regels, await leesSpoor());
+  if (!r.ok) return r;
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, stand: r.stand };
+}
+
+/** Het adres doorgeven, zodat WooCommerce de verzendkosten en de btw kan
+ *  uitrekenen. Daarna pas weten we het echte totaal. */
+export async function berekenMet(adres: Adres): Promise<KassaUit> {
+  const spoor = await leesSpoor();
+  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+  const r = await zetAdres(spoor, adres);
+  if (!r.ok) {
+    return { ok: false, fout: leesbaar(r.fout) };
+  }
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, stand: r.stand };
+}
+
+export async function kiesVerzendoptie(rateId: string): Promise<KassaUit> {
+  const spoor = await leesSpoor();
+  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+  const r = await kiesVerzending(spoor, rateId);
+  if (!r.ok) return r;
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, stand: r.stand };
+}
+
+export type BestelUit =
+  | { ok: true; betaalUrl: string; orderId: number }
+  | { ok: false; fout: string };
+
+/** Zet de bestelling door. Hierna bestaat de order in WooCommerce en gaat
+ *  de bezoeker naar zijn bank. */
+export async function plaatsBestelling(
+  adres: Adres,
+  opmerking: string
+): Promise<BestelUit> {
+  const spoor = await leesSpoor();
+  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+
+  /* Het adres nog één keer doorgeven vlak voor het afrekenen. Anders kan
+     iemand het formulier aanpassen nadat de kosten zijn uitgerekend en
+     betaalt hij de verzending van een ander land. */
+  const vers = await zetAdres(spoor, adres);
+  if (!vers.ok) return { ok: false, fout: leesbaar(vers.fout) };
+  await bewaarSpoor(vers.stand.spoor);
+
+  const r = await bestel(vers.stand.spoor, adres, "opuspro_ideal", opmerking);
+  if (!r.ok) return { ok: false, fout: r.fout };
+  if (!r.betaalUrl) {
+    /* De order staat er wel, maar we weten niet waar hij moet betalen.
+       Dan is doorsturen naar de kassa van de winkel beter dan hem hier
+       laten staan met een bestelling die in de lucht hangt. */
+    return {
+      ok: false,
+      fout:
+        "De bestelling is aangemaakt maar we konden je niet doorsturen naar iDEAL. " +
+        `Neem contact op en noem bestelnummer ${r.orderId}.`,
+    };
+  }
+
+  /* De wagen is weg zodra de order bestaat; laat de koek niet rondslingeren. */
+  const pot = await cookies();
+  pot.delete(KOEK);
+
+  return { ok: true, betaalUrl: r.betaalUrl, orderId: r.orderId };
+}

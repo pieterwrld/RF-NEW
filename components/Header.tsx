@@ -41,7 +41,7 @@ const EASE_GLAS = [0.32, 0.72, 0, 1] as const;
    je ook aan een flard genoeg hebt. */
 const ANN = [
   { Icoon: Clock, tekst: "Voor 17:00 besteld, morgen in huis" },
-  { Icoon: Truck, tekst: "Gratis verzending vanaf \u20ac250" },
+  { Icoon: Truck, tekst: "Verzending \u20ac9,99 met PostNL-tracking" },
   { Icoon: Shield, tekst: "Nr. 1 in merkkleding" },
 ];
 
