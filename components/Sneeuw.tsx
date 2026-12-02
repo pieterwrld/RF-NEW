@@ -48,26 +48,39 @@ function maak(n: number): Vlok[] {
   return uit;
 }
 
-/** Een kristal: zes armen met zijtakjes, zoals een vlok er echt uitziet. */
+/** Een sneeuwkristal.
+ *
+ *  Zes armen vanuit het midden, elk met twee paar zijtakken en een
+ *  vorkje aan het eind: de vorm die iedereen herkent. Dikkere lijnen en
+ *  ronde uiteinden, want dunne haartjes lezen van een afstand als een
+ *  spinnenweb in plaats van als sneeuw. In het midden een kleine
+ *  zeshoek, zoals een echt kristal ook heeft. */
 function Kristal({ maat }: { maat: number }) {
   return (
     <svg
       width={maat}
       height={maat}
-      viewBox="0 0 24 24"
+      viewBox="0 0 32 32"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.1"
+      strokeWidth="2"
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden
     >
       {[0, 60, 120].map((hoek) => (
-        <g key={hoek} transform={`rotate(${hoek} 12 12)`}>
-          <line x1="12" y1="1.5" x2="12" y2="22.5" />
-          <path d="M12 5 9.2 7.8M12 5l2.8 2.8M12 19l-2.8-2.8M12 19l2.8-2.8" />
-          <path d="M12 9.2 10.1 11.1M12 9.2l1.9 1.9" opacity="0.75" />
+        <g key={hoek} transform={`rotate(${hoek} 16 16)`}>
+          {/* de arm, van rand tot rand */}
+          <line x1="16" y1="2" x2="16" y2="30" />
+          {/* twee paar zijtakken per uiteinde, naar buiten wijzend */}
+          <path d="M16 7.5 11.6 3.1M16 7.5l4.4-4.4" />
+          <path d="M16 13 12.8 9.8M16 13l3.2-3.2" />
+          <path d="M16 24.5 11.6 28.9M16 24.5l4.4 4.4" />
+          <path d="M16 19 12.8 22.2M16 19l3.2 3.2" />
         </g>
       ))}
+      {/* het hart van het kristal */}
+      <circle cx="16" cy="16" r="1.9" fill="currentColor" stroke="none" />
     </svg>
   );
 }

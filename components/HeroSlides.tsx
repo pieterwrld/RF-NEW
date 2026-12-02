@@ -201,11 +201,13 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
               </span>
             ))}
             {glans && (
-              <span className="inline-block overflow-hidden px-[0.08em] align-bottom">
+              /* Op een eigen regel, recht. Schuin zetten gaf de kop een
+                 knik die niet bij de rest van de winkel past. */
+              <span className="block overflow-hidden">
                 <motion.span
                   className="glans inline-block"
-                  initial={{ y: "108%", rotate: 0 }}
-                  animate={{ y: 0, rotate: -2.4 }}
+                  initial={{ y: "108%" }}
+                  animate={{ y: 0 }}
                   transition={{ duration: 0.95, ease: EASE, delay: 0.18 + woorden.length * 0.07 }}
                 >
                   {glans}
@@ -226,13 +228,13 @@ export default function HeroSlides({ slides }: { slides: Slide[] }) {
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link
                 href={s.href}
-                className="grid h-[54px] place-items-center rounded-full bg-white px-8 text-[14px] font-semibold text-bos transition hover:bg-white/88"
+                className="knop grid h-[54px] place-items-center rounded-full bg-white px-8 text-[14px] font-bold text-bos transition hover:bg-white/88"
               >
                 {s.cta}
               </Link>
               <Link
                 href={s.href2 ?? "/collectie"}
-                className="glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-semibold text-white transition hover:bg-white/20"
+                className="knop glas-groen grid h-[54px] place-items-center rounded-full px-8 text-[14px] font-bold text-white transition hover:bg-white/20"
               >
                 {s.cta2 ?? "Alles bekijken"}
               </Link>

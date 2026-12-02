@@ -184,6 +184,25 @@ img { display: block; max-width: 100%; }
     text-transform: uppercase;
   }
 
+  /* ----------------------------------------------------------- knoppen
+
+     Elke knop waar je op drukt om iets te doen draagt dezelfde stem:
+     Archivo Expanded, vet, in hoofdletters. Dat is het lettertype van de
+     koppen, en een knop hoort bij de koppen te horen en niet bij de
+     lopende tekst.
+
+     Iets ruimere letterafstand dan bij een kop, want hoofdletters in een
+     klein formaat lopen anders aan elkaar vast. */
+  .knop {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 118;
+    /* Het gewicht staat in de klasse zelf op de knop (font-bold), want
+       een utility wint het van deze laag. Hier alleen wat daar niet
+       staat. */
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+  }
+
   .display-500 {
     font-family: var(--font-display);
     font-variation-settings: "wdth" 118;
@@ -402,7 +421,9 @@ body:has(.kassa-root) > main {
 .vlok {
   position: absolute;
   top: -8vh;
-  color: #fff;
+  /* IJsblauw, niet wit. Wit leest als stof; dit blauw hoort bij sneeuw
+     en houdt zich staande op zowel het donkergroen als het wit. */
+  color: #bfe3ff;
   will-change: transform;
   animation-name: vlok-val;
   animation-timing-function: linear;
@@ -411,8 +432,8 @@ body:has(.kassa-root) > main {
      zachte witte gloed laat de vlok zien op de foto's en op het groen;
      het dunne donkere randje laat hem zien op de witte stukken, waar
      wit op wit anders helemaal verdwijnt. */
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55))
-    drop-shadow(0 1px 1.5px rgba(12, 43, 32, 0.28));
+  filter: drop-shadow(0 0 6px rgba(191, 227, 255, 0.75))
+    drop-shadow(0 1px 2px rgba(18, 52, 86, 0.35));
 }
 
 .vlok svg {

@@ -171,7 +171,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
           type="button"
           onClick={buy}
           disabled={Boolean(wacht) || !p.inStock || (p.sizes.length > 0 && !kiezen)}
-          className="mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line"
+          className="knop mt-6 flex h-[58px] w-full items-center justify-between gap-4 rounded-xl bg-bos px-7 text-[15px] font-bold text-white transition hover:bg-bos-2 disabled:cursor-not-allowed disabled:bg-line disabled:text-mute disabled:hover:bg-line"
         >
           {/* Bij een uitverkochte maat blijft het label gewoon staan; het
               paneel eronder legt al uit wat er aan de hand is. Twee keer
@@ -242,7 +242,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
               <button
                 type="button"
                 onClick={buy}
-                className="h-12 shrink-0 rounded-xl bg-bos px-7 text-[14px] font-semibold text-white"
+                className="knop h-12 shrink-0 rounded-xl bg-bos px-7 text-[14px] font-bold text-white"
               >
                 {!kiezen || size ? "Toevoegen" : `Kies ${sizeLabel.toLowerCase()}`}
               </button>
@@ -349,7 +349,7 @@ function MailMij({
           <button
             type="submit"
             disabled={bezig}
-            className="h-[50px] w-full rounded-lg bg-bos text-[14px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+            className="knop h-[50px] w-full rounded-lg bg-bos text-[14px] font-bold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
           >
             {bezig ? "Bezig…" : "Houd me op de hoogte"}
           </button>

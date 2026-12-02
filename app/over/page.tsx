@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Hulp, InfoBody } from "@/components/Info";
-import { getCatalog, navCats, toCard } from "@/lib/catalog";
+import { content, getCatalog, navCats } from "@/lib/catalog";
 import { catBeeld, merkBeeld } from "@/lib/beeld";
 import { Clock, Hanger, Shield, Truck } from "@/components/icons";
 
@@ -22,19 +22,6 @@ const CIJFERS = [
 export default async function Over() {
   const [{ products }, cats] = await Promise.all([getCatalog(), navCats(4)]);
   const merken = [...new Set(products.map((p) => p.brand).filter(Boolean))].slice(0, 8);
-  /* Drie artikelen uit drie verschillende hoeken van de winkel. Pak je
-     gewoon de eerste drie, dan staan er drie sneakers naast elkaar. */
-  const gezien = new Set<string>();
-  const uitgelicht = products
-    .filter((p) => {
-      if (!p.inStock || !p.images[0]) return false;
-      const hoek = p.cats.find((c) => !["heren", "dames", "kids", "sale", "nieuw"].includes(c)) ?? "";
-      if (gezien.has(hoek)) return false;
-      gezien.add(hoek);
-      return true;
-    })
-    .slice(0, 3)
-    .map(toCard);
 
   return (
     <>
@@ -54,36 +41,30 @@ export default async function Over() {
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link
                 href="/collectie"
-                className="inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-semibold text-white transition hover:bg-bos-2"
+                className="knop inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-bold text-white transition hover:bg-bos-2"
               >
                 Bekijk de collectie
               </Link>
               <Link
                 href="/merken"
-                className="inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-semibold transition hover:border-bos"
+                className="knop inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-bold transition hover:border-bos"
               >
                 Alle merken
               </Link>
             </div>
           </div>
 
-          {/* Drie artikelen uit de eigen voorraad; geen geleende sfeerfoto's. */}
-          <div className="grid grid-cols-3 gap-2.5">
-            {uitgelicht.map((p, i) => (
-              <Link
-                key={p.slug}
-                href={`/product/${p.slug}`}
-                className={`overflow-hidden rounded-xl bg-surf-2 ${i === 1 ? "mt-6" : ""}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.images[0]?.c}
-                  alt={`${p.brand} ${p.name}`}
-                  className="aspect-[3/4] w-full object-cover transition duration-700 hover:scale-[1.04]"
-                  loading="eager"
-                />
-              </Link>
-            ))}
+          {/* Eén beeld uit de eigen voorraad: een complete outfit zoals
+              wij hem samenstellen. Dat zegt meer dan drie losse foto's
+              van artikelen die toevallig vooraan stonden. */}
+          <div className="overflow-hidden rounded-2xl bg-surf-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={content.over.foto}
+              alt="Een complete outfit uit de collectie van Ryanfashion"
+              className="aspect-[4/5] w-full object-cover"
+              loading="eager"
+            />
           </div>
         </div>
       </header>

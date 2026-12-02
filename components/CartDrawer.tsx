@@ -232,7 +232,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                     <Link
                       href="/collectie"
                       onClick={() => setOpen(false)}
-                      className="mt-6 inline-grid h-12 place-items-center rounded-full bg-bos px-7 text-[14px] font-semibold text-white"
+                      className="knop mt-6 inline-grid h-12 place-items-center rounded-full bg-bos px-7 text-[14px] font-bold text-white"
                     >
                       Begin met shoppen
                     </Link>
@@ -352,7 +352,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                                     variatieId: s.maatIds?.[maat.toLowerCase()] ?? null,
                                   })
                                 }
-                                className="shrink-0 rounded-full border border-bos px-3 py-1.5 text-[12px] font-semibold text-bos transition hover:bg-bos hover:text-white"
+                                className="knop shrink-0 rounded-full border border-bos px-3 py-1.5 text-[12px] font-bold text-bos transition hover:bg-bos hover:text-white"
                               >
                                 {maat} erbij
                               </button>
@@ -397,7 +397,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                   <Link
                     href="/afrekenen"
                     onClick={() => setOpen(false)}
-                    className="grid h-[54px] w-full place-items-center rounded-full bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2"
+                    className="knop grid h-[54px] w-full place-items-center rounded-full bg-bos text-[15px] font-bold text-white transition hover:bg-bos-2"
                   >
                     Afrekenen
                   </Link>

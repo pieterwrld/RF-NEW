@@ -35,13 +35,13 @@ export default async function Pagina({
         <div className="mt-8 flex flex-wrap justify-center gap-2.5">
           <Link
             href="/collectie"
-            className="inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-semibold text-white transition hover:bg-bos-2"
+            className="knop inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-bold text-white transition hover:bg-bos-2"
           >
             Naar de winkel
           </Link>
           <Link
             href="/contact"
-            className="inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-semibold transition hover:border-bos"
+            className="knop inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-bold transition hover:border-bos"
           >
             Contact
           </Link>

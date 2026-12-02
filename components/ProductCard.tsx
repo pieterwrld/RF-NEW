@@ -88,7 +88,7 @@ export default function ProductCard({
         </div>
 
         {off > 0 && (
-          <span className="tnum absolute left-2.5 top-2.5 rounded-full bg-bos px-2.5 py-1 text-[10px] font-semibold text-white">
+          <span className="knop tnum absolute left-2.5 top-2.5 rounded-full bg-bos px-2.5 py-1 text-[10px] font-bold text-white">
             {"−" + off + "%"}
           </span>
         )}

@@ -126,7 +126,7 @@ export default async function Collectie({ searchParams }: { searchParams: Promis
             </p>
             <Link
               href="/collectie"
-              className="mt-7 inline-grid h-12 place-items-center rounded-full bg-bos px-7 text-[14px] font-semibold text-white"
+              className="knop mt-7 inline-grid h-12 place-items-center rounded-full bg-bos px-7 text-[14px] font-bold text-white"
             >
               Alle filters wissen
             </Link>
@@ -147,7 +147,7 @@ export default async function Collectie({ searchParams }: { searchParams: Promis
                 <Link
                   href={`/collectie?${nextParams.toString()}`}
                   scroll={false}
-                  className="inline-flex h-[52px] items-center gap-2.5 rounded-full border border-line px-8 text-[14px] font-semibold transition hover:border-bos hover:bg-bos hover:text-white"
+                  className="knop inline-flex h-[52px] items-center gap-2.5 rounded-full border border-line px-8 text-[14px] font-bold transition hover:border-bos hover:bg-bos hover:text-white"
                 >
                   Toon meer
                   <Arrow className="h-[18px] w-[18px] stroke-current" />

@@ -221,7 +221,7 @@ export default async function Home() {
             </p>
             <Link
               href="/collectie"
-              className="group mt-9 inline-flex h-[56px] items-center gap-2.5 rounded-full bg-white px-9 text-[15px] font-semibold text-bos transition hover:bg-white/88"
+              className="knop group mt-9 inline-flex h-[56px] items-center gap-2.5 rounded-full bg-white px-9 text-[15px] font-bold text-bos transition hover:bg-white/88"
             >
               Shop de collectie
               <Arrow className="h-[18px] w-[18px] stroke-current transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1" />

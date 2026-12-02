@@ -191,7 +191,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {off > 0 && (
                 <>
                   <s className="text-[16px] text-mute">{euro(p.regular)}</s>
-                  <span className="rounded-full bg-bos px-2.5 py-1 text-[11px] font-semibold text-white">
+                  <span className="knop rounded-full bg-bos px-2.5 py-1 text-[11px] font-bold text-white">
                     {"−" + off + "%"}
                   </span>
                 </>

@@ -50,7 +50,7 @@ export default async function NietGevonden() {
         />
         <button
           type="submit"
-          className="grid h-[52px] shrink-0 place-items-center rounded-xl bg-bos px-6 text-[15px] font-semibold text-white transition hover:bg-bos-2"
+          className="knop grid h-[52px] shrink-0 place-items-center rounded-xl bg-bos px-6 text-[15px] font-bold text-white transition hover:bg-bos-2"
         >
           Zoeken
         </button>

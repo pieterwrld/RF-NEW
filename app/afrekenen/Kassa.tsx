@@ -311,7 +311,7 @@ export default function Kassa() {
         <p className="mt-3 text-[14px] text-mute">Leg eerst iets in je wagen om af te rekenen.</p>
         <Link
           href="/collectie"
-          className="mt-7 inline-flex h-[52px] items-center rounded-xl bg-bos px-7 text-[15px] font-semibold text-white transition hover:bg-bos-2"
+          className="knop mt-7 inline-flex h-[52px] items-center rounded-xl bg-bos px-7 text-[15px] font-bold text-white transition hover:bg-bos-2"
         >
           Naar de collectie
         </Link>
@@ -367,7 +367,7 @@ export default function Kassa() {
                       } else setCodeFout(r.fout);
                     })
                   }
-                  className="h-[42px] shrink-0 rounded-lg bg-bos px-4 text-[13px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+                  className="knop h-[42px] shrink-0 rounded-lg bg-bos px-4 text-[13px] font-bold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
                 >
                   Toepassen
                 </button>
@@ -688,7 +688,7 @@ export default function Kassa() {
               type="button"
               onClick={betaal}
               disabled={bezig || afrekenen || !stand}
-              className="mt-4 grid h-[54px] w-full place-items-center rounded-xl bg-bos text-[15px] font-semibold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+              className="knop mt-4 grid h-[54px] w-full place-items-center rounded-xl bg-bos text-[15px] font-bold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
             >
               {knopTekst}
             </button>
@@ -742,7 +742,7 @@ export default function Kassa() {
               type="button"
               onClick={betaal}
               disabled={bezig || afrekenen}
-              className="grid h-[48px] flex-1 place-items-center rounded-xl bg-bos text-[15px] font-semibold text-white transition disabled:bg-line disabled:text-mute"
+              className="knop grid h-[48px] flex-1 place-items-center rounded-xl bg-bos text-[15px] font-bold text-white transition disabled:bg-line disabled:text-mute"
             >
               {knopTekst}
             </button>

@@ -127,7 +127,7 @@ export default function FilterBar({
               <Filter className="h-4 w-4 stroke-current" />
               Filters
               {activeCount > 0 && (
-                <span className="tnum grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bos px-1 text-[10px] font-semibold text-white">
+                <span className="knop tnum grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bos px-1 text-[10px] font-bold text-white">
                   {activeCount}
                 </span>
               )}
@@ -447,7 +447,7 @@ export default function FilterBar({
                 <button
                   type="button"
                   onClick={() => setSheet(false)}
-                  className="h-12 flex-[2] rounded-full bg-bos text-[14px] font-semibold text-white"
+                  className="knop h-12 flex-[2] rounded-full bg-bos text-[14px] font-bold text-white"
                 >
                   Toon {shown} artikelen
                 </button>

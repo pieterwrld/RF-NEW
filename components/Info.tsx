@@ -109,13 +109,13 @@ export function Hulp({ tekst }: { tekst: string }) {
       <div className="mt-5 flex flex-wrap gap-2.5">
         <a
           href="mailto:support@ryanfashionshop.com"
-          className="inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-semibold text-white transition hover:bg-bos-2"
+          className="knop inline-flex h-12 items-center rounded-xl bg-bos px-6 text-[14px] font-bold text-white transition hover:bg-bos-2"
         >
           Stuur een bericht
         </a>
         <Link
           href="/veelgestelde-vragen"
-          className="inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-semibold transition hover:border-bos"
+          className="knop inline-flex h-12 items-center rounded-xl border border-line px-6 text-[14px] font-bold transition hover:border-bos"
         >
           Veelgestelde vragen
         </Link>

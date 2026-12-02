@@ -107,7 +107,7 @@ export default function Footer({ cats }: { cats: { slug: string; name: string }[
               />
               <button
                 type="submit"
-                className="h-[54px] shrink-0 rounded-full bg-white px-7 text-[14px] font-semibold text-bos transition hover:bg-white/88"
+                className="knop h-[54px] shrink-0 rounded-full bg-white px-7 text-[14px] font-bold text-bos transition hover:bg-white/88"
               >
                 Hou me op de hoogte
               </button>

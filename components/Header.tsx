@@ -271,7 +271,7 @@ export default function Header({
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
                     transition={{ type: "spring", stiffness: 520, damping: 26 }}
-                    className="tnum absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bos px-1 text-[10px] font-semibold text-white"
+                    className="knop tnum absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bos px-1 text-[10px] font-bold text-white"
                   >
                     {count}
                   </motion.span>

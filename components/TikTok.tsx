@@ -123,7 +123,7 @@ export default function TikTok({
               href={p.url}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex h-[50px] items-center gap-2.5 rounded-full bg-white px-6 text-[14px] font-semibold text-bos transition hover:bg-white/88"
+              className="knop inline-flex h-[50px] items-center gap-2.5 rounded-full bg-white px-6 text-[14px] font-bold text-bos transition hover:bg-white/88"
             >
               <Tiktok className="h-[17px] w-[17px] fill-current" />
               Volgen

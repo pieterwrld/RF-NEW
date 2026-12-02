@@ -74,7 +74,7 @@ export default function Over({
           >
             <Link
               href="/collectie"
-              className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-bos px-7 text-[14px] font-semibold text-white transition hover:bg-bos-2"
+              className="knop inline-flex h-[52px] items-center gap-2.5 rounded-full bg-bos px-7 text-[14px] font-bold text-white transition hover:bg-bos-2"
             >
               Bekijk de collectie
               <Arrow className="h-[17px] w-[17px] stroke-current" />
