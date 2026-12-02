@@ -110,7 +110,6 @@
   "payments": [
     "iDEAL",
     "Bancontact",
-    "Apple Pay",
     "Mastercard",
     "Visa"
   ],

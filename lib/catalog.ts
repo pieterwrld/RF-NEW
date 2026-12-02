@@ -94,9 +94,11 @@ export async function sizeGroups() {
   const kleding = new Set<string>();
   const schoenen = new Set<string>();
   for (const p of products) {
-    if (!p.sizes.length) continue;
+    /* Alleen maten die ergens nog op voorraad liggen: een filter dat
+       nul resultaten geeft is geen filter. */
+    if (!p.matenOpVoorraad.length) continue;
     const bucket = p.sizeKind === "Schoenmaat" ? schoenen : kleding;
-    p.sizes.forEach((s) => bucket.add(s));
+    p.matenOpVoorraad.forEach((s) => bucket.add(s));
   }
   const ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL"];
   const byOrder = (a: string, b: string) => {
@@ -138,7 +140,8 @@ export function apply(all: Product[], q: Query) {
   }
   if (q.size?.length) {
     const set = new Set(q.size);
-    list = list.filter((p) => p.sizes.some((s) => set.has(s)));
+    /* Wie op maat M filtert wil artikelen waar M nu te krijgen is. */
+    list = list.filter((p) => p.matenOpVoorraad.some((s) => set.has(s)));
   }
   if (q.min != null) list = list.filter((p) => p.price >= q.min!);
   if (q.max != null) list = list.filter((p) => p.price <= q.max!);
@@ -254,7 +257,10 @@ export function toCard(p: Product): CardData {
     price: p.price,
     regular: p.regular,
     images: p.images.slice(0, 2),
-    sizes: p.sizes.slice(0, 8),
+    /* Op een kaart staan alleen de maten die je echt kunt bestellen.
+       De productpagina haalt zijn eigen, volledige lijst op, zodat een
+       maat die op is daar wel staat met "Mail mij" eronder. */
+    sizes: p.matenOpVoorraad.slice(0, 8),
     maatIds: p.maatIds,
     inStock: p.inStock,
     cats: p.cats,

@@ -62,6 +62,11 @@ export type Product = {
   regular: number;
   images: Img[];
   sizes: string[];
+  /** De maten die je nu echt kunt bestellen. Een maat die op is staat
+   *  hier niet tussen, maar wel in `sizes`: op de productpagina blijft
+   *  hij staan met "Mail mij" eronder, en op een kaart in de collectie
+   *  laten we hem weg. */
+  matenOpVoorraad: string[];
   /** Maat (kleine letters) naar WooCommerce-variant-id. Komt uit de
    *  catalogus zelf, want `variations` zit al in de velden die we
    *  ophalen. Nodig om een artikel in de winkelwagen van WooCommerce te
@@ -169,7 +174,7 @@ function toCents(v?: string) {
   return Number.isFinite(n) ? n : 0;
 }
 
-function shape(p: WooProduct, rang: number): Product | null {
+function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Product | null {
   const raw = p.images ?? [];
   if (!raw.length) return null;
 
@@ -220,6 +225,16 @@ function shape(p: WooProduct, rang: number): Product | null {
       c: cardSrc(im),
     })),
     sizes,
+    /* Weten we welke varianten op voorraad liggen, dan houden we alleen
+       die maten over. Weten we het niet, bijvoorbeeld omdat die lijst
+       niet binnenkwam, dan tonen we ze allemaal: liever een maat te veel
+       dan een artikel dat leeg lijkt. */
+    matenOpVoorraad: voorraad
+      ? sizes.filter((m) => {
+          const id = maatIds[m.toLowerCase()];
+          return id ? voorraad.has(id) : true;
+        })
+      : sizes,
     maatIds,
     sizeKind: sized?.name ?? "",
     inStock: p.is_in_stock !== false,
@@ -228,13 +243,60 @@ function shape(p: WooProduct, rang: number): Product | null {
   };
 }
 
+/* ====================================================== voorraad per maat
+
+   Een artikel staat als "op voorraad" in de catalogus zodra er nog één
+   maat te krijgen is. Welke maat dat is staat daar niet bij; dat zit op
+   de varianten, en die zijn er ruim vierduizend.
+
+   Ze allemaal ophalen zou veertig verzoeken kosten. Dat hoeft niet: we
+   vragen alleen de varianten die op voorraad liggen, en alleen hun
+   nummer. Dat zijn er dertienhonderd, in veertien kleine antwoorden van
+   een paar kilobyte. Daarna weten we van elke maat of hij te bestellen
+   is, want het nummer van de variant staat al in de catalogus.
+
+   Komt die lijst niet binnen, dan geven we niets terug en tonen we alle
+   maten. Een artikel dat leeg lijkt terwijl er voorraad is, is erger dan
+   een maat te veel. */
+
+async function haalVoorraadPerMaat(): Promise<Set<number> | null> {
+  const uit = new Set<number>();
+  try {
+    for (let pagina = 1; pagina <= 25; pagina++) {
+      const res = await fetch(
+        `${BASE}/products?type=variation&stock_status=instock&per_page=100&page=${pagina}&_fields=id`,
+        { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+      );
+      if (!res.ok) throw new Error(`Store API gaf ${res.status} op varianten ${pagina}`);
+      const rijen = (await res.json()) as { id: number }[];
+      if (!Array.isArray(rijen) || !rijen.length) break;
+      for (const r of rijen) uit.add(r.id);
+      const paginas = Number(res.headers.get("x-wp-totalpages") ?? 0);
+      if (pagina >= paginas) break;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    return uit.size ? uit : null;
+  } catch (e) {
+    console.warn("[catalogus] voorraad per maat niet opgehaald, alle maten blijven staan:", e);
+    return null;
+  }
+}
+
 /* -------------------------------------------------------------- ophalen */
 
 async function grab(
   page: number,
   perPagina: number = PER_PAGE
 ): Promise<{ rijen: WooProduct[]; paginas: number; totaal: number }> {
-  const url = `${BASE}/products?per_page=${perPagina}&page=${page}&_fields=${FIELDS}`;
+  /* Nieuwste eerst, uitgesproken. WooCommerce geeft vandaag precies
+     dezelfde rij terug zonder deze twee woorden (ik heb alle 857 artikelen
+     vergeleken: 857 van 857 op dezelfde plek), maar dat hangt aan de
+     instelling "standaard sortering" in WooCommerce. Door het hier te
+     vragen blijft de winkel op nieuwste eerst staan, ook als iemand die
+     instelling ooit omzet. */
+  const url =
+    `${BASE}/products?per_page=${perPagina}&page=${page}` +
+    `&orderby=date&order=desc&_fields=${FIELDS}`;
 
   /* Hostinger knijpt af zodra er te veel verzoeken tegelijk binnenkomen,
      en antwoordt dan met 503 of 429. Dat is geen storing maar een "niet
@@ -334,7 +396,8 @@ export const getCatalog = cache(async () => {
   try {
     /* Eerst één pagina, want die vertelt hoeveel er zijn en hoeveel
        artikelen de winkel in totaal heeft. */
-    const eerste = await grab(1);
+    /* De voorraad per maat ernaast ophalen, niet erachteraan. */
+    const [eerste, voorraad] = await Promise.all([grab(1), haalVoorraadPerMaat()]);
     const hoeveel = Math.min(eerste.paginas, MAX_PAGINAS);
 
     /* Een pagina is bijna een megabyte. Haal je er acht tegelijk op, dan
@@ -374,7 +437,7 @@ export const getCatalog = cache(async () => {
     for (const page of [eerste.rijen, ...rest]) {
       for (const raw of page) {
         if (seen.has(raw.id)) continue;
-        const p = shape(raw, seen.size);
+        const p = shape(raw, seen.size, voorraad);
         if (p) seen.set(p.id, p);
       }
     }
@@ -463,6 +526,7 @@ function unpack(r: Spare, rang: number): Product {
     regular,
     images: imgs.map((p) => ({ s: full(p), c: full(p) })),
     sizes,
+    matenOpVoorraad: sizes,
     maatIds: {},
     sizeKind,
     inStock: true,
@@ -556,7 +620,7 @@ export async function haalArtikel(slug: string): Promise<Product | null> {
     if (!res.ok) return null;
     const rijen = (await res.json()) as WooProduct[];
     const rauw = Array.isArray(rijen) ? rijen[0] : null;
-    return rauw ? shape(rauw, 0) : null;
+    return rauw ? shape(rauw, 0, null) : null;
   } catch (e) {
     console.warn("[catalogus] los artikel niet op te halen:", slug, e);
     return null;

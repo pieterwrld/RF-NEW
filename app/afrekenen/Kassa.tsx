@@ -66,12 +66,24 @@ const LANDEN = [
    die WooCommerce zelf meegeeft. */
 const METHODES: Record<
   string,
-  { naam: string; logos: string[]; uitleg: string }
+  { naam: string; regel?: string; logos: string[]; uitleg: string }
 > = {
+  /* OpusPro loopt bij ons via bunq, en daar kies je zelf of je met
+     iDEAL, Bancontact of je creditcard betaalt. WooCommerce meldt die
+     drie als één methode ("opuspro_ideal"), dus noemen wij ze hier alle
+     drie: anders denkt iemand met alleen een creditcard dat hij bij ons
+     niet terechtkan. */
   opuspro_ideal: {
-    naam: "iDEAL",
-    logos: ["/betaal/ideal.png"],
-    uitleg: "Je rondt de betaling af in de app van je eigen bank.",
+    naam: "iDEAL, Bancontact of creditcard",
+    regel: "iDEAL · Bancontact · Creditcard",
+    logos: [
+      "/betaal/ideal.png",
+      "/betaal/bancontact.png",
+      "/betaal/mastercard.png",
+      "/betaal/visa.png",
+    ],
+    uitleg:
+      "Je gaat naar de beveiligde betaalpagina van bunq. Daar kies je iDEAL, Bancontact of creditcard en rond je de betaling af.",
   },
   opuspro_bancontact: {
     naam: "Bancontact",
@@ -98,7 +110,6 @@ const METHODES: Record<
 const LOGOS = [
   { src: "/betaal/ideal.png", alt: "iDEAL" },
   { src: "/betaal/bancontact.png", alt: "Bancontact" },
-  { src: "/betaal/applepay.png", alt: "Apple Pay" },
   { src: "/betaal/mastercard.png", alt: "Mastercard" },
   { src: "/betaal/visa.png", alt: "Visa" },
 ];
@@ -320,11 +331,18 @@ export default function Kassa() {
   }
 
   const gekozenMethode = METHODES[methode];
+  /* Op de knop staat kort wat er gebeurt, met daaronder in kleine letters
+     waarmee je kunt betalen. Dat past op een telefoon van 320 pixels, en
+     "Betalen met iDEAL, Bancontact of creditcard" op één regel niet. */
   const knopTekst = afrekenen
     ? "Een moment…"
     : gekozenMethode
-      ? `Betalen met ${gekozenMethode.naam}`
+      ? "Veilig betalen"
       : "Doorgaan naar betalen";
+  const knopRegel =
+    afrekenen || !gekozenMethode
+      ? null
+      : (gekozenMethode.regel ?? gekozenMethode.naam);
 
   return (
     <div className="wrap py-7 pb-[calc(84px+env(safe-area-inset-bottom))] sm:py-10 lg:pb-12">
@@ -603,11 +621,19 @@ export default function Kassa() {
                   >
                     {aan && <Check className="h-3 w-3 stroke-white" />}
                   </span>
-                  <span className="flex-1">{k?.naam ?? m}</span>
-                  {(k?.logos ?? []).map((l) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={l} src={l} alt="" aria-hidden className="h-6 w-auto" />
-                  ))}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{k?.naam ?? m}</span>
+                    {/* De logo's onder de naam, niet ernaast: naast elkaar
+                        lopen vier logo's en die naam van een telefoon af. */}
+                    {(k?.logos ?? []).length > 0 && (
+                      <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                        {(k?.logos ?? []).map((l) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={l} src={l} alt="" aria-hidden className="h-[22px] w-auto" />
+                        ))}
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -688,9 +714,14 @@ export default function Kassa() {
               type="button"
               onClick={betaal}
               disabled={bezig || afrekenen || !stand}
-              className="knop mt-4 grid h-[54px] w-full place-items-center rounded-xl bg-bos text-[15px] font-bold text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
+              className="knop mt-4 grid h-[58px] w-full place-items-center rounded-xl bg-bos text-[15px] font-bold leading-none text-white transition hover:bg-bos-2 disabled:bg-line disabled:text-mute"
             >
-              {knopTekst}
+              <span className="block">{knopTekst}</span>
+              {knopRegel && (
+                <span className="mt-[5px] block text-[9px] tracking-[0.08em] opacity-80">
+                  {knopRegel}
+                </span>
+              )}
             </button>
 
             <p className="mt-3.5 text-center text-[11px] uppercase tracking-[0.12em] text-mute-2">
@@ -742,9 +773,14 @@ export default function Kassa() {
               type="button"
               onClick={betaal}
               disabled={bezig || afrekenen}
-              className="knop grid h-[48px] flex-1 place-items-center rounded-xl bg-bos text-[15px] font-bold text-white transition disabled:bg-line disabled:text-mute"
+              className="knop grid h-[52px] flex-1 place-items-center rounded-xl bg-bos text-[14px] font-bold leading-none text-white transition disabled:bg-line disabled:text-mute"
             >
-              {knopTekst}
+              <span className="block">{knopTekst}</span>
+              {knopRegel && (
+                <span className="mt-[4px] block text-[8.5px] tracking-[0.06em] opacity-80">
+                  {knopRegel}
+                </span>
+              )}
             </button>
           </div>
         </div>

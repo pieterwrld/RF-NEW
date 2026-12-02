@@ -46,7 +46,6 @@ const OVER = [
 const BETAAL = [
   { src: "/betaal/ideal.png", alt: "iDEAL" },
   { src: "/betaal/bancontact.png", alt: "Bancontact" },
-  { src: "/betaal/applepay.png", alt: "Apple Pay" },
   { src: "/betaal/mastercard.png", alt: "Mastercard" },
   { src: "/betaal/visa.png", alt: "Visa" },
   { src: "/betaal/postnl.png", alt: "PostNL" },
