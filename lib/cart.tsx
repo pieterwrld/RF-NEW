@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -38,32 +39,75 @@ type Ctx = {
   add: (l: Omit<Line, "key" | "qty">) => void;
   step: (key: string, by: number) => void;
   remove: (key: string) => void;
+  /** De wagen leegmaken na een gelukte bestelling. */
+  leeg: () => void;
   toast: string | null;
 };
 
 const CartCtx = createContext<Ctx | null>(null);
 const KEY = "rf-cart-v1";
+/* Een tweede exemplaar onder een eigen naam. Niet omdat één opslag niet
+   genoeg zou zijn, maar omdat de ene wel eens stuk is en de andere dan
+   niet: een afgebroken schrijfactie laat halve JSON achter, en Safari
+   gooit onder druk wel eens iets weg. Kost een paar kilobyte. */
+const SPIEGEL = "rf-cart-v1-kopie";
+
+type Opslag = { lines: Line[]; op: number };
+
+function lees(naam: string): Line[] | null {
+  try {
+    const rauw = localStorage.getItem(naam);
+    if (!rauw) return null;
+    const d = JSON.parse(rauw) as Opslag | Line[];
+    /* De oude vorm was een kale lijst. Die moet blijven werken, anders
+       verliest iedereen die nu iets in zijn wagen heeft het alsnog. */
+    const lijst = Array.isArray(d) ? d : d?.lines;
+    if (!Array.isArray(lijst)) return null;
+    /* Eén kapotte regel mag de rest niet meesleuren. */
+    return lijst.filter(
+      (l): l is Line =>
+        !!l && typeof l === "object" && typeof l.key === "string" && typeof l.id === "number"
+    );
+  } catch {
+    return null;
+  }
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  /* Of de wagen leeg mag worden opgeslagen. Hij staat alleen open nadat
+     de bezoeker zelf iets heeft weggehaald of afgerekend.
+
+     Hier zat het gat waardoor een wagen zomaar leeg kon raken. De oude
+     versie bewaarde onvoorwaardelijk wat er in de staat stond. Kon de
+     opslag één keer niet gelezen worden - kapotte JSON, een tab die
+     Safari onder druk had weggegooid, opslag die even dicht zat - dan
+     begon de winkel met een lege lijst en schreef die er meteen
+     overheen. Daarmee was de wagen echt weg, en niet alleen even
+     onleesbaar. Nu overschrijven we een gevulde wagen nooit met niets
+     tenzij de bezoeker dat zelf heeft gedaan. */
+  const legenMag = useRef(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) setLines(JSON.parse(saved));
-    } catch {
-      /* opslag kan geblokkeerd zijn, dan start de winkelwagen leeg */
-    }
+    /* Eerst de gewone opslag, en als die niets of onzin oplevert de
+       kopie. Zo overleeft de wagen één kapotte van de twee. */
+    const uit = lees(KEY) ?? lees(SPIEGEL);
+    if (uit?.length) setLines(uit);
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
+    /* Niets wegschrijven zolang we leeg staan zonder dat iemand daarom
+       heeft gevraagd. */
+    if (!lines.length && !legenMag.current) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(lines));
+      const pakket = JSON.stringify({ lines, op: Date.now() } satisfies Opslag);
+      localStorage.setItem(KEY, pakket);
+      localStorage.setItem(SPIEGEL, pakket);
     } catch {
       /* niets aan te doen, de winkelwagen werkt deze sessie gewoon door */
     }
@@ -86,6 +130,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const step = useCallback((key: string, by: number) => {
+    legenMag.current = true;
     setLines((prev) =>
       prev
         .map((x) => (x.key === key ? { ...x, qty: x.qty + by } : x))
@@ -94,7 +139,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const remove = useCallback((key: string) => {
+    legenMag.current = true;
     setLines((prev) => prev.filter((x) => x.key !== key));
+  }, []);
+
+  /* Na een betaalde bestelling. Deed de winkel nog niet: wie had betaald
+     kwam terug op een site met zijn oude wagen er nog in, en kon dus
+     zonder het te merken hetzelfde nog een keer afrekenen. */
+  const leeg = useCallback(() => {
+    legenMag.current = true;
+    setLines([]);
   }, []);
 
   const { count, total, saved } = useMemo(() => {
@@ -110,8 +164,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines]);
 
   const value = useMemo(
-    () => ({ lines, count, total, saved, open, setOpen, add, step, remove, toast }),
-    [lines, count, total, saved, open, add, step, remove, toast]
+    () => ({ lines, count, total, saved, open, setOpen, add, step, remove, leeg, toast }),
+    [lines, count, total, saved, open, add, step, remove, leeg, toast]
   );
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;

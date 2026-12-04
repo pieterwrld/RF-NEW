@@ -71,6 +71,44 @@ export type KassaUit =
   | { ok: true; stand: WagenStand }
   | { ok: false; fout: string };
 
+/* Het kaartje erbij zoeken, en als het er niet is de wagen opnieuw
+   opbouwen uit de regels die de pagina meestuurt.
+
+   Hier zat de melding die een klant op een screenshot zette: "Je
+   winkelwagen is verlopen. Ververs de pagina." Elke handeling begon met
+   een harde controle op de cookie, en was die er niet, dan kreeg de klant
+   dat te horen. Terwijl er meestal niets verlopen was:
+
+   - Het opbouwen van de wagen bij WooCommerce kost drie verzoeken en
+     daarmee een paar seconden. Wie in die seconden een kortingscode
+     intypte en op toepassen drukte - en dat is precies wat je doet als je
+     een code bij de hand hebt - was er simpelweg te vroeg.
+   - Gaf WooCommerce bij het opbouwen één keer een 503, dan kwam er nooit
+     een cookie, en bleef elke volgende poging hetzelfde zeggen. Ook na
+     verversen, want dan ging het opnieuw mis.
+
+   Verversen hielp dus niet, en de melding zei iets wat niet waar was.
+   Nu repareren we het zelf: de pagina weet welke artikelen erin horen,
+   dus kunnen we de wagen opnieuw neerzetten en gewoon doorgaan. */
+async function kaartje(
+  regels?: Regel[]
+): Promise<{ ok: true; spoor: Spoor } | { ok: false; fout: string }> {
+  const bestaand = await leesSpoor();
+  if (bestaand) return { ok: true, spoor: bestaand };
+
+  if (!regels?.length) {
+    return {
+      ok: false,
+      fout: "Je winkelwagen wordt nog klaargezet. Probeer het over een paar seconden nog eens.",
+    };
+  }
+
+  const r = await bouwWagen(regels);
+  if (!r.ok) return { ok: false, fout: r.fout };
+  await bewaarSpoor(r.stand.spoor);
+  return { ok: true, spoor: r.stand.spoor };
+}
+
 /** Zet onze eigen winkelwagen over naar die van WooCommerce en geeft de
  *  echte stand terug: regels, verzendkosten, btw en totaal. */
 export async function startKassa(regels: Regel[]): Promise<KassaUit> {
@@ -83,10 +121,10 @@ export async function startKassa(regels: Regel[]): Promise<KassaUit> {
 
 /** Het adres doorgeven, zodat WooCommerce de verzendkosten en de btw kan
  *  uitrekenen. Daarna pas weten we het echte totaal. */
-export async function berekenMet(adres: Adres): Promise<KassaUit> {
-  const spoor = await leesSpoor();
-  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
-  const r = await zetAdres(spoor, adres);
+export async function berekenMet(adres: Adres, regels?: Regel[]): Promise<KassaUit> {
+  const k = await kaartje(regels);
+  if (!k.ok) return k;
+  const r = await zetAdres(k.spoor, adres);
   if (!r.ok) {
     return { ok: false, fout: leesbaar(r.fout) };
   }
@@ -96,29 +134,29 @@ export async function berekenMet(adres: Adres): Promise<KassaUit> {
 
 /** Een kortingscode proberen. Klopt hij niet, dan zegt WooCommerce
  *  precies waarom en geven we dat door. */
-export async function probeerCode(code: string): Promise<KassaUit> {
-  const spoor = await leesSpoor();
-  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+export async function probeerCode(code: string, regels?: Regel[]): Promise<KassaUit> {
   if (!code.trim()) return { ok: false, fout: "Vul een code in." };
-  const r = await pasCodeToe(spoor, code);
+  const k = await kaartje(regels);
+  if (!k.ok) return k;
+  const r = await pasCodeToe(k.spoor, code);
   if (!r.ok) return { ok: false, fout: leesbaar(r.fout) };
   await bewaarSpoor(r.stand.spoor);
   return { ok: true, stand: r.stand };
 }
 
-export async function verwijderCode(code: string): Promise<KassaUit> {
-  const spoor = await leesSpoor();
-  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
-  const r = await haalCodeWeg(spoor, code);
+export async function verwijderCode(code: string, regels?: Regel[]): Promise<KassaUit> {
+  const k = await kaartje(regels);
+  if (!k.ok) return k;
+  const r = await haalCodeWeg(k.spoor, code);
   if (!r.ok) return { ok: false, fout: leesbaar(r.fout) };
   await bewaarSpoor(r.stand.spoor);
   return { ok: true, stand: r.stand };
 }
 
-export async function kiesVerzendoptie(rateId: string): Promise<KassaUit> {
-  const spoor = await leesSpoor();
-  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
-  const r = await kiesVerzending(spoor, rateId);
+export async function kiesVerzendoptie(rateId: string, regels?: Regel[]): Promise<KassaUit> {
+  const k = await kaartje(regels);
+  if (!k.ok) return k;
+  const r = await kiesVerzending(k.spoor, rateId);
   if (!r.ok) return r;
   await bewaarSpoor(r.stand.spoor);
   return { ok: true, stand: r.stand };
@@ -133,15 +171,16 @@ export type BestelUit =
 export async function plaatsBestelling(
   adres: Adres,
   opmerking: string,
-  betaalmethode: string
+  betaalmethode: string,
+  regels?: Regel[]
 ): Promise<BestelUit> {
-  const spoor = await leesSpoor();
-  if (!spoor) return { ok: false, fout: "Je winkelwagen is verlopen. Ververs de pagina." };
+  const k = await kaartje(regels);
+  if (!k.ok) return k;
 
   /* Het adres nog één keer doorgeven vlak voor het afrekenen. Anders kan
      iemand het formulier aanpassen nadat de kosten zijn uitgerekend en
      betaalt hij de verzending van een ander land. */
-  const vers = await zetAdres(spoor, adres);
+  const vers = await zetAdres(k.spoor, adres);
   if (!vers.ok) return { ok: false, fout: leesbaar(vers.fout) };
   await bewaarSpoor(vers.stand.spoor);
 

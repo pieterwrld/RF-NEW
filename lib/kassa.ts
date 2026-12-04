@@ -72,40 +72,84 @@ export type Spoor = { token: string; nonce: string };
 
 type Antwoord<T> = { ok: true; spoor: Spoor; data: T } | { ok: false; fout: string };
 
+/* Hoe vaak we het opnieuw proberen als de winkel even niet wil.
+
+   Dit stond er niet, en dat was te optimistisch. De winkel draait op
+   gedeelde hosting en geeft met enige regelmaat een 503 of laat een
+   verzoek zo lang hangen dat er een 502 of 504 van komt. Eén zo'n hikje
+   midden in het afrekenen betekende: foutmelding, wagen onbruikbaar,
+   klant weg. De catalogus kreeg dit vangnet al, de kassa niet, en juist
+   daar kost het geld.
+
+   Alleen bij een serverfout of een "niet zo snel", nooit bij een 400 of
+   een 404: die zeggen iets over het verzoek en gaan niet weg door het
+   nog eens te sturen. Een afgekeurde kortingscode is een 400 en moet dus
+   onmiddellijk terugkomen bij de klant. */
+const POGINGEN = 3;
+const nogmaals = (status: number) => status >= 500 || status === 429;
+
 async function praat<T>(
   pad: string,
   opties: { methode?: "GET" | "POST"; spoor?: Spoor; body?: unknown } = {}
 ): Promise<Antwoord<T>> {
   const { methode = "GET", spoor, body } = opties;
-  const token = spoor?.token;
-  const nonce = spoor?.nonce;
-  try {
-    const res = await fetch(`${BASIS}${pad}`, {
-      method: methode,
-      cache: "no-store",
-      headers: {
-        accept: "application/json",
-        ...(body ? { "content-type": "application/json" } : {}),
-        ...(token ? { "Cart-Token": token } : {}),
-        ...(nonce ? { Nonce: nonce } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    /* Het verse kaartje staat in de kop en kan bij elke aanroep
-       veranderen, dus we nemen altijd de nieuwste. */
-    const versSpoor: Spoor = {
-      token: res.headers.get("cart-token") ?? token ?? "",
-      nonce: res.headers.get("nonce") ?? nonce ?? "",
-    };
-    const data = (await res.json()) as T & { message?: string; code?: string };
-    if (!res.ok) {
-      return { ok: false, fout: data?.message || `WooCommerce gaf ${res.status}` };
+  let token = spoor?.token;
+  let nonce = spoor?.nonce;
+  let laatste = "De winkel is even niet bereikbaar. Probeer het zo nog eens.";
+
+  for (let poging = 1; poging <= POGINGEN; poging++) {
+    if (poging > 1) await new Promise((r) => setTimeout(r, (poging - 1) * 700));
+    try {
+      const res = await fetch(`${BASIS}${pad}`, {
+        method: methode,
+        cache: "no-store",
+        headers: {
+          accept: "application/json",
+          ...(body ? { "content-type": "application/json" } : {}),
+          ...(token ? { "Cart-Token": token } : {}),
+          ...(nonce ? { Nonce: nonce } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      /* Het verse kaartje staat in de kop en kan bij elke aanroep
+         veranderen, dus we nemen altijd de nieuwste. Ook bij een
+         mislukte poging: anders gaat de volgende met een nonce op weg
+         die al niet meer geldig is. */
+      token = res.headers.get("cart-token") ?? token ?? "";
+      nonce = res.headers.get("nonce") ?? nonce ?? "";
+      const versSpoor: Spoor = { token, nonce };
+
+      if (!res.ok && nogmaals(res.status)) {
+        laatste = `De winkel is even overbelast (${res.status}). Probeer het zo nog eens.`;
+        console.warn(`[kassa] ${pad} gaf ${res.status}, poging ${poging} van ${POGINGEN}`);
+        continue;
+      }
+
+      /* Niet blind als JSON lezen. Hostinger zet er bij een storing een
+         HTML-pagina neer, en dan was de melding "Unexpected token <",
+         waar niemand iets mee kan. */
+      const tekst = await res.text();
+      let data: (T & { message?: string; code?: string }) | null = null;
+      try {
+        data = JSON.parse(tekst) as T & { message?: string; code?: string };
+      } catch {
+        laatste = "De winkel gaf een onverwacht antwoord. Probeer het zo nog eens.";
+        console.warn(`[kassa] ${pad} gaf geen JSON (${res.status}):`, tekst.slice(0, 200));
+        if (poging < POGINGEN) continue;
+        return { ok: false, fout: laatste };
+      }
+
+      if (!res.ok) {
+        return { ok: false, fout: data?.message || `WooCommerce gaf ${res.status}` };
+      }
+      return { ok: true, spoor: versSpoor, data: data as T };
+    } catch (e) {
+      console.warn(`[kassa] ${pad} poging ${poging} van ${POGINGEN}:`, e);
     }
-    return { ok: true, spoor: versSpoor, data };
-  } catch (e) {
-    console.warn("[kassa]", pad, e);
-    return { ok: false, fout: "De winkel is even niet bereikbaar. Probeer het zo nog eens." };
   }
+
+  return { ok: false, fout: laatste };
 }
 
 /* --------------------------------------------------------------- vormen */
@@ -233,6 +277,12 @@ export async function bouwWagen(
   spoor = await leeg(spoor);
 
   let laatste: WooWagen | null = null;
+  /* Wat er niet in de wagen paste. Eerst stopte deze lus bij de eerste
+     regel die mislukte en kwam de klant met lege handen te staan: één
+     artikel dat net was uitverkocht, en afrekenen kon niet meer, ook
+     niet voor de rest van zijn wagen. Nu gaat wat wel kan gewoon door
+     en zegt de kassa erboven welk artikel is afgevallen. */
+  const mislukt: string[] = [];
   for (const r of regels) {
     if (r.aantal < 1) continue;
     const res = await praat<WooWagen>("/cart/add-item", {
@@ -242,12 +292,22 @@ export async function bouwWagen(
         ? { id: r.variatieId, quantity: r.aantal }
         : { id: r.productId, quantity: r.aantal },
     });
-    if (!res.ok) return { ok: false, fout: res.fout };
+    if (!res.ok) {
+      mislukt.push(res.fout);
+      continue;
+    }
     spoor = res.spoor;
     laatste = res.data;
   }
-  if (!laatste) return { ok: false, fout: "Je winkelwagen is leeg." };
-  return { ok: true, stand: vormWagen(spoor, laatste) };
+
+  /* Ging er helemaal niets in, dan is er wel iets aan de hand en moet de
+     klant de echte reden horen, niet "je winkelwagen is leeg". */
+  if (!laatste) {
+    return { ok: false, fout: mislukt[0] ?? "Je winkelwagen is leeg." };
+  }
+
+  const stand = vormWagen(spoor, laatste);
+  return { ok: true, stand: { ...stand, fouten: [...stand.fouten, ...mislukt] } };
 }
 
 /** Geeft het adres door, zodat WooCommerce de verzendkosten en de btw kan

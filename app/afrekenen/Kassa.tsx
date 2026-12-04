@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useCart } from "@/lib/cart";
 import { euro } from "@/lib/format";
 import type { Adres, WagenStand } from "@/lib/kassa";
@@ -181,22 +181,44 @@ export default function Kassa() {
   const gezocht = useRef("");
   const zelfGekozen = useRef(false);
 
+  /* De regels zoals WooCommerce ze wil hebben. Die gaan nu ook mee met
+     elke losse handeling, zodat de server de wagen kan herstellen als
+     het kaartje weg is in plaats van "je winkelwagen is verlopen" te
+     zeggen tegen iemand wiens wagen gewoon nog vol is. */
+  const regels = useMemo(
+    () => lines.map((l) => ({ productId: l.id, variatieId: l.variatieId, aantal: l.qty })),
+    [lines]
+  );
+
   /* De wagen van de browser overzetten naar die van WooCommerce. */
   useEffect(() => {
     if (!lines.length) {
       setStand(null);
       return;
     }
-    const regels = lines.map((l) => ({
-      productId: l.id,
-      variatieId: l.variatieId,
-      aantal: l.qty,
-    }));
+    let geldig = true;
     start(async () => {
-      const r = await startKassa(regels);
-      if (r.ok) setStand(r.stand);
-      else setFout(r.fout);
+      /* Twee keer proberen. De winkel staat op gedeelde hosting en geeft
+         wel eens een 503; eerst ging het afrekenen daar in één keer op
+         onderuit en zag de klant alleen een foutmelding. */
+      for (let poging = 1; poging <= 2; poging++) {
+        const r = await startKassa(regels);
+        if (!geldig) return;
+        if (r.ok) {
+          setStand(r.stand);
+          setFout(null);
+          return;
+        }
+        if (poging === 2) {
+          setFout(r.fout);
+          return;
+        }
+        await new Promise((res) => setTimeout(res, 900));
+      }
     });
+    return () => {
+      geldig = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines.length, count]);
 
@@ -264,7 +286,7 @@ export default function Kassa() {
     berekend.current = sleutel;
     const t = setTimeout(() => {
       start(async () => {
-        const r = await berekenMet(adres);
+        const r = await berekenMet(adres, regels);
         if (r.ok) setStand(r.stand);
         else {
           /* Opnieuw laten proberen: anders blijft een mislukte berekening
@@ -306,7 +328,7 @@ export default function Kassa() {
     setFout(null);
     setAfrekenen(true);
     start(async () => {
-      const r = await plaatsBestelling(adres, "", methode);
+      const r = await plaatsBestelling(adres, "", methode, regels);
       if (r.ok) window.location.href = r.betaalUrl;
       else {
         setFout(r.fout);
@@ -377,7 +399,7 @@ export default function Kassa() {
                   disabled={bezig || !code.trim()}
                   onClick={() =>
                     start(async () => {
-                      const r = await probeerCode(code);
+                      const r = await probeerCode(code, regels);
                       if (r.ok) {
                         setStand(r.stand);
                         setCode("");
@@ -404,7 +426,7 @@ export default function Kassa() {
                       type="button"
                       onClick={() =>
                         start(async () => {
-                          const r = await verwijderCode(c.code);
+                          const r = await verwijderCode(c.code, regels);
                           if (r.ok) setStand(r.stand);
                           else setCodeFout(r.fout);
                         })
@@ -572,7 +594,7 @@ export default function Kassa() {
                   type="button"
                   onClick={() =>
                     start(async () => {
-                      const r = await kiesVerzendoptie(o.id);
+                      const r = await kiesVerzendoptie(o.id, regels);
                       if (r.ok) setStand(r.stand);
                       else setFout(r.fout);
                     })
@@ -671,7 +693,38 @@ export default function Kassa() {
                   <span className="tnum shrink-0 font-semibold">{euro(r.prijs)}</span>
                 </li>
               ))}
-              {!stand && <li className="text-[13px] text-mute">Bezig met ophalen…</li>}
+              {/* Zolang WooCommerce nog niet geantwoord heeft tonen we de
+                  wagen uit de browser zelf. Eerst stond hier alleen
+                  "bezig met ophalen", en dan keek je op de afrekenpagina
+                  een paar seconden naar een leeg vakje; precies het
+                  moment waarop iemand denkt dat zijn wagen weg is. */}
+              {!stand &&
+                lines.map((l) => (
+                  <li key={l.key} className="flex items-center gap-3 text-[13px] opacity-60">
+                    {l.img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={l.img}
+                        alt=""
+                        aria-hidden
+                        className="h-16 w-[52px] shrink-0 rounded-md bg-surf-2 object-cover"
+                      />
+                    ) : (
+                      <span className="h-16 w-[52px] shrink-0 rounded-md bg-surf-2" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block leading-snug">{l.name}</span>
+                      <span className="text-mute">
+                        {l.size && `${l.size.toUpperCase()} · `}
+                        {l.qty}×
+                      </span>
+                    </span>
+                    <span className="tnum shrink-0 font-semibold">{euro(l.price * l.qty)}</span>
+                  </li>
+                ))}
+              {!stand && (
+                <li className="pt-1 text-[13px] text-mute">Totaal wordt opgehaald...</li>
+              )}
             </ul>
 
             {stand && (

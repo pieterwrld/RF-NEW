@@ -179,20 +179,44 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
   const raw = p.images ?? [];
   if (!raw.length) return null;
 
-  const sized = (p.attributes ?? []).find((a) => a.has_variations);
+  /* Heeft dit artikel maten, en zo ja welke?
+
+     Niet te vertrouwen op de vlag `has_variations` van een attribuut
+     alleen. Die staat op deze winkel bij vierennegentig artikelen aan
+     terwijl er geen enkele variant bij hoort: accessoires die ooit als
+     maatartikel zijn aangemaakt en later gewoon simpel zijn geworden,
+     met het oude attribuut er nog aan. WooCommerce noemt ze zelf
+     `type: "simple"` en `has_options: false`, en verkoopt ze zonder
+     maat.
+
+     Wat er gebeurde als je dat wel vertrouwde: een Burberry-sjaal kreeg
+     schoenmaat 36 tot 46 op de kaart. Koos je er een, dan ging er geen
+     variantnummer mee naar WooCommerce, want dat bestaat niet, en dan
+     weigerde die de hele winkelwagen met "Ontbrekende attributen voor
+     variabel product". Daarna kon de klant niets meer afrekenen: de
+     wagen liet zich niet opbouwen, en de kassa zei dat zijn winkelwagen
+     verlopen was. Negenennegentig sjaals, mutsen, petten, zonnebrillen,
+     tassen, armbanden en pasjeshouders waren zo onbestelbaar.
+
+     Dus is de variantenlijst de baas, niet de vlag. Staat er geen
+     variant, dan is het een artikel zonder maat en gaat het gewoon als
+     zichzelf in de wagen. */
+  const varianten = p.variations ?? [];
+  const sized = varianten.length
+    ? (p.attributes ?? []).find((a) => a.has_variations)
+    : undefined;
   let sizes: string[] = [];
   const maatIds: Record<string, number> = {};
   if (sized) {
-    const all = (sized.terms ?? []).map((t) => t.name);
-    const have = new Set(
-      (p.variations ?? []).flatMap((v) => (v.attributes ?? []).map((a) => a.value))
-    );
-    const found = all.filter((s) => have.has(s));
-    sizes = sortSizes(found.length ? found : all);
-    for (const v of p.variations ?? []) {
+    for (const v of varianten) {
       const w = v.attributes?.[0]?.value;
       if (w) maatIds[w.toLowerCase()] = v.id;
     }
+    /* Alleen maten waar echt een variant bij hoort. Een maat zonder
+       variant is niet te bestellen, dus hoort hij er niet te staan;
+       dat raakt op deze winkel nog honderdvijftien losse maten. */
+    const all = (sized.terms ?? []).map((t) => t.name);
+    sizes = sortSizes(all.filter((m) => maatIds[m.toLowerCase()] !== undefined));
   }
 
   /* De prijs die de klant echt betaalt.
@@ -231,10 +255,7 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
        niet binnenkwam, dan tonen we ze allemaal: liever een maat te veel
        dan een artikel dat leeg lijkt. */
     matenOpVoorraad: voorraad
-      ? sizes.filter((m) => {
-          const id = maatIds[m.toLowerCase()];
-          return id ? voorraad.has(id) : true;
-        })
+      ? sizes.filter((m) => voorraad.has(maatIds[m.toLowerCase()]))
       : sizes,
     maatIds,
     sizeKind: sized?.name ?? "",
@@ -370,8 +391,34 @@ function build(list: Product[]) {
  *  niet terugvallen op de noodset. */
 class Gat extends Error {}
 
+/* De catalogus kort in het geheugen van de server houden.
+
+   `cache()` hieronder dedupliceert binnen één pagina-opbouw, en de losse
+   fetches hieronder komen uit de datacache van Next. Dat klonk genoeg,
+   maar het was het niet. Negen pagina's uit die datacache zijn negen
+   netwerkheen-en-weertjes, en de pauzes van 250 ms hieronder liepen ook
+   af als er niets opgehaald hoefde te worden. Gemeten op de echte
+   server: /collectie deed er 1,9 seconde over, elke keer opnieuw, en
+   /api/zoek 2,1. Van die tijd was ruim een seconde puur wachten.
+
+   Dus bewaart de functie zijn uitkomst hier, naast de datacache. Een
+   tweede bezoeker op dezelfde server krijgt hem meteen.
+
+   De prijs: een wijziging in WooCommerce kan een minuut later landen dan
+   de tag-verversing zelf. Dat is te overzien, en de bezoeker merkt het
+   verschil tussen 1,9 seconde en een tiende wel. */
+let geheugen: { op: number; uit: ReturnType<typeof build> } | null = null;
+const GEHEUGEN_MS = 60_000;
+
+/** Weggooien wat we in het geheugen hebben. Voor /api/ververs, zodat een
+ *  wijziging die net binnenkomt niet alsnog een minuut blijft hangen. */
+export function vergeetCatalogus() {
+  geheugen = null;
+}
+
 /** Eén keer per render-pass, daarna uit de cache van Next. */
 export const getCatalog = cache(async () => {
+  if (geheugen && Date.now() - geheugen.op < GEHEUGEN_MS) return geheugen.uit;
   try {
     /* Eerst één pagina, want die vertelt hoeveel er zijn en hoeveel
        artikelen de winkel in totaal heeft. */
@@ -405,11 +452,20 @@ export const getCatalog = cache(async () => {
     const nummers = Array.from({ length: Math.max(0, hoeveel - 1) }, (_, i) => i + 2);
     const TEGELIJK = 2;
     for (let i = 0; i < nummers.length; i += TEGELIJK) {
+      const voor = Date.now();
       const groep = await Promise.all(nummers.slice(i, i + TEGELIJK).map(metHerkansing));
       rest.push(...groep);
       /* Even op adem laten komen. De winkel staat op gedeelde hosting en
-         bedient ondertussen gewoon klanten; die gaan voor. */
-      if (i + TEGELIJK < nummers.length) await new Promise((r) => setTimeout(r, 250));
+         bedient ondertussen gewoon klanten; die gaan voor.
+
+         Alleen als we er echt geweest zijn. Kwam de groep uit de cache van
+         Next, dan is er niets om op adem van te komen, en dan is wachten
+         pure vertraging voor de bezoeker die op dat moment staat te kijken.
+         Vier van die pauzes kostten een volle seconde per paginaweergave. */
+      const opgehaald = Date.now() - voor > 600;
+      if (opgehaald && i + TEGELIJK < nummers.length) {
+        await new Promise((r) => setTimeout(r, 250));
+      }
     }
 
     const seen = new Map<number, Product>();
@@ -446,7 +502,9 @@ export const getCatalog = cache(async () => {
        bezoeker op de oude site ook ziet. Zette ik hier uitverkochte
        artikelen achteraan, dan loopt de nieuwe site meteen uit de pas met
        de oude. */
-    return build([...seen.values()]);
+    const uit = build([...seen.values()]);
+    geheugen = { op: Date.now(), uit };
+    return uit;
   } catch (err) {
     /* Een gat in de catalogus is iets anders dan een winkel die plat
        ligt. Bij een gat laten we de fout doorgaan: Next houdt dan de

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, Clock, Retour, Support, Truck } from "@/components/icons";
+import { useCart } from "@/lib/cart";
 
 /* ==========================================================================
    De terugkeerpagina na het betalen.
@@ -61,6 +62,7 @@ export default function Bedankt({
   const [stand, setStand] = useState<Stand | null>(null);
   const [seconden, setSeconden] = useState(0);
   const gestopt = useRef(false);
+  const { leeg } = useCart();
 
   useEffect(() => {
     gestopt.current = false;
@@ -91,6 +93,11 @@ export default function Bedankt({
           if (d.betaald) {
             gestopt.current = true;
             setFase("betaald");
+            /* De wagen hier leeggooien en niet eerder. Zolang er niet
+               betaald is moet hij blijven staan: wie halverwege afbreekt
+               of op annuleren drukt, komt terug op de winkel en wil zijn
+               spullen er nog in vinden. */
+            leeg();
             return;
           }
           if (d.status === "failed" || d.status === "cancelled") {

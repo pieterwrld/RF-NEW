@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { haalEnBewaarVoorraad, voorraadLeeftijd, VOORRAAD_TAG } from "@/lib/voorraad";
+import { vergeetCatalogus } from "@/lib/woo";
 
 /* ==========================================================================
    Verversen op commando.
@@ -66,6 +67,7 @@ const RUST = 2 * 60 * 1000;
 
 function ververs() {
   revalidateTag("catalogus");
+  vergeetCatalogus();
 
   /* En daarna, als de webhook al antwoord heeft gehad, de lijst met maten
      die op voorraad liggen. Die kan niet in de pagina zelf worden
@@ -78,6 +80,7 @@ function ververs() {
       if (uit.ok) {
         revalidateTag(VOORRAAD_TAG);
         revalidateTag("catalogus");
+        vergeetCatalogus();
         console.log(`[ververs] voorraad per maat bijgewerkt: ${uit.aantal} varianten in ${uit.duur} ms`);
       }
     } catch (e) {

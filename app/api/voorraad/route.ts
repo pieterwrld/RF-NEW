@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { haalEnBewaarVoorraad, VOORRAAD_TAG } from "@/lib/voorraad";
+import { vergeetCatalogus } from "@/lib/woo";
 
 /* ==========================================================================
    De voorraadlijst per maat bijwerken.
@@ -55,6 +56,7 @@ async function werkBij(req: Request) {
     /* De lijst is nieuw, dus de kaarten in de collectie moeten opnieuw. */
     revalidateTag(VOORRAAD_TAG);
     revalidateTag("catalogus");
+    vergeetCatalogus();
   }
   return NextResponse.json(
     { ...uit, op: new Date().toISOString() },

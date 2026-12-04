@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { UPLOADS } from "@/lib/wp";
 
 /* ==========================================================================
@@ -309,6 +310,7 @@ function ShopPaneel({
 /* ------------------------------------------------------------------ zoeken */
 
 function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
+  const router = useRouter();
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState<Treffer[] | null>(null);
   const [bezig, setBezig] = useState(false);
@@ -337,6 +339,9 @@ function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
       .slice(0, 8);
   }, [term, index]);
 
+  /* De hele collectie, maar dan met deze zoekterm. */
+  const alles = `/collectie?q=${encodeURIComponent(term.trim())}`;
+
   return (
     <div className="wrap h-full overflow-y-auto overscroll-contain py-7">
       <div className="mx-auto max-w-[760px]">
@@ -346,6 +351,14 @@ function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
             ref={veld}
             value={term}
             onChange={(e) => setTerm(e.target.value)}
+            onKeyDown={(e) => {
+              /* Enter hoort te zoeken. Dat is wat iedereen verwacht en
+                 wat op een telefoon de enige knop is die er staat. */
+              if (e.key !== "Enter" || !term.trim()) return;
+              e.preventDefault();
+              onSluit();
+              router.push(alles);
+            }}
             placeholder="Zoek op merk, model of categorie"
             className="display-500 w-full bg-transparent text-[clamp(20px,3.4vw,30px)] outline-none placeholder:text-mute-2"
             aria-label="Zoeken in de collectie"
@@ -404,12 +417,15 @@ function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
               ))}
             </ul>
             {treffers.length > 0 && (
+              /* Met de zoekterm erin. Stond hier eerst een kale
+                 /collectie, en dan kwam je uit op de hele winkel zonder
+                 dat er iets van je zoekopdracht overbleef. */
               <Link
-                href="/collectie"
+                href={alles}
                 onClick={onSluit}
                 className="mt-4 inline-flex items-center gap-2 text-[13px] font-semibold text-bos"
               >
-                Alles in de collectie
+                Alles voor {'"'}{term.trim()}{'"'}
                 <Arrow className="h-4 w-4 stroke-current" />
               </Link>
             )}
