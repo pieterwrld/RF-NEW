@@ -123,10 +123,13 @@ export default async function Collectie({ searchParams }: { searchParams: Promis
           </h1>
 
           <p className="tnum mt-3 text-[14px] text-white/70">
-            {q ? `${list.length} ${list.length === 1 ? "artikel gevonden" : "artikelen gevonden"}` : null}
-            {q ? null : `${list.length} ${list.length === 1 ? "artikel" : "artikelen"}`}
+            {q
+              ? `${list.length} ${list.length === 1 ? "artikel" : "artikelen"} gevonden`
+              : `${list.length} ${list.length === 1 ? "artikel" : "artikelen"}`}
             {brand.length > 1 ? ` van ${brand.length} merken` : ""}
-            {cat || brand.length ? "" : ` van ${facets.brands.length} merken`}
+            {/* "van vijftig merken" hoort bij de hele collectie, niet bij
+                een zoekopdracht of een afdeling. */}
+            {q || cat || brand.length ? "" : ` van ${facets.brands.length} merken`}
           </p>
         </div>
       </section>
