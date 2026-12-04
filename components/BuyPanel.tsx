@@ -1,5 +1,6 @@
 "use client";
 
+import { maatSleutel } from "@/lib/maat";
 import { AnimatePresence, motion } from "framer-motion";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { meldVoorMaat, type MeldUit } from "@/app/acties";
@@ -30,7 +31,7 @@ const SPRING = { type: "spring" as const, stiffness: 420, damping: 36 };
 
 export default function BuyPanel({ p }: { p: BuyInfo }) {
   /** Of deze maat te bestellen is. Weet WooCommerce het niet, dan ja. */
-  const teKoop = (s: string) => p.perMaat[s.toLowerCase()]?.opVoorraad !== false;
+  const teKoop = (s: string) => p.perMaat[maatSleutel(s)]?.opVoorraad !== false;
   const eerste = p.sizes.filter(teKoop);
 
   const [size, setSize] = useState<string | null>(eerste.length === 1 ? eerste[0] : null);
@@ -75,7 +76,7 @@ export default function BuyPanel({ p }: { p: BuyInfo }) {
       price: p.price,
       regular: p.regular,
       size: size ?? "",
-      variatieId: size ? (p.perMaat[size.toLowerCase()]?.id ?? null) : null,
+      variatieId: size ? (p.perMaat[maatSleutel(size)]?.id ?? null) : null,
     });
     setOpen(true);
   }

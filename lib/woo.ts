@@ -2,6 +2,7 @@ import "server-only";
 import { STORE_API, WP, wpUrl } from "./wp";
 import { leesbaar } from "./tekst";
 import { leesVoorraadIds } from "./voorraad";
+import { maatSleutel } from "./maat";
 import { cache } from "react";
 
 /* ==========================================================================
@@ -44,6 +45,8 @@ const FIELDS = [
   "short_description",
   "variations",
 ].join(",");
+
+export { maatSleutel };
 
 export type Img = { s: string; c: string };
 
@@ -210,13 +213,13 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
   if (sized) {
     for (const v of varianten) {
       const w = v.attributes?.[0]?.value;
-      if (w) maatIds[w.toLowerCase()] = v.id;
+      if (w) maatIds[maatSleutel(w)] = v.id;
     }
     /* Alleen maten waar echt een variant bij hoort. Een maat zonder
        variant is niet te bestellen, dus hoort hij er niet te staan;
        dat raakt op deze winkel nog honderdvijftien losse maten. */
     const all = (sized.terms ?? []).map((t) => t.name);
-    sizes = sortSizes(all.filter((m) => maatIds[m.toLowerCase()] !== undefined));
+    sizes = sortSizes(all.filter((m) => maatIds[maatSleutel(m)] !== undefined));
   }
 
   /* De prijs die de klant echt betaalt.
@@ -255,7 +258,7 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
        niet binnenkwam, dan tonen we ze allemaal: liever een maat te veel
        dan een artikel dat leeg lijkt. */
     matenOpVoorraad: voorraad
-      ? sizes.filter((m) => voorraad.has(maatIds[m.toLowerCase()]))
+      ? sizes.filter((m) => voorraad.has(maatIds[maatSleutel(m)]))
       : sizes,
     maatIds,
     sizeKind: sized?.name ?? "",
@@ -586,7 +589,7 @@ function unpack(r: Spare, rang: number): Product {
    aanbieden die net weg is dan een maat verbergen die er nog ligt. */
 
 export type MaatInfo = { id: number; opVoorraad: boolean };
-/** Op de maat in kleine letters. */
+/** Op de maat, door `maatSleutel` heen. */
 export type MaatVoorraad = Record<string, MaatInfo>;
 
 export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
@@ -603,12 +606,12 @@ export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
     if (!varianten.length) return {};
 
     /* De waarde op een variant is de slug van de maatterm ("xxl"), de
-       knoppen tonen de naam ("XXL"). Kleinletters aan beide kanten, dan
-       sluiten ze op elkaar aan. */
+       knoppen tonen de naam ("XXL"). Beide door dezelfde sleutel, dan
+       sluiten ze op elkaar aan, ook bij "1-2 jaar" en "100 cm". */
     const maatVan = new Map<number, string>();
     for (const v of varianten) {
       const w = v.attributes?.[0]?.value;
-      if (w) maatVan.set(v.id, w.toLowerCase());
+      if (w) maatVan.set(v.id, maatSleutel(w));
     }
     const ids = [...maatVan.keys()];
     if (!ids.length) return {};

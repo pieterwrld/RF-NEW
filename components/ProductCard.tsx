@@ -1,5 +1,6 @@
 "use client";
 
+import { maatSleutel } from "@/lib/maat";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -126,7 +127,7 @@ export default function ProductCard({
                           price: p.price,
                           regular: p.regular,
                           size: s,
-                          variatieId: p.maatIds?.[s.toLowerCase()] ?? null,
+                          variatieId: p.maatIds?.[maatSleutel(s)] ?? null,
                         });
                       }}
                       className="tnum min-w-[34px] rounded px-1.5 py-1.5 text-[11px] font-medium transition hover:bg-bos hover:text-white"
@@ -169,7 +170,7 @@ export default function ProductCard({
                     price: p.price,
                     regular: p.regular,
                     size: s,
-                    variatieId: p.maatIds?.[s.toLowerCase()] ?? null,
+                    variatieId: p.maatIds?.[maatSleutel(s)] ?? null,
                   })
                 }
                 className="tnum min-w-[34px] rounded border border-line px-1.5 py-1.5 text-[11px] font-medium"
