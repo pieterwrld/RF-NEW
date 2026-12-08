@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Gallery from "@/components/Gallery";
 import BuyPanel from "@/components/BuyPanel";
+import Kleurkiezer, { type KleurKeuze } from "@/components/Kleurkiezer";
 import Accordion from "@/components/Accordion";
 import Collecties, { type CatTab, type PoolItem } from "@/components/Collecties";
 import Seen from "@/components/Seen";
@@ -104,6 +105,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     },
   };
 
+  /* Hetzelfde model in andere kleuren, met de foto en de voorraad uit
+     onze eigen catalogus erbij. Welke artikelen bij elkaar horen komt uit
+     de plugin Kleurgroepen in WooCommerce; lib/kleuren.ts legt uit hoe we
+     daarbij komen. */
+  const kleuren: KleurKeuze[] = p.kleuren.map((k) => {
+    const zus = products.find((x) => x.slug === k.slug);
+    return {
+      ...k,
+      img: zus?.images[0]?.c ?? "",
+      opVoorraad: zus?.inStock ?? true,
+    };
+  });
+
   const titel = stripBrand(p.name, p.brand);
   const off = discount(p.regular, p.price);
   const cat = p.catNames.find((c) => !["Nieuw", "Bestsellers", "Sale"].includes(c));
@@ -204,6 +218,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
 
             <Voorraad inStock={p.inStock} lowStock={p.lowStock} />
+
+            <Kleurkiezer kleuren={kleuren} huidig={p.slug} />
 
             <BuyPanel
               p={{

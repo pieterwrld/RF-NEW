@@ -4,6 +4,7 @@ import { maatSleutel } from "@/lib/maat";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Kleurstippen from "./Kleurstippen";
 import { useCart } from "@/lib/cart";
 import { discount, euro, stripBrand } from "@/lib/format";
 import type { CardData } from "@/lib/catalog";
@@ -149,6 +150,9 @@ export default function ProductCard({
             {title}
           </Link>
         </h3>
+        {/* De kleurstippen staan hier, buiten de grote fotolink: een link
+            in een link mag niet. Zo staan ze ook op de oude site. */}
+        <Kleurstippen kleuren={p.kleuren} huidig={p.slug} totaal={p.kleurenTotaal} />
         <p className="tnum mt-auto flex items-baseline gap-2 pt-1 text-[14px]">
           <span className="font-semibold">{euro(p.price)}</span>
           {off > 0 && <s className="text-[12px] text-mute">{euro(p.regular)}</s>}

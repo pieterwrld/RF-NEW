@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { haalEnBewaarVoorraad, voorraadLeeftijd, VOORRAAD_TAG } from "@/lib/voorraad";
+import { haalEnBewaarKleuren, kleurenLeeftijd, KLEUREN_TAG } from "@/lib/kleuren";
 import { vergeetCatalogus } from "@/lib/woo";
 
 /* ==========================================================================
@@ -65,6 +66,13 @@ function magWebhook(handtekening: string, lijf: string, geheim: string): boolean
  *  die halve minuut niet twintig keer. */
 const RUST = 2 * 60 * 1000;
 
+/** En hoe vaak we de kleurgroepen opnieuw van de winkel lezen. Dat kost
+ *  een paar minuten en er verandert bijna nooit iets aan: een nieuwe
+ *  prijs maakt geen nieuwe kleur. Eens per vier uur is ruim genoeg, en
+ *  's nachts gaat de cron er nog een keer overheen. Moet het meteen,
+ *  dan is er /api/kleuren?geheim=... */
+const RUST_KLEUREN = 4 * 60 * 60 * 1000;
+
 function ververs() {
   revalidateTag("catalogus");
   vergeetCatalogus();
@@ -85,6 +93,22 @@ function ververs() {
       }
     } catch (e) {
       console.warn("[ververs] voorraad per maat niet bijgewerkt:", e);
+    }
+
+    try {
+      const leeftijd = await kleurenLeeftijd();
+      if (leeftijd !== null && leeftijd < RUST_KLEUREN) return;
+      const uit = await haalEnBewaarKleuren();
+      if (uit.ok) {
+        revalidateTag(KLEUREN_TAG);
+        revalidateTag("catalogus");
+        vergeetCatalogus();
+        console.log(
+          `[ververs] kleurgroepen bijgewerkt: ${uit.aantal} groepen over ${uit.artikelen} artikelen in ${uit.duur} ms`
+        );
+      }
+    } catch (e) {
+      console.warn("[ververs] kleurgroepen niet bijgewerkt:", e);
     }
   });
 

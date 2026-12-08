@@ -7,6 +7,10 @@
     {
       "path": "/api/voorraad",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/kleuren",
+      "schedule": "40 3 * * *"
     }
   ]
 }

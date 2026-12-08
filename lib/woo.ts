@@ -1,6 +1,8 @@
 import "server-only";
 import { STORE_API, WP, wpUrl } from "./wp";
 import { leesbaar } from "./tekst";
+import type { Kleur } from "./kleuren";
+import { leesKleurgroepen } from "./kleuren";
 import { leesVoorraadIds } from "./voorraad";
 import { maatSleutel } from "./maat";
 import { cache } from "react";
@@ -83,6 +85,13 @@ export type Product = {
    *  niet op een productpagina. */
   lowStock: number | null;
   desc: string;
+  /** Hetzelfde model in andere kleuren, zoals vastgelegd in de plugin
+   *  Kleurgroepen in WooCommerce. De eigen kleur staat er ook in, zodat
+   *  de kaart en de productpagina weten welke stip aan staat. Leeg als
+   *  dit artikel geen kleurgroep heeft, of als de lijst niet binnenkwam.
+   *  Alleen zusjes die echt in de catalogus staan: een stip mag nooit
+   *  naar een pagina wijzen die er niet is. */
+  kleuren: Kleur[];
 };
 
 export type Facets = {
@@ -265,6 +274,9 @@ function shape(p: WooProduct, rang: number, voorraad: Set<number> | null): Produ
     inStock: p.is_in_stock !== false,
     lowStock: typeof p.low_stock_remaining === "number" ? p.low_stock_remaining : null,
     desc: strip(p.short_description),
+    /* Wordt in getCatalog gevuld: daar is pas bekend welke zusjes echt
+       in de catalogus staan. */
+    kleuren: [],
   };
 }
 
@@ -437,7 +449,11 @@ export const getCatalog = cache(async () => {
     /* Eerst één pagina, want die vertelt hoeveel er zijn en hoeveel
        artikelen de winkel in totaal heeft. */
     /* De bewaarde voorraadlijst ernaast ophalen, niet erachteraan. */
-    const [eerste, voorraad] = await Promise.all([grab(1), leesVoorraadIds()]);
+    const [eerste, voorraad, kleurgroepen] = await Promise.all([
+      grab(1),
+      leesVoorraadIds(),
+      leesKleurgroepen(),
+    ]);
     const hoeveel = Math.min(eerste.paginas, MAX_PAGINAS);
 
     /* Een pagina is bijna een megabyte. Haal je er acht tegelijk op, dan
@@ -516,6 +532,20 @@ export const getCatalog = cache(async () => {
        bezoeker op de oude site ook ziet. Zette ik hier uitverkochte
        artikelen achteraan, dan loopt de nieuwe site meteen uit de pas met
        de oude. */
+    /* De kleurgroepen eroverheen. Pas hier, want nu weten we welke
+       artikelen er echt zijn: een zusje dat uit de winkel is gehaald
+       krijgt geen stip, want die zou naar een lege pagina wijzen. */
+    if (kleurgroepen) {
+      const bestaat = new Set<string>();
+      for (const p of seen.values()) bestaat.add(p.slug);
+      for (const p of seen.values()) {
+        const groep = kleurgroepen.get(p.slug);
+        if (!groep) continue;
+        const echt = groep.filter((k) => bestaat.has(k.slug));
+        if (echt.length > 1) p.kleuren = echt;
+      }
+    }
+
     const uit = build([...seen.values()]);
     geheugen = { op: Date.now(), uit };
     return uit;
@@ -582,6 +612,7 @@ function unpack(r: Spare, rang: number): Product {
     sizeKind,
     inStock: true,
     desc: "",
+    kleuren: [],
   };
 }
 

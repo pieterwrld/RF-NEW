@@ -246,7 +246,21 @@ export type CardData = Pick<
   | "maatIds"
   | "inStock"
   | "cats"
->;
+  | "kleuren"
+> & {
+  /** Hoeveel kleuren de groep in totaal telt. `kleuren` is afgekapt voor
+   *  onderweg; hiermee weet de kaart of er nog een "+2" bij hoort. */
+  kleurenTotaal: number;
+};
+
+const KLEUREN_OP_KAART = 6;
+
+function kortKleuren(p: Product) {
+  if (p.kleuren.length <= KLEUREN_OP_KAART) return p.kleuren;
+  const eigen = p.kleuren.find((k) => k.slug === p.slug);
+  if (!eigen) return p.kleuren.slice(0, KLEUREN_OP_KAART);
+  return [eigen, ...p.kleuren.filter((k) => k.slug !== p.slug).slice(0, KLEUREN_OP_KAART - 1)];
+}
 
 export function toCard(p: Product): CardData {
   return {
@@ -264,6 +278,13 @@ export function toCard(p: Product): CardData {
     maatIds: p.maatIds,
     inStock: p.inStock,
     cats: p.cats,
+    /* De kleurstippen, hoogstens zes om de pagina niet te laten zwellen.
+       Eén regel telt: de eigen kleur gaat altijd mee, want dat is de stip
+       met de ring eromheen. Bij een grote groep schuift die vooraan; de
+       winkel zelf kapt daar gewoon af en laat je dan in het ongewisse
+       welke kleur je nu bekijkt. */
+    kleuren: kortKleuren(p),
+    kleurenTotaal: p.kleuren.length,
   };
 }
 
