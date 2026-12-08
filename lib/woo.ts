@@ -442,6 +442,28 @@ export function vergeetCatalogus() {
   geheugen = null;
 }
 
+/** Wachten tot elke kopie die vóór nu is opgebouwd verlopen is.
+ *
+ *  Nodig na het wegschrijven van de voorraad- of kleurenlijst, en wel
+ *  hierom. `vergeetCatalogus()` wist alleen het geheugen van de server
+ *  die op dat moment aan het werk is. Een andere server kan een kopie
+ *  hebben die een paar tellen eerder is opgebouwd, dus van vóór de
+ *  nieuwe lijst. Zeggen we meteen daarna tegen Next dat de pagina's
+ *  opnieuw mogen, dan kan zo'n server er een bouwen met de oude lijst
+ *  erin, en die blijft dan een uur staan.
+ *
+ *  Dat is precies wat er gebeurde toen de kleurgroepen voor het eerst
+ *  binnenkwamen: één productpagina werd veertien seconden te vroeg
+ *  opgebouwd en stond daarna een uur zonder kleuren, terwijl de rest
+ *  van de winkel ze wel had.
+ *
+ *  Een halve minuut wachten en het probleem bestaat niet meer: elke
+ *  kopie van vóór het wegschrijven is dan verlopen. Dit gebeurt in een
+ *  achtergrondklus die toch al minuten duurt, dus het kost niemand iets. */
+export async function wachtOpVersGeheugen(): Promise<void> {
+  await new Promise((r) => setTimeout(r, GEHEUGEN_MS + 2_000));
+}
+
 /** Eén keer per render-pass, daarna uit de cache van Next. */
 export const getCatalog = cache(async () => {
   if (geheugen && Date.now() - geheugen.op < GEHEUGEN_MS) return geheugen.uit;

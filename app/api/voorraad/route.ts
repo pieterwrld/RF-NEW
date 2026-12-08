@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { haalEnBewaarVoorraad, VOORRAAD_TAG } from "@/lib/voorraad";
-import { vergeetCatalogus } from "@/lib/woo";
+import { vergeetCatalogus, wachtOpVersGeheugen } from "@/lib/woo";
 
 /* ==========================================================================
    De voorraadlijst per maat bijwerken.
@@ -53,7 +53,10 @@ async function werkBij(req: Request) {
 
   const uit = await haalEnBewaarVoorraad();
   if (uit.ok) {
-    /* De lijst is nieuw, dus de kaarten in de collectie moeten opnieuw. */
+    /* De lijst is nieuw, dus de kaarten in de collectie moeten opnieuw.
+       Eerst even wachten; lib/woo.ts legt bij wachtOpVersGeheugen uit
+       waarom een pagina anders met de oude lijst gebakken kan worden. */
+    await wachtOpVersGeheugen();
     revalidateTag(VOORRAAD_TAG);
     revalidateTag("catalogus");
     vergeetCatalogus();

@@ -4,7 +4,7 @@ import { maakTestartikel, verwijderTestartikel } from "@/lib/woo-beheer";
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { haalEnBewaarKleuren, KLEUREN_TAG } from "@/lib/kleuren";
-import { vergeetCatalogus } from "@/lib/woo";
+import { vergeetCatalogus, wachtOpVersGeheugen } from "@/lib/woo";
 import { redirect } from "next/navigation";
 import { isIngelogd, wachtwoordKlopt, wisSessie, zetSessie } from "@/lib/beheer-auth";
 import { bewaarInhoud, getBeheerd, INHOUD_TAG, type Beheerd, type Maattabel } from "@/lib/inhoud";
@@ -232,6 +232,7 @@ export async function versKleuren() {
   await eisToegang();
   const uit = await haalEnBewaarKleuren();
   if (uit.ok) {
+    await wachtOpVersGeheugen();
     revalidateTag(KLEUREN_TAG);
     revalidateTag("catalogus");
     vergeetCatalogus();

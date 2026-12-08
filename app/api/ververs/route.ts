@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { haalEnBewaarVoorraad, voorraadLeeftijd, VOORRAAD_TAG } from "@/lib/voorraad";
 import { haalEnBewaarKleuren, kleurenLeeftijd, KLEUREN_TAG } from "@/lib/kleuren";
-import { vergeetCatalogus } from "@/lib/woo";
+import { vergeetCatalogus, wachtOpVersGeheugen } from "@/lib/woo";
 
 /* ==========================================================================
    Verversen op commando.
@@ -80,6 +80,7 @@ async function versVoorraad() {
     if (leeftijd !== null && leeftijd < RUST) return;
     const uit = await haalEnBewaarVoorraad();
     if (uit.ok) {
+      await wachtOpVersGeheugen();
       revalidateTag(VOORRAAD_TAG);
       revalidateTag("catalogus");
       vergeetCatalogus();
@@ -98,6 +99,7 @@ async function versKleuren() {
     if (leeftijd !== null && leeftijd < RUST_KLEUREN) return;
     const uit = await haalEnBewaarKleuren();
     if (uit.ok) {
+      await wachtOpVersGeheugen();
       revalidateTag(KLEUREN_TAG);
       revalidateTag("catalogus");
       vergeetCatalogus();

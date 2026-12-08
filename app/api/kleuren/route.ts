@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { haalEnBewaarKleuren, KLEUREN_TAG } from "@/lib/kleuren";
-import { vergeetCatalogus } from "@/lib/woo";
+import { vergeetCatalogus, wachtOpVersGeheugen } from "@/lib/woo";
 
 /* ==========================================================================
    De kleurgroepen bijwerken.
@@ -49,6 +49,9 @@ async function werkBij(req: Request) {
 
   const uit = await haalEnBewaarKleuren();
   if (uit.ok) {
+    /* Even wachten voordat we de pagina's laten herbouwen; lib/woo.ts
+       legt bij wachtOpVersGeheugen uit waarom dat ertoe doet. */
+    await wachtOpVersGeheugen();
     revalidateTag(KLEUREN_TAG);
     revalidateTag("catalogus");
     vergeetCatalogus();

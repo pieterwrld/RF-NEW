@@ -10,7 +10,7 @@
     },
     {
       "path": "/api/kleuren",
-      "schedule": "21 20 * * *"
+      "schedule": "40 3 * * *"
     }
   ]
 }
