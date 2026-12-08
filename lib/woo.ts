@@ -411,7 +411,18 @@ class Gat extends Error {}
    de tag-verversing zelf. Dat is te overzien, en de bezoeker merkt het
    verschil tussen 1,9 seconde en een tiende wel. */
 let geheugen: { op: number; uit: ReturnType<typeof build> } | null = null;
-const GEHEUGEN_MS = 60_000;
+
+/* Hoe lang die kopie goed blijft.
+
+   Stond eerst op een minuut. Dat is te lang gebleken in het gebruik: de
+   webhook uit WooCommerce komt bij één server binnen en gooit daar het
+   geheugen weg, maar de andere servers weten van niets en houden hun
+   kopie. Wie net een prijs had aangepast en ging kijken, kon dus de oude
+   prijs te zien krijgen. Een halve minuut is nog altijd genoeg om een
+   piek aan bezoekers op te vangen, en kort genoeg om niet te voelen als
+   "hij doet het niet". Wie het meteen wil zien drukt op Verversen in het
+   beheerpaneel; die knop gooit alles weg. */
+const GEHEUGEN_MS = 30_000;
 
 /** Weggooien wat we in het geheugen hebben. Voor /api/ververs, zodat een
  *  wijziging die net binnenkomt niet alsnog een minuut blijft hangen. */

@@ -113,6 +113,57 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines, ready]);
 
+  /* De artikelen die erin zitten, als één vaste sleutel. Hierop hangt de
+     verversing hieronder: verandert alleen de prijs, dan blijft deze
+     sleutel gelijk en gaat hij niet opnieuw lopen. */
+  const idsSleutel = useMemo(
+    () => [...new Set(lines.map((l) => l.id))].sort((a, b) => a - b).join(","),
+    [lines]
+  );
+
+  /* De prijzen bijwerken naar wat ze nu zijn.
+
+     De winkelwagen bewaarde de prijs van het moment waarop je iets erin
+     legde en keek daarna nooit meer. Zet je daarna een artikel in de sale,
+     dan bleef bij iedereen die het er al in had de oude prijs staan, en
+     kwam het echte bedrag pas op de kassa tevoorschijn, want dat komt van
+     WooCommerce. Zo werd het gemeld: een vest van 109,99 dat 59,99 kostte.
+
+     Lukt het ophalen niet, dan blijft staan wat er stond. Een winkelwagen
+     die het even zonder verse prijzen moet doen is beter dan een lege. */
+  useEffect(() => {
+    if (!ready || !idsSleutel) return;
+    let levend = true;
+
+    fetch(`/api/prijzen?ids=${idsSleutel}`, { headers: { accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((verse: { id: number; prijs: number; regulier: number; weg?: true }[] | null) => {
+        if (!levend || !Array.isArray(verse)) return;
+        const bij = new Map(
+          verse.filter((v) => !v.weg && v.prijs > 0).map((v) => [v.id, v])
+        );
+        if (!bij.size) return;
+
+        setLines((prev) => {
+          let anders = false;
+          const nieuw = prev.map((l) => {
+            const v = bij.get(l.id);
+            if (!v || (v.prijs === l.price && v.regulier === l.regular)) return l;
+            anders = true;
+            return { ...l, price: v.prijs, regular: v.regulier };
+          });
+          return anders ? nieuw : prev;
+        });
+      })
+      .catch(() => {
+        /* winkel even niet bereikbaar; de oude prijzen blijven staan */
+      });
+
+    return () => {
+      levend = false;
+    };
+  }, [ready, idsSleutel]);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2600);
