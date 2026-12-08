@@ -126,7 +126,15 @@ export async function POST(req: Request) {
       "| geheim in url:",
       new URL(req.url).searchParams.has("geheim"),
       "| afzender:",
-      req.headers.get("x-wc-webhook-source") ?? "onbekend"
+      req.headers.get("x-wc-webhook-source") ?? "onbekend",
+      "| programma:",
+      req.headers.get("user-agent") ?? "onbekend",
+      "| vanaf:",
+      req.headers.get("x-forwarded-for") ?? "onbekend",
+      "| levering:",
+      req.headers.get("x-wc-webhook-delivery-id") ?? "geen",
+      "| onderwerp:",
+      req.headers.get("x-wc-webhook-topic") ?? "geen"
     );
     return NextResponse.json(
       { ok: false, reden: "geen toegang", tip: "zet het geheim in het Geheim-veld van de webhook of achter ?geheim= in de URL" },
