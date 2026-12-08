@@ -184,7 +184,7 @@ function leesStippen(html: string): Blok[] {
 function leesFotos(html: string, slug: string, hexVan: Map<string, string>): Kleur[] {
   const begin = html.indexOf('class="vcg-colors__grid"');
   if (begin < 0) return [];
-  const rij = html.slice(begin - 40, begin + 40_000).match(FOTORIJ);
+  const rij = html.slice(Math.max(0, begin - 40), begin + 40_000).match(FOTORIJ);
   if (!rij) return [];
 
   const leden: Kleur[] = [];

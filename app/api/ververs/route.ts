@@ -73,6 +73,43 @@ const RUST = 2 * 60 * 1000;
  *  dan is er /api/kleuren?geheim=... */
 const RUST_KLEUREN = 4 * 60 * 60 * 1000;
 
+/** De maten die op voorraad liggen, als die lijst oud genoeg is. */
+async function versVoorraad() {
+  try {
+    const leeftijd = await voorraadLeeftijd();
+    if (leeftijd !== null && leeftijd < RUST) return;
+    const uit = await haalEnBewaarVoorraad();
+    if (uit.ok) {
+      revalidateTag(VOORRAAD_TAG);
+      revalidateTag("catalogus");
+      vergeetCatalogus();
+      console.log(`[ververs] voorraad per maat bijgewerkt: ${uit.aantal} varianten in ${uit.duur} ms`);
+    }
+  } catch (e) {
+    console.warn("[ververs] voorraad per maat niet bijgewerkt:", e);
+  }
+}
+
+/** En de kleurgroepen, veel minder vaak; lib/kleuren.ts legt uit waarom
+ *  dat een paar minuten kost. */
+async function versKleuren() {
+  try {
+    const leeftijd = await kleurenLeeftijd();
+    if (leeftijd !== null && leeftijd < RUST_KLEUREN) return;
+    const uit = await haalEnBewaarKleuren();
+    if (uit.ok) {
+      revalidateTag(KLEUREN_TAG);
+      revalidateTag("catalogus");
+      vergeetCatalogus();
+      console.log(
+        `[ververs] kleurgroepen bijgewerkt: ${uit.aantal} groepen over ${uit.artikelen} artikelen in ${uit.duur} ms`
+      );
+    }
+  } catch (e) {
+    console.warn("[ververs] kleurgroepen niet bijgewerkt:", e);
+  }
+}
+
 function ververs() {
   revalidateTag("catalogus");
   vergeetCatalogus();
@@ -81,35 +118,12 @@ function ververs() {
      die op voorraad liggen. Die kan niet in de pagina zelf worden
      opgehaald; lib/voorraad.ts legt uit waarom. */
   after(async () => {
-    try {
-      const leeftijd = await voorraadLeeftijd();
-      if (leeftijd !== null && leeftijd < RUST) return;
-      const uit = await haalEnBewaarVoorraad();
-      if (uit.ok) {
-        revalidateTag(VOORRAAD_TAG);
-        revalidateTag("catalogus");
-        vergeetCatalogus();
-        console.log(`[ververs] voorraad per maat bijgewerkt: ${uit.aantal} varianten in ${uit.duur} ms`);
-      }
-    } catch (e) {
-      console.warn("[ververs] voorraad per maat niet bijgewerkt:", e);
-    }
-
-    try {
-      const leeftijd = await kleurenLeeftijd();
-      if (leeftijd !== null && leeftijd < RUST_KLEUREN) return;
-      const uit = await haalEnBewaarKleuren();
-      if (uit.ok) {
-        revalidateTag(KLEUREN_TAG);
-        revalidateTag("catalogus");
-        vergeetCatalogus();
-        console.log(
-          `[ververs] kleurgroepen bijgewerkt: ${uit.aantal} groepen over ${uit.artikelen} artikelen in ${uit.duur} ms`
-        );
-      }
-    } catch (e) {
-      console.warn("[ververs] kleurgroepen niet bijgewerkt:", e);
-    }
+    /* Allebei in een eigen functie, met opzet. Stond het tweede stuk
+       gewoon onder het eerste, dan zou `return` uit het eerste stuk ook
+       het tweede overslaan: is de voorraad net ververst, dan waren de
+       kleuren nooit meer aan de beurt geweest. */
+    await versVoorraad();
+    await versKleuren();
   });
 
   return NextResponse.json({
