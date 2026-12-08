@@ -12,9 +12,14 @@ import {
   TEST_SLUG,
   type Levering,
 } from "@/lib/woo-beheer";
-import { zetTestartikel, weghalenTestartikel } from "../acties";
+import { kleurenLeeftijd, leesKleurgroepen } from "@/lib/kleuren";
+import { versKleuren, zetTestartikel, weghalenTestartikel } from "../acties";
 
 export const dynamic = "force-dynamic";
+/* De knop "Kleurgroepen nu ophalen" loopt als serveractie op deze pagina
+   en die leest een paar minuten lang winkelpagina's. Met de standaard
+   minuut zou hij er halverwege uitklappen. */
+export const maxDuration = 300;
 
 /* ==========================================================================
    De koppeling, in één oogopslag.
@@ -58,6 +63,18 @@ function Stip({ goed, tekst }: { goed: boolean; tekst: string }) {
   );
 }
 
+/** "11 minuten geleden", "3 uur geleden". Een datum zegt hier minder dan
+ *  hoe lang het is: de vraag is of de lijst nog vers is. */
+function ouderdom(ms: number) {
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return "zojuist";
+  if (min < 60) return `${min} ${min === 1 ? "minuut" : "minuten"} geleden`;
+  const uur = Math.round(min / 60);
+  if (uur < 24) return `${uur} ${uur === 1 ? "uur" : "uur"} geleden`;
+  const dag = Math.round(uur / 24);
+  return `${dag} ${dag === 1 ? "dag" : "dagen"} geleden`;
+}
+
 function tijd(s: string | null | undefined) {
   if (!s) return "—";
   const d = new Date(s.endsWith("Z") ? s : s + "Z");
@@ -67,13 +84,23 @@ function tijd(s: string | null | undefined) {
 export default async function Koppeling() {
   if (!(await isIngelogd())) redirect("/beheer/inloggen");
 
-  const [webhooks, gateways, zones, orders, test] = await Promise.all([
+  const [webhooks, gateways, zones, orders, test, kleurenOud, kleurkaart] = await Promise.all([
     haalWebhooks(),
     haalGateways(),
     haalZones(),
     haalOrders(8),
     zoekTestartikel(),
+    kleurenLeeftijd(),
+    leesKleurgroepen(),
   ]);
+
+  /* Hoeveel groepen en hoeveel artikelen we van de plugin Kleurgroepen
+     hebben overgenomen. De kaart is per artikel, dus de groepen tellen
+     we op hun ledenlijst. */
+  const kleurGroepen = kleurkaart
+    ? new Set([...kleurkaart.values()].map((g) => g.map((k) => k.slug).sort().join("|"))).size
+    : 0;
+  const kleurArtikelen = kleurkaart?.size ?? 0;
 
   /* Van elke webhook de laatste leveringen erbij: een webhook die er wel
      staat maar nooit aankomt is net zo stuk als een die ontbreekt. */
@@ -294,6 +321,45 @@ export default async function Koppeling() {
             </p>
           </form>
         )}
+      </Kaart>
+
+      {/* -------------------------------------------------- kleurgroepen */}
+      <Kaart
+        titel="Kleurgroepen"
+        uitleg="Welke artikelen hetzelfde model in een andere kleur zijn, zoals je dat in WordPress hebt vastgelegd. De winkel toont ze als stippen onder de productnaam en als foto's boven de maatkeuze."
+      >
+        {kleurArtikelen > 0 ? (
+          <div className="space-y-3">
+            <Stip
+              goed
+              tekst={`${kleurGroepen} groepen over ${kleurArtikelen} artikelen${
+                kleurenOud !== null ? `, bijgewerkt ${ouderdom(kleurenOud)}` : ""
+              }`}
+            />
+            <p className="text-[12px] leading-relaxed text-mute">
+              De winkel haalt dit elke nacht opnieuw op, en na een wijziging in WooCommerce
+              hoogstens eens per vier uur. Heb je net groepen aangepast en wil je het meteen
+              zien, druk dan hieronder.
+            </p>
+          </div>
+        ) : (
+          <p className="text-[13px] leading-relaxed text-mute">
+            Nog niet opgehaald. Druk hieronder, of wacht tot vannacht.
+          </p>
+        )}
+        <form action={versKleuren} className="mt-3.5">
+          <button
+            type="submit"
+            className="h-10 rounded-lg bg-bos px-4 text-[13px] font-semibold text-white transition hover:bg-bos-2"
+          >
+            Kleurgroepen nu ophalen
+          </button>
+          <p className="mt-2 text-[12px] text-mute">
+            Dit duurt een paar minuten: de plugin heeft geen koppeling, dus de groepen worden
+            van de winkelpagina&apos;s zelf gelezen. Je mag dit scherm ondertussen open laten
+            staan.
+          </p>
+        </form>
       </Kaart>
 
       {/* ------------------------------------------------------- orders */}

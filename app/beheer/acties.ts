@@ -3,6 +3,8 @@
 import { maakTestartikel, verwijderTestartikel } from "@/lib/woo-beheer";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { haalEnBewaarKleuren, KLEUREN_TAG } from "@/lib/kleuren";
+import { vergeetCatalogus } from "@/lib/woo";
 import { redirect } from "next/navigation";
 import { isIngelogd, wachtwoordKlopt, wisSessie, zetSessie } from "@/lib/beheer-auth";
 import { bewaarInhoud, getBeheerd, INHOUD_TAG, type Beheerd, type Maattabel } from "@/lib/inhoud";
@@ -214,6 +216,29 @@ export async function schrapAanmelding(formulier: FormData) {
 export async function versCatalogus() {
   await eisToegang();
   revalidateTag("catalogus");
+}
+
+/* ------------------------------------------------------- kleurgroepen */
+
+/** Haalt de kleurgroepen opnieuw op bij WooCommerce.
+ *
+ *  Nodig zodra er in de plugin Kleurgroepen iets is bijgewerkt: anders
+ *  loopt de winkel tot vier uur achter, of tot de nacht. Het kost een
+ *  paar minuten, want de groepen staan nergens in een API en worden van
+ *  de pagina's zelf gelezen; lib/kleuren.ts legt uit waarom.
+ *
+ *  Lukt het niet, dan blijft de vorige lijst gewoon staan. */
+export async function versKleuren() {
+  await eisToegang();
+  const uit = await haalEnBewaarKleuren();
+  if (uit.ok) {
+    revalidateTag(KLEUREN_TAG);
+    revalidateTag("catalogus");
+    vergeetCatalogus();
+  } else {
+    console.warn("[beheer] kleurgroepen niet bijgewerkt:", uit.reden);
+  }
+  revalidatePath("/beheer/koppeling");
 }
 
 /* -------------------------------------------------------- testartikel */
