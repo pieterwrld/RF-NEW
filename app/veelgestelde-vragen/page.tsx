@@ -69,11 +69,11 @@ const GROEPEN: { kop: string; vragen: { q: string; a: string }[] }[] = [
     vragen: [
       {
         q: "Kan ik mijn bestelling terugsturen?",
-        a: "Je kunt binnen 14 dagen een retour aanmelden. Wij keren geen geld uit: je kiest tussen ruilen voor een ander artikel of een tegoedbon die niet verloopt.",
+        a: "Je kunt binnen 14 dagen een retour aanmelden. Wij keren geen geld uit en sturen geen vervangend artikel op. Je krijgt een tegoedcode ter waarde van wat je hebt betaald, waarmee je zelf opnieuw bestelt. Die code verloopt niet.",
       },
       {
         q: "Wie betaalt de retourkosten?",
-        a: "Die zijn voor eigen rekening, en bij ruilen geldt dat ook voor de verzendkosten van het vervangende artikel. Bewaar altijd je verzendbewijs en track & trace.",
+        a: "Die zijn voor eigen rekening, en dat geldt ook voor de verzendkosten van de bestelling die je daarna met je tegoedcode plaatst. Bewaar altijd je verzendbewijs en track & trace.",
       },
       {
         q: "Hoe meld ik een retour aan?",

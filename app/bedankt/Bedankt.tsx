@@ -201,7 +201,7 @@ export default function Bedankt({
               <li className="flex gap-3">
                 <Retour className="mt-0.5 h-5 w-5 shrink-0 stroke-bos" />
                 <span>
-                  Zit het niet goed, dan kun je binnen 14 dagen ruilen of een tegoedbon krijgen.
+                  Zit het niet goed, dan kun je binnen 14 dagen retour aanmelden voor een tegoedcode.
                   Hoe dat werkt staat op{" "}
                   <Link href="/retourneren" className="font-medium text-ink underline">
                     Retourneren

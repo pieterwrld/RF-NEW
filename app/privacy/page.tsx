@@ -38,7 +38,7 @@ export default function Privacy() {
               "Het verwerken en bezorgen van je bestelling",
               "Het afhandelen van je betaling",
               "Het beantwoorden van je vragen",
-              "Het afhandelen van retouren, ruilen en garantie",
+              "Het afhandelen van retouren, tegoedcodes en garantie",
               "Het voldoen aan onze wettelijke administratieplicht",
             ].map((t) => (
               <li key={t} className="flex gap-2.5">

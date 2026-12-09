@@ -290,7 +290,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     title: "Retourneren en garantie",
                     body: (
                       <ul className="space-y-1.5">
-                        <li>14 dagen retourrecht, mits ongedragen en met labels.</li>
+                        <li>14 dagen retour, mits ongedragen en met labels. Je krijgt een tegoedcode.</li>
                         <li>Garantie geldt bij fabricagefouten.</li>
                         <li>Slijtage en verkeerd gebruik vallen buiten de garantie.</li>
                       </ul>

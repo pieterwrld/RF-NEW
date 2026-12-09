@@ -201,8 +201,8 @@ export const VRAGEN = [
     a: "Binnen Nederland 9,99 euro, naar België en Duitsland 14,99 euro. Vanaf 250 euro is de verzending gratis naar Nederland en België. In je winkelwagen zie je hoeveel er nog bij moet voor die grens.",
   },
   {
-    v: "Kan ik ruilen of retourneren",
-    a: "Je hebt 14 dagen bedenktijd. Het artikel moet ongedragen zijn en de labels moeten er nog aan zitten. Stuur een bericht via WhatsApp en we regelen het retourlabel.",
+    v: "Kan ik retourneren",
+    a: "Je hebt 14 dagen bedenktijd. Het artikel moet ongedragen zijn en de labels moeten er nog aan zitten. Je krijgt dan een tegoedcode ter waarde van wat je hebt betaald, waarmee je zelf opnieuw bestelt. De retourkosten zijn voor eigen rekening.",
   },
   {
     v: "Hoe weet ik welke maat ik moet hebben",

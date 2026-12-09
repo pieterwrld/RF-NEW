@@ -11,7 +11,7 @@ export const metadata = {
 
 const SNEL = [
   { Icoon: Truck, kop: "Waar is mijn pakket?", tekst: "Je track & trace komt per mail zodra het pakket is aangemeld.", naar: "/verzending", link: "Verzending en levering" },
-  { Icoon: Support, kop: "Ik wil ruilen", tekst: "Binnen 14 dagen aanmelden, met je bestelnummer erbij.", naar: "/retourneren", link: "Retourneren" },
+  { Icoon: Support, kop: "Ik wil retourneren", tekst: "Binnen 14 dagen aanmelden, met je bestelnummer erbij.", naar: "/retourneren", link: "Retourneren" },
   { Icoon: Clock, kop: "Welke maat moet ik hebben?", tekst: "Vergelijk met de tabel, of mail ons het artikel en je gebruikelijke maat.", naar: "/maattabel", link: "Maattabel" },
 ];
 

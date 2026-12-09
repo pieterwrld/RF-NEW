@@ -3,7 +3,7 @@ import { Blok, Hulp, InfoBody, InfoKop, Lijst, Stappen } from "@/components/Info
 export const metadata = {
   title: "Retourneren",
   description:
-    "Binnen 14 dagen ruilen of een tegoedbon. Zo meld je je retour aan bij Ryanfashion en dit zijn de voorwaarden.",
+    "Binnen 14 dagen retour aanmelden bij Ryanfashion. Je krijgt een tegoedcode voor de webshop. Zo werkt het en dit zijn de voorwaarden.",
 };
 
 export default function Retourneren() {
@@ -12,30 +12,38 @@ export default function Retourneren() {
       <InfoKop
         kruimel="Retourneren"
         titel="Retourneren"
-        lead="Niet helemaal tevreden? Je kunt binnen 14 dagen een retour aanmelden. Hieronder lees je precies hoe het werkt en waar je artikel aan moet voldoen."
+        lead="Niet helemaal tevreden? Je kunt binnen 14 dagen een retour aanmelden. Je krijgt dan een tegoedcode voor de webshop, waarmee je zelf bestelt wat je wél wilt hebben."
       />
       <InfoBody>
-        <Blok titel="Je hebt twee mogelijkheden">
+        <Blok titel="Je krijgt een tegoedcode">
+          <p>
+            Wij keren geen geld terug en wij sturen ook geen vervangend artikel op. Een
+            goedgekeurde retour wordt altijd een tegoedcode. Daarmee bestel je zelf op de site wat
+            je wilt hebben: een andere maat, een ander model of iets heel anders.
+          </p>
           <div className="not-prose grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-line p-5">
-              <span className="micro text-bos">Meest gekozen</span>
-              <p className="mt-1.5 text-[16px] font-bold tracking-tight text-ink">Ruilen</p>
+              <span className="micro text-bos">Onbeperkt geldig</span>
+              <p className="mt-1.5 text-[16px] font-bold tracking-tight text-ink">Tegoedcode</p>
               <p className="mt-2 text-[14px] leading-relaxed">
-                Andere maat, of liever een ander artikel? Wij sturen het vervangende artikel naar je
-                toe. De verzendkosten daarvan zijn voor eigen rekening.
+                Je krijgt het bedrag dat je voor het artikel hebt betaald als code voor de webshop.
+                Die code verloopt niet, dus je hoeft niets te overhaasten.
               </p>
             </div>
             <div className="rounded-xl border border-line p-5">
-              <span className="micro text-bos">Onbeperkt geldig</span>
-              <p className="mt-1.5 text-[16px] font-bold tracking-tight text-ink">Tegoedbon</p>
+              <span className="micro text-bos">Goed om te weten</span>
+              <p className="mt-1.5 text-[16px] font-bold tracking-tight text-ink">
+                De prijs van vandaag geldt
+              </p>
               <p className="mt-2 text-[14px] leading-relaxed">
-                Kies je voor een tegoedbon, dan krijg je de waarde van je aankoopbedrag als tegoed.
-                Die tegoedbon verloopt niet.
+                Je tegoed is een vast bedrag, geen vastgezette prijs. Kocht je tijdens een actie en
+                is het artikel inmiddels weer vol tarief, dan betaal je het verschil bij.
               </p>
             </div>
           </div>
           <p>
-            Wij keren geen geld terug. Een retour wordt dus altijd een ruiling of een tegoedbon.
+            Je nieuwe bestelling loopt verder gewoon als een normale bestelling: de verzendkosten
+            daarvan zijn voor eigen rekening, en vanaf {"€"}250 is de verzending gratis.
           </p>
         </Blok>
 
@@ -47,7 +55,7 @@ export default function Retourneren() {
           <Lijst
             items={[
               ["Nieuw en ongedragen.", "Geen gebruikssporen, geurtjes of wasbeurt."],
-              ["Labels en tickets er nog aan.", "Een artikel waarvan de labels eraf zijn kunnen wij niet ruilen."],
+              ["Labels en tickets er nog aan.", "Een artikel waarvan de labels eraf zijn kunnen wij niet aannemen."],
               ["Originele verpakking.", "Inclusief doos, hoes, stofzak en eventuele accessoires."],
               ["Binnen 14 dagen aangemeld.", "Gerekend vanaf de dag waarop je de bestelling hebt ontvangen."],
               ["Onbeschadigd verzonden.", "Verpak je retour stevig, zoals je het artikel zelf hebt ontvangen."],
@@ -63,8 +71,8 @@ export default function Retourneren() {
           <p>
             De retourkosten zijn voor eigen rekening, en het risico van de zending ligt bij jou
             totdat het pakket bij ons binnen is. Bewaar daarom altijd je verzendbewijs en je track
-            &amp; trace. Kies je voor ruilen, dan zijn ook de verzendkosten van het vervangende
-            artikel voor eigen rekening.
+            &amp; trace. De verzendkosten van de bestelling die je daarna met je tegoedcode plaatst
+            zijn ook voor eigen rekening.
           </p>
         </Blok>
 
@@ -72,9 +80,10 @@ export default function Retourneren() {
           <Stappen
             stappen={[
               ["Neem contact op", "Mail ons binnen 14 dagen je bestelnummer en de reden van je retour."],
-              ["Ontvang instructies", "Je krijgt het retouradres en een bevestiging van je keuze: ruilen of een tegoedbon."],
+              ["Ontvang het retouradres", "Je krijgt van ons het retouradres en een bevestiging dat je retour in behandeling is."],
               ["Verstuur je pakket", "Verpak het artikel zorgvuldig, verstuur het met track & trace en bewaar je verzendbewijs."],
-              ["Wij handelen het af", "Na ontvangst en controle verwerken wij je retour binnen enkele werkdagen."],
+              ["Je krijgt je tegoedcode", "Na ontvangst en controle sturen wij je binnen enkele werkdagen je tegoedcode per mail."],
+              ["Bestel wat je wilt", "Vul de code in de kassa in bij Kortingscode. Het bedrag gaat er meteen af."],
             ]}
           />
         </Blok>

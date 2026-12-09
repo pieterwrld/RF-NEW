@@ -90,12 +90,14 @@ export default function Voorwaarden() {
           </p>
         </Blok>
 
-        <Blok nr={heeftBedrijf ? "06" : "05"} titel="Retourneren en ruilen">
+        <Blok nr={heeftBedrijf ? "06" : "05"} titel="Retourneren">
           <p>
-            Je kunt binnen 14 dagen na ontvangst een retour aanmelden. Wij keren geen geld uit: je
-            kiest tussen ruilen of een tegoedbon. Het artikel moet nieuw en ongedragen zijn, met de
-            labels er nog aan en in de originele verpakking. De retourkosten zijn voor eigen
-            rekening.
+            Je kunt binnen 14 dagen na ontvangst een retour aanmelden. Wij keren geen geld uit en
+            sturen geen vervangend artikel op: een goedgekeurde retour wordt een tegoedcode ter
+            waarde van het bedrag dat je voor het artikel hebt betaald. Daarmee bestel je zelf
+            opnieuw op de site, tegen de prijs die op dat moment geldt. Het artikel moet nieuw en
+            ongedragen zijn, met de labels er nog aan en in de originele verpakking. De
+            retourkosten zijn voor eigen rekening.
           </p>
           <p>
             De volledige voorwaarden en de stappen staan op{" "}
@@ -110,7 +112,7 @@ export default function Voorwaarden() {
           <p>
             Je hebt recht op een artikel dat doet wat je ervan mag verwachten. Is er sprake van een
             fabricagefout, neem dan contact met ons op met je bestelnummer en foto&apos;s van het
-            probleem. Wij lossen het dan op: herstellen, vervangen of een tegoedbon.
+            probleem. Wij lossen het dan op: herstellen, vervangen of een tegoedcode.
           </p>
           <p>
             Schade door normaal gebruik, verkeerd wassen of een ongeluk valt hier niet onder.
