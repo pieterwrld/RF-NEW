@@ -13,7 +13,7 @@ import {
   startKassa,
   verwijderCode,
 } from "./acties";
-import { Check, Clock, Lock, Retour, Shield } from "@/components/icons";
+import { Check, Clock, Lock, Retour, Shield, Whatsapp } from "@/components/icons";
 
 /* ==========================================================================
    Afrekenen, op onze eigen pagina.
@@ -66,7 +66,16 @@ const LANDEN = [
    die WooCommerce zelf meegeeft. */
 const METHODES: Record<
   string,
-  { naam: string; regel?: string; logos: string[]; uitleg: string }
+  {
+    naam: string;
+    regel?: string;
+    logos: string[];
+    uitleg: string;
+    /* Staat op de grote knop. Zonder dit staat er "Veilig betalen", en dat
+       is gelogen bij een methode die helemaal niets afrekent. */
+    knop?: string;
+    icoon?: "whatsapp";
+  }
 > = {
   /* OpusPro loopt bij ons via bunq, en daar kies je zelf of je met
      iDEAL, Bancontact of je creditcard betaalt. WooCommerce meldt die
@@ -100,6 +109,19 @@ const METHODES: Record<
     logos: ["/betaal/mastercard.png", "/betaal/visa.png"],
     uitleg: "Visa en Mastercard, afgerond op de beveiligde pagina van je kaartuitgever.",
   },
+  /* De WhatsApp-bestelplugin meldt zich bij WooCommerce als betaalmethode,
+     maar int geen cent: de klant wordt naar WhatsApp gestuurd en krijgt van
+     ons later een betaallink. Dat moet hij hier lezen voordat hij klikt,
+     anders denkt hij dat hij klaar is. */
+  "lwc-whatsapp-order": {
+    naam: "Bestellen via WhatsApp",
+    regel: "Je rondt af in WhatsApp",
+    logos: [],
+    icoon: "whatsapp",
+    knop: "Doorgaan naar WhatsApp",
+    uitleg:
+      "Je betaalt hier nog niets. Je bestelling gaat via WhatsApp naar ons toe; daar bevestigen wij hem en sturen we je een betaallink. Pas als die betaald is, gaat je pakket de deur uit.",
+  },
   opuspro_applepay: {
     naam: "Apple Pay",
     logos: ["/betaal/applepay.png"],
@@ -112,6 +134,7 @@ const LOGOS = [
   { src: "/betaal/bancontact.png", alt: "Bancontact" },
   { src: "/betaal/mastercard.png", alt: "Mastercard" },
   { src: "/betaal/visa.png", alt: "Visa" },
+  { src: "/betaal/applepay.png", alt: "Apple Pay" },
 ];
 
 function Veld({
@@ -353,14 +376,18 @@ export default function Kassa() {
   }
 
   const gekozenMethode = METHODES[methode];
+  /* Alleen de logo's van methodes die WooCommerce nu echt teruggeeft. */
+  const logos = (stand?.betaalmethodes ?? [])
+    .flatMap((m) => METHODES[m]?.logos ?? [])
+    .filter((src, i, a) => a.indexOf(src) === i)
+    .map((src) => LOGOS.find((l) => l.src === src))
+    .filter((l): l is (typeof LOGOS)[number] => Boolean(l));
   /* Op de knop staat kort wat er gebeurt, met daaronder in kleine letters
      waarmee je kunt betalen. Dat past op een telefoon van 320 pixels, en
      "Betalen met iDEAL, Bancontact of creditcard" op één regel niet. */
   const knopTekst = afrekenen
     ? "Een moment…"
-    : gekozenMethode
-      ? "Veilig betalen"
-      : "Doorgaan naar betalen";
+    : (gekozenMethode?.knop ?? (gekozenMethode ? "Veilig betalen" : "Doorgaan naar betalen"));
   const knopRegel =
     afrekenen || !gekozenMethode
       ? null
@@ -644,7 +671,12 @@ export default function Kassa() {
                     {aan && <Check className="h-3 w-3 stroke-white" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{k?.naam ?? m}</span>
+                    <span className="flex items-center gap-2 font-medium">
+                      {k?.icoon === "whatsapp" && (
+                        <Whatsapp className="h-[18px] w-[18px] shrink-0 fill-[#25D366]" />
+                      )}
+                      {k?.naam ?? m}
+                    </span>
                     {/* De logo's onder de naam, niet ernaast: naast elkaar
                         lopen vier logo's en die naam van een telefoon af. */}
                     {(k?.logos ?? []).length > 0 && (
@@ -777,17 +809,26 @@ export default function Kassa() {
               )}
             </button>
 
-            <p className="mt-3.5 text-center text-[11px] uppercase tracking-[0.12em] text-mute-2">
-              Betaalmethodes van onze winkel
-            </p>
-            <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-              {LOGOS.map((l) => (
-                <li key={l.alt}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={l.src} alt={l.alt} title={l.alt} className="h-[22px] w-auto" />
-                </li>
-              ))}
-            </ul>
+{/* De logo's onder de knop komen uit de methodes die de winkel op dit
+                moment aanbiedt, niet uit een vaste lijst. Zet iemand in
+                WooCommerce iDEAL uit, dan verdwijnt het iDEAL-logo hier
+                vanzelf mee; anders beloven we op de laatste pagina voor het
+                afrekenen een betaalwijze die er niet is. */}
+            {logos.length > 0 && (
+              <>
+                <p className="mt-3.5 text-center text-[11px] uppercase tracking-[0.12em] text-mute-2">
+                  Betaalmethodes van onze winkel
+                </p>
+                <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+                  {logos.map((l) => (
+                    <li key={l.alt}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={l.src} alt={l.alt} title={l.alt} className="h-[22px] w-auto" />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
 
             <ul className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-mute">
               <li className="flex items-center gap-2">

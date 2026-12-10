@@ -244,6 +244,14 @@ export const Tiktok = ({ className }: P) => (
   </svg>
 );
 
+/** WhatsApp. Gevuld glyph, want het merkteken is een silhouet en geen
+    lijntekening; met onze lijndikte wordt de hoorn een vlek. */
+export const Whatsapp = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" aria-hidden className={className ?? "h-[18px] w-[18px] fill-current"}>
+    <path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.2 21.8l5.2-1.4A9.7 9.7 0 1 0 12 2.2zm0 1.8a7.9 7.9 0 1 1-4.1 14.6l-.3-.2-3 .8.8-2.9-.2-.3A7.9 7.9 0 0 1 12 4zm-3.6 4c-.2 0-.5 0-.7.4-.2.4-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.8 4.3 3.8 2.1.8 2.6.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3-1.5-.8c-.2 0-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.5l-.8-1.9c-.2-.4-.4-.4-.6-.4h-.5z" />
+  </svg>
+);
+
 export const Instagram = ({ className }: P) => (
   <svg {...g} className={className ?? base}>
     <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.8" />
