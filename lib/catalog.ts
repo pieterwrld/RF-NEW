@@ -1,4 +1,5 @@
 import { wpUrl } from "./wp";
+import { plat, zoekWoorden } from "./format";
 import contentRaw from "@/data/content.json";
 import { getCatalog, type Facets, type Img, type Product } from "./woo";
 
@@ -130,6 +131,20 @@ export type Query = {
   vooraan?: string[];
 };
 
+/* ------------------------------------------------------------- zoeken
+
+   Zoeken ging op de hele zin tegelijk: "hermes black" moest letterlijk
+   zo in de naam staan, en dat doet het nergens. Je moest dus de volledige
+   productnaam intypen voordat je iets zag, en dat weet niemand uit zijn
+   hoofd. Nu wordt de zoekterm in losse woorden geknipt en moet elk woord
+   ergens voorkomen: in het merk, in de naam of in een categorie. "hermes
+   black" vindt zo elke zwarte Hermes, "gucci bag" elke Gucci-tas.
+
+   `plat` haalt eerst de scherpte eruit. Accenten, zodat "hermes" ook
+   "Hermès" vindt en "celadon" ook "Céladon". Losse leestekens, zodat
+   "t-shirt" en "t shirt" hetzelfde doen. En de HTML-resten die uit
+   WooCommerce meekomen, want zonder dat blijft er uit "Slippers &amp;
+   Sandalen" een los woordje "amp" over waar niemand ooit op zoekt. */
 export function apply(all: Product[], q: Query) {
   let list = all;
 
@@ -146,14 +161,12 @@ export function apply(all: Product[], q: Query) {
   if (q.min != null) list = list.filter((p) => p.price >= q.min!);
   if (q.max != null) list = list.filter((p) => p.price <= q.max!);
   if (q.q) {
-    const needle = q.q.toLowerCase().trim();
-    if (needle) {
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(needle) ||
-          p.brand.toLowerCase().includes(needle) ||
-          p.catNames.some((c) => c.toLowerCase().includes(needle))
-      );
+    const woorden = zoekWoorden(q.q);
+    if (woorden.length) {
+      list = list.filter((p) => {
+        const hooiberg = plat(`${p.brand} ${p.name} ${p.catNames.join(" ")}`);
+        return woorden.every((w) => hooiberg.includes(w));
+      });
     }
   }
 

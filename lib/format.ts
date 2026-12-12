@@ -1,3 +1,33 @@
+/* Tekst klaarmaken om op te zoeken.
+
+   Accenten eraf, zodat "hermes" ook "Hermès" vindt en "celadon" ook
+   "Céladon". Leestekens eraf, zodat "t-shirt" en "t shirt" hetzelfde
+   doen. En de HTML-resten die uit WooCommerce meekomen eruit, want
+   zonder dat blijft er uit "Slippers &amp; Sandalen" een los woordje
+   "amp" over waar niemand ooit op zoekt.
+
+   Staat hier en niet bij de catalogus, omdat het zoekpaneel in de header
+   in de browser draait en dus niets van de serverkant mag aanraken. Zo
+   zoeken het paneel en de collectiepagina op precies dezelfde manier;
+   stonden ze los, dan toonde het paneel treffers die de pagina erachter
+   vervolgens niet vond. Dat was precies wat er misging. */
+const PLAT_WEG = /[^\p{L}\p{N}]+/gu;
+
+export function plat(tekst: string): string {
+  return tekst
+    .toLowerCase()
+    .replace(/&(?:amp|quot|lt|gt|nbsp|#\d+);/g, " ")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(PLAT_WEG, " ")
+    .trim();
+}
+
+/** De zoekterm in losse woorden. Leeg als er niets bruikbaars in staat. */
+export function zoekWoorden(term: string): string[] {
+  return plat(term).split(" ").filter(Boolean);
+}
+
 /** Prijzen komen in centen uit WooCommerce. */
 export function euro(cents: number) {
   return "€" + (cents / 100).toFixed(2).replace(".", ",");
