@@ -12,6 +12,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { plat, zoekWoorden } from "@/lib/format";
 import { Check, Chevron, Close, Filter } from "./icons";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 38 };
@@ -105,9 +106,16 @@ export default function FilterBar({
     { v: "naam", label: "Naam A tot Z" },
   ];
 
-  const brandList = brands.filter((b) =>
-    b.name.toLowerCase().includes(brandQ.toLowerCase().trim())
-  );
+  /* Op losse woorden en zonder accenten, net als het zoeken zelf. Anders
+     vindt "drole" niets bij Drôle De Monsieur, "cohen" niets bij Jacob
+     Cöhen en "off white" niets bij Off-White. */
+  const merkWoorden = zoekWoorden(brandQ);
+  const brandList = merkWoorden.length
+    ? brands.filter((b) => {
+        const naam = plat(b.name);
+        return merkWoorden.every((w) => naam.includes(w));
+      })
+    : brands;
 
   return (
     <>

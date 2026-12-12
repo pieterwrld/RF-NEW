@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Arrow, Check, Close } from "@/components/icons";
+import { plat, zoekWoorden } from "@/lib/format";
 
 /* ==========================================================================
    De volgorde van een categorie, met de artikelen zelf voor je neus.
@@ -42,12 +43,13 @@ export default function VolgordeKiezer({
 
   const rest = useMemo(() => {
     const gekozen = new Set(vooraan);
-    const n = zoek.trim().toLowerCase();
-    return artikelen.filter(
-      (a) =>
-        !gekozen.has(a.slug) &&
-        (!n || a.naam.toLowerCase().includes(n) || a.merk.toLowerCase().includes(n))
-    );
+    const woorden = zoekWoorden(zoek);
+    return artikelen.filter((a) => {
+      if (gekozen.has(a.slug)) return false;
+      if (!woorden.length) return true;
+      const hooiberg = plat(`${a.merk} ${a.naam}`);
+      return woorden.every((w) => hooiberg.includes(w));
+    });
   }, [artikelen, vooraan, zoek]);
 
   const schuif = (i: number, naar: number) => {
