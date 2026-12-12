@@ -115,6 +115,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       ...k,
       img: zus?.images[0]?.c ?? "",
       opVoorraad: zus?.inStock ?? true,
+      prijs: zus?.price ?? 0,
     };
   });
 
@@ -219,7 +220,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             <Voorraad inStock={p.inStock} lowStock={p.lowStock} />
 
-            <Kleurkiezer kleuren={kleuren} huidig={p.slug} />
+            <Kleurkiezer kleuren={kleuren} huidig={p.slug} prijsNu={p.price} />
 
             <BuyPanel
               p={{
