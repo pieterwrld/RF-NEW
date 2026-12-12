@@ -64,6 +64,15 @@ function leesbaar(fout: string): string {
   if (/ongeldige parameter|invalid parameter/i.test(fout)) {
     return "Je postcode past niet bij het gekozen land. Controleer allebei even.";
   }
+  /* WooCommerce zegt "Ontbrekende attributen voor variabel product" als er
+     een artikel zonder maat in de wagen wordt gelegd. Dat is taal voor
+     programmeurs en de klant kan er niets mee; hij ziet een maat staan en
+     snapt de melding niet. Dit hoort niet meer voor te komen sinds lib/woo.ts
+     de juiste rij kiest, maar als het ooit terugkomt moet er iets staan waar
+     iemand op kan handelen. */
+  if (/ontbrekende attributen|missing attributes/i.test(fout)) {
+    return "Van dit artikel konden wij de maat niet doorgeven. Leg hem opnieuw in je winkelwagen, of mail ons even; dan regelen wij het.";
+  }
   return fout;
 }
 

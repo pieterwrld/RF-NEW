@@ -656,17 +656,45 @@ export type MaatInfo = { id: number; opVoorraad: boolean };
 /** Op de maat, door `maatSleutel` heen. */
 export type MaatVoorraad = Record<string, MaatInfo>;
 
+/* WordPress laat toe dat een variant dezelfde slug krijgt als het product
+   waar hij bij hoort. Dat is zeldzaam maar het gebeurt, en dan geeft de
+   Store API op `?slug=` twee rijen terug: het echte product én die ene
+   variant. De variant staat er soms als eerste in, en die heeft geen
+   maten en geen variant-id's.
+
+   Wie klakkeloos de eerste rij pakt, bouwt dus een productpagina waar je
+   wel een maat kunt aanklikken maar niets kunt bestellen: de winkelwagen
+   krijgt dan het id van het ouderproduct zonder maat erbij, en WooCommerce
+   antwoordt "Ontbrekende attributen voor variabel product". Negentien
+   artikelen waren hierdoor onbestelbaar, waaronder de Alo-tracksuits en
+   de Jordan Travis Scott.
+
+   Daarom kiezen we niet de eerste rij maar de juiste: geen variant, en
+   anders die met de meeste varianten eronder. */
+function echteRij<T extends { type?: string; variations?: unknown[] }>(
+  rijen: unknown
+): T | null {
+  if (!Array.isArray(rijen) || !rijen.length) return null;
+  const alle = rijen as T[];
+  const echt = alle.filter((r) => r?.type !== "variation");
+  const keuze = (echt.length ? echt : alle)
+    .slice()
+    .sort((a, b) => (b?.variations?.length ?? 0) - (a?.variations?.length ?? 0));
+  return keuze[0] ?? null;
+}
+
 export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
   try {
     const res = await fetch(
-      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=id,variations`,
+      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=id,type,variations`,
       { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
     );
     if (!res.ok) return {};
-    const lijst = (await res.json()) as
-      | { variations?: { id: number; attributes?: { value?: string }[] }[] }[]
-      | null;
-    const varianten = Array.isArray(lijst) ? (lijst[0]?.variations ?? []) : [];
+    const rij = echteRij<{
+      type?: string;
+      variations?: { id: number; attributes?: { value?: string }[] }[];
+    }>(await res.json());
+    const varianten = rij?.variations ?? [];
     if (!varianten.length) return {};
 
     /* De waarde op een variant is de slug van de maatterm ("xxl"), de
@@ -722,8 +750,7 @@ export async function haalArtikel(slug: string): Promise<Product | null> {
       { next: { revalidate: 60, tags: ["catalogus"] }, headers: { accept: "application/json" } }
     );
     if (!res.ok) return null;
-    const rijen = (await res.json()) as WooProduct[];
-    const rauw = Array.isArray(rijen) ? rijen[0] : null;
+    const rauw = echteRij<WooProduct>(await res.json());
     return rauw ? shape(rauw, 0, null) : null;
   } catch (e) {
     console.warn("[catalogus] los artikel niet op te halen:", slug, e);
