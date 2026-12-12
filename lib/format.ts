@@ -28,6 +28,15 @@ export function zoekWoorden(term: string): string[] {
   return plat(term).split(" ").filter(Boolean);
 }
 
+/** De tekst om in te zoeken, twee keer achter elkaar: met ruimte tussen de
+ *  woorden en aan elkaar geplakt. Dat tweede is er voor wie een naam korter
+ *  typt dan hij staat: "tshirt" vindt zo ook "T-Shirt", "cp company" ook
+ *  C.P. Company en "louisvuitton" ook Louis Vuitton. */
+export function hooiberg(...delen: string[]): string {
+  const los = plat(delen.join(" "));
+  return `${los} ${los.replace(/ /g, "")}`;
+}
+
 /** Prijzen komen in centen uit WooCommerce. */
 export function euro(cents: number) {
   return "€" + (cents / 100).toFixed(2).replace(".", ",");

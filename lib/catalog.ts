@@ -1,5 +1,5 @@
 import { wpUrl } from "./wp";
-import { plat, zoekWoorden } from "./format";
+import { hooiberg, zoekWoorden } from "./format";
 import contentRaw from "@/data/content.json";
 import { getCatalog, type Facets, type Img, type Product } from "./woo";
 
@@ -164,8 +164,8 @@ export function apply(all: Product[], q: Query) {
     const woorden = zoekWoorden(q.q);
     if (woorden.length) {
       list = list.filter((p) => {
-        const hooiberg = plat(`${p.brand} ${p.name} ${p.catNames.join(" ")}`);
-        return woorden.every((w) => hooiberg.includes(w));
+        const hooi = hooiberg(p.brand, p.name, p.catNames.join(" "));
+        return woorden.every((w) => hooi.includes(w));
       });
     }
   }

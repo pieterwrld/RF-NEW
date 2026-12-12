@@ -14,7 +14,7 @@ import { UPLOADS } from "@/lib/wp";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { euroShort, plat, zoekWoorden } from "@/lib/format";
+import { euroShort, hooiberg, zoekWoorden } from "@/lib/format";
 import { href as catHref, type NavTop } from "@/lib/nav";
 import { Arrow, Search } from "./icons";
 
@@ -332,7 +332,7 @@ function ZoekPaneel({ onSluit }: { onSluit: () => void }) {
     if (!woorden.length || !index) return [];
     return index
       .filter((r) => {
-        const hooi = plat(`${r.b} ${r.n}`);
+        const hooi = hooiberg(r.b, r.n);
         return woorden.every((w) => hooi.includes(w));
       })
       .slice(0, 8);

@@ -12,7 +12,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { plat, zoekWoorden } from "@/lib/format";
+import { hooiberg, zoekWoorden } from "@/lib/format";
 import { Check, Chevron, Close, Filter } from "./icons";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 38 };
@@ -108,11 +108,12 @@ export default function FilterBar({
 
   /* Op losse woorden en zonder accenten, net als het zoeken zelf. Anders
      vindt "drole" niets bij Drôle De Monsieur, "cohen" niets bij Jacob
-     Cöhen en "off white" niets bij Off-White. */
+     Cöhen, "off white" niets bij Off-White en "cp company" niets bij
+     C.P. Company. */
   const merkWoorden = zoekWoorden(brandQ);
   const brandList = merkWoorden.length
     ? brands.filter((b) => {
-        const naam = plat(b.name);
+        const naam = hooiberg(b.name);
         return merkWoorden.every((w) => naam.includes(w));
       })
     : brands;

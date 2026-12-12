@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Arrow, Check, Close } from "@/components/icons";
-import { plat, zoekWoorden } from "@/lib/format";
+import { hooiberg, zoekWoorden } from "@/lib/format";
 
 /* ==========================================================================
    De volgorde van een categorie, met de artikelen zelf voor je neus.
@@ -47,8 +47,8 @@ export default function VolgordeKiezer({
     return artikelen.filter((a) => {
       if (gekozen.has(a.slug)) return false;
       if (!woorden.length) return true;
-      const hooiberg = plat(`${a.merk} ${a.naam}`);
-      return woorden.every((w) => hooiberg.includes(w));
+      const hooi = hooiberg(a.merk, a.naam);
+      return woorden.every((w) => hooi.includes(w));
     });
   }, [artikelen, vooraan, zoek]);
 
