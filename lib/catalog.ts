@@ -191,9 +191,10 @@ export function apply(all: Product[], q: Query) {
       sorted.sort((a, b) => a.name.localeCompare(b.name, "nl"));
       break;
     case "voorraad":
-      /* Uitverkocht achteraan. Niet de standaard, want dan wijkt de
-         volgorde af van die van de winkel zelf. */
-      sorted.sort((a, b) => Number(b.inStock) - Number(a.inStock) || a.rang - b.rang);
+      /* Stond vroeger apart in het keuzemenu. Hieronder gaat uitverkocht
+         sowieso naar achteren, dus dit is nu hetzelfde als de gewone
+         volgorde. Blijft staan voor wie nog een oude link heeft. */
+      sorted.sort((a, b) => a.rang - b.rang);
       break;
     default:
       /* De volgorde van de winkel zelf: zoals WooCommerce hem geeft en
@@ -216,6 +217,18 @@ export function apply(all: Product[], q: Query) {
         });
       }
   }
+
+  /* En wat uitverkocht is gaat altijd naar achteren, bij elke volgorde.
+     Een rij die opent met drie keer UITVERKOCHT ziet eruit als een lege
+     winkel; wat te koop is hoort bovenaan te staan.
+
+     Dit sorteren is stabiel, dus binnen "wel te koop" en binnen
+     "uitverkocht" blijft de volgorde van hierboven precies staan: de
+     volgorde van de winkel, of op prijs, of wat de bezoeker koos. Ook
+     een artikel dat in het beheerpaneel vooraan is gezet zakt weg zodra
+     het uitverkocht is; vooraan zetten is bedoeld om iets te verkopen. */
+  sorted.sort((a, b) => Number(b.inStock) - Number(a.inStock));
+
   return sorted;
 }
 
