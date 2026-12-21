@@ -74,25 +74,25 @@ const METHODES: Record<
     /* Staat op de grote knop. Zonder dit staat er "Veilig betalen", en dat
        is gelogen bij een methode die helemaal niets afrekent. */
     knop?: string;
+    /* Op een telefoon staat de knop naast het bedrag en is er geen ruimte
+       voor "Veilig betalen met iDEAL" op één regel. Daar zetten we het op
+       twee regels, met dezelfde woorden. */
+    kort?: string;
+    kortRegel?: string;
     icoon?: "whatsapp";
   }
 > = {
-  /* OpusPro loopt bij ons via bunq, en daar kies je zelf of je met
-     iDEAL, Bancontact of je creditcard betaalt. WooCommerce meldt die
-     drie als één methode ("opuspro_ideal"), dus noemen wij ze hier alle
-     drie: anders denkt iemand met alleen een creditcard dat hij bij ons
-     niet terechtkan. */
+  /* De enige methode die de winkel aanbiedt. Hij loopt via bunq en heet
+     bij WooCommerce "opuspro_ideal". Eén naam, één logo, één regel op de
+     knop: wie hier staat weet dan precies waar hij aan toe is. */
   opuspro_ideal: {
-    naam: "iDEAL, Bancontact of creditcard",
-    regel: "iDEAL · Bancontact · Creditcard",
-    logos: [
-      "/betaal/ideal.png",
-      "/betaal/bancontact.png",
-      "/betaal/mastercard.png",
-      "/betaal/visa.png",
-    ],
+    naam: "iDEAL",
+    logos: ["/betaal/ideal.png"],
+    knop: "Veilig betalen met iDEAL",
+    kort: "Veilig betalen",
+    kortRegel: "met iDEAL",
     uitleg:
-      "Je gaat naar de beveiligde betaalpagina van bunq. Daar kies je iDEAL, Bancontact of creditcard en rond je de betaling af.",
+      "Je gaat naar de beveiligde betaalpagina van bunq en rondt de betaling af bij je eigen bank.",
   },
   opuspro_bancontact: {
     naam: "Bancontact",
@@ -128,14 +128,6 @@ const METHODES: Record<
     uitleg: "Betaal met Face ID of Touch ID.",
   },
 };
-
-const LOGOS = [
-  { src: "/betaal/ideal.png", alt: "iDEAL" },
-  { src: "/betaal/bancontact.png", alt: "Bancontact" },
-  { src: "/betaal/mastercard.png", alt: "Mastercard" },
-  { src: "/betaal/visa.png", alt: "Visa" },
-  { src: "/betaal/applepay.png", alt: "Apple Pay" },
-];
 
 function Veld({
   label,
@@ -376,22 +368,17 @@ export default function Kassa() {
   }
 
   const gekozenMethode = METHODES[methode];
-  /* Alleen de logo's van methodes die WooCommerce nu echt teruggeeft. */
-  const logos = (stand?.betaalmethodes ?? [])
-    .flatMap((m) => METHODES[m]?.logos ?? [])
-    .filter((src, i, a) => a.indexOf(src) === i)
-    .map((src) => LOGOS.find((l) => l.src === src))
-    .filter((l): l is (typeof LOGOS)[number] => Boolean(l));
-  /* Op de knop staat kort wat er gebeurt, met daaronder in kleine letters
-     waarmee je kunt betalen. Dat past op een telefoon van 320 pixels, en
-     "Betalen met iDEAL, Bancontact of creditcard" op één regel niet. */
+
+  /* Op de grote knop staat de hele zin. In de balk onderaan een telefoon
+     staat die knop naast het bedrag, en daar past "Veilig betalen met
+     iDEAL" niet op één regel; daar staat hij op twee, met dezelfde
+     woorden. */
   const knopTekst = afrekenen
     ? "Een moment…"
     : (gekozenMethode?.knop ?? (gekozenMethode ? "Veilig betalen" : "Doorgaan naar betalen"));
-  const knopRegel =
-    afrekenen || !gekozenMethode
-      ? null
-      : (gekozenMethode.regel ?? gekozenMethode.naam);
+  const knopRegel = afrekenen || !gekozenMethode ? null : (gekozenMethode.regel ?? null);
+  const kortTekst = afrekenen ? "Een moment…" : (gekozenMethode?.kort ?? knopTekst);
+  const kortRegel = afrekenen || !gekozenMethode ? null : (gekozenMethode.kortRegel ?? knopRegel);
 
   return (
     <div className="wrap py-7 pb-[calc(84px+env(safe-area-inset-bottom))] sm:py-10 lg:pb-12">
@@ -677,9 +664,11 @@ export default function Kassa() {
                       )}
                       {k?.naam ?? m}
                     </span>
-                    {/* De logo's onder de naam, niet ernaast: naast elkaar
-                        lopen vier logo's en die naam van een telefoon af. */}
-                    {(k?.logos ?? []).length > 0 && (
+                    {/* Twee of meer logo's onder de naam, niet ernaast: naast
+                        elkaar lopen ze van een telefoon af. Bij één logo is
+                        dat niet nodig en staat hij rechts op de regel, waar
+                        je hem op elke kassa verwacht. */}
+                    {(k?.logos ?? []).length > 1 && (
                       <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                         {(k?.logos ?? []).map((l) => (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -688,6 +677,15 @@ export default function Kassa() {
                       </span>
                     )}
                   </span>
+                  {(k?.logos ?? []).length === 1 && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={k!.logos[0]}
+                      alt=""
+                      aria-hidden
+                      className="h-[26px] w-auto shrink-0"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -809,28 +807,7 @@ export default function Kassa() {
               )}
             </button>
 
-{/* De logo's onder de knop komen uit de methodes die de winkel op dit
-                moment aanbiedt, niet uit een vaste lijst. Zet iemand in
-                WooCommerce iDEAL uit, dan verdwijnt het iDEAL-logo hier
-                vanzelf mee; anders beloven we op de laatste pagina voor het
-                afrekenen een betaalwijze die er niet is. */}
-            {logos.length > 0 && (
-              <>
-                <p className="mt-3.5 text-center text-[11px] uppercase tracking-[0.12em] text-mute-2">
-                  Betaalmethodes van onze winkel
-                </p>
-                <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-                  {logos.map((l) => (
-                    <li key={l.alt}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={l.src} alt={l.alt} title={l.alt} className="h-[22px] w-auto" />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            <ul className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-mute">
+<ul className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-mute">
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 shrink-0 stroke-bos" />
                 Voor 17:00 besteld, morgen in huis
@@ -869,10 +846,10 @@ export default function Kassa() {
               disabled={bezig || afrekenen}
               className="knop grid h-[52px] flex-1 place-items-center rounded-xl bg-bos text-[14px] font-bold leading-none text-white transition disabled:bg-line disabled:text-mute"
             >
-              <span className="block">{knopTekst}</span>
-              {knopRegel && (
-                <span className="mt-[4px] block whitespace-nowrap text-[8.5px] tracking-[0.06em] opacity-80">
-                  {knopRegel}
+              <span className="block">{kortTekst}</span>
+              {kortRegel && (
+                <span className="mt-[4px] block whitespace-nowrap text-[9px] tracking-[0.06em] opacity-80">
+                  {kortRegel}
                 </span>
               )}
             </button>

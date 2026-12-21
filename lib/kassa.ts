@@ -218,7 +218,9 @@ function vormWagen(spoor: Spoor, w: WooWagen): WagenStand {
     })),
     moetVerzonden: w.needs_shipping !== false,
     betaalmethodes: w.payment_methods ?? [],
-    fouten: (w.errors ?? []).map((f) => f.message),
+    /* Met leesbaar erlangs, anders staat er op de kassa letterlijk
+       "Je kunt &quot;Alo Accolade ... - L&quot; niet toevoegen". */
+    fouten: (w.errors ?? []).map((f) => leesbaar(f.message)),
   };
 }
 
