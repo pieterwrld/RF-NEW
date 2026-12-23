@@ -321,16 +321,33 @@ async function grab(
      429. Drie pogingen met oplopende pauze; zegt de server zelf hoelang we
      moeten wachten, dan houden we dat aan. */
   const nogmaals = (status: number) => status >= 500 || status === 429;
+  /* Een 429 is iets anders dan een storing: WooCommerce telt verzoeken per
+     tien seconden en zegt "wacht even". Acht seconden wachten en nog twee
+     keer proberen was te kort — een bouw is er op omgevallen met "Store API
+     gaf 429 op pagina 1", en dan stopt de hele uitrol. Bij een 429 wachten
+     we daarom minstens tien seconden, het hele venster uit, en proberen we
+     het vaker. Dat kost in het ergste geval een halve minuut; een mislukte
+     bouw kost een uitrol. */
+  const POGINGEN_HIER = 6;
   let res: Response | null = null;
-  for (let poging = 1; poging <= 3; poging++) {
+  for (let poging = 1; poging <= POGINGEN_HIER; poging++) {
     res = await fetch(url, {
       next: { revalidate: TTL, tags: ["catalogus"] },
       headers: { accept: "application/json" },
     });
     if (!nogmaals(res.status)) break;
-    if (poging === 3) break;
+    if (poging === POGINGEN_HIER) break;
     const zegt = Number(res.headers.get("retry-after"));
-    const wacht = Number.isFinite(zegt) && zegt > 0 ? Math.min(zegt * 1000, 8000) : poging * 1500;
+    const gezegd = Number.isFinite(zegt) && zegt > 0 ? zegt * 1000 : 0;
+    const wacht =
+      res.status === 429
+        ? Math.max(gezegd, 10_000)
+        : gezegd
+          ? Math.min(gezegd, 8000)
+          : poging * 1500;
+    console.warn(
+      `[catalogus] pagina ${page} gaf ${res.status}, ${Math.round(wacht / 1000)}s wachten (poging ${poging} van ${POGINGEN_HIER})`
+    );
     await new Promise((r) => setTimeout(r, wacht));
   }
   if (!res) throw new Error(`geen antwoord op pagina ${page}`);
@@ -689,6 +706,26 @@ function echteRij<T extends { type?: string; variations?: unknown[] }>(
  *  halen. Zonder dit valt zo'n regel bij het afrekenen weg met
  *  "Ontbrekende attributen voor variabel product", en dat ziet de klant
  *  pas als zijn bestelling ineens korter is. */
+/** Haalt een adres op en geeft WordPress de tijd als hij "wacht even" zegt.
+ *  Zonder dit gaf één 429 een lege maatlijst, en dan stond op de
+ *  productpagina een uur lang elke maat te koop zonder variantnummer. */
+async function haalMetGeduld(url: string): Promise<Response | null> {
+  for (let poging = 1; poging <= 4; poging++) {
+    const res = await fetch(url, {
+      next: { revalidate: TTL, tags: ["catalogus"] },
+      headers: { accept: "application/json" },
+    });
+    if (res.ok || !(res.status >= 500 || res.status === 429)) return res;
+    if (poging === 4) return res;
+    const zegt = Number(res.headers.get("retry-after"));
+    const gezegd = Number.isFinite(zegt) && zegt > 0 ? zegt * 1000 : 0;
+    const wacht = res.status === 429 ? Math.max(gezegd, 10_000) : gezegd || poging * 1500;
+    console.warn(`[voorraad] ${res.status}, ${Math.round(wacht / 1000)}s wachten (poging ${poging} van 4)`);
+    await new Promise((r) => setTimeout(r, wacht));
+  }
+  return null;
+}
+
 export async function variantVoorMaat(productId: number, maat: string): Promise<number | null> {
   const gezocht = maatSleutel(maat);
   if (!gezocht) return null;
@@ -714,11 +751,10 @@ export async function variantVoorMaat(productId: number, maat: string): Promise<
 
 export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
   try {
-    const res = await fetch(
-      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=id,type,variations`,
-      { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+    const res = await haalMetGeduld(
+      `${BASE}/products?slug=${encodeURIComponent(slug)}&_fields=id,type,variations`
     );
-    if (!res.ok) return {};
+    if (!res?.ok) return {};
     const rij = echteRij<{
       type?: string;
       variations?: { id: number; attributes?: { value?: string }[] }[];
@@ -737,11 +773,10 @@ export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
     const ids = [...maatVan.keys()];
     if (!ids.length) return {};
 
-    const vr = await fetch(
-      `${BASE}/products?include=${ids.join(",")}&type=variation&per_page=100&_fields=id,is_in_stock`,
-      { next: { revalidate: TTL, tags: ["catalogus"] }, headers: { accept: "application/json" } }
+    const vr = await haalMetGeduld(
+      `${BASE}/products?include=${ids.join(",")}&type=variation&per_page=100&_fields=id,is_in_stock`
     );
-    if (!vr.ok) return {};
+    if (!vr?.ok) return {};
     const rijen = (await vr.json()) as { id: number; is_in_stock?: boolean }[] | null;
     if (!Array.isArray(rijen) || !rijen.length) return {};
 
