@@ -201,7 +201,14 @@ export default function Kassa() {
      het kaartje weg is in plaats van "je winkelwagen is verlopen" te
      zeggen tegen iemand wiens wagen gewoon nog vol is. */
   const regels = useMemo(
-    () => lines.map((l) => ({ productId: l.id, variatieId: l.variatieId, aantal: l.qty })),
+    () =>
+      lines.map((l) => ({
+        productId: l.id,
+        variatieId: l.variatieId,
+        aantal: l.qty,
+        maat: l.size || undefined,
+        naam: [l.brand, l.name].filter(Boolean).join(" ").trim() || undefined,
+      })),
     [lines]
   );
 

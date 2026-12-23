@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
 import type { CardData } from "@/lib/catalog";
 import { euro, stripBrand } from "@/lib/format";
+import { maatSleutel } from "@/lib/maat";
 import content from "@/data/content.json";
 import { Check, Clock, Close, Lock, Minus, Plus, Retour, Shield, Truck } from "./icons";
 
@@ -348,7 +349,7 @@ export default function CartDrawer({ suggesties = [] }: { suggesties?: CardData[
                                     price: s.price,
                                     regular: s.regular,
                                     size: maat,
-                                    variatieId: s.maatIds?.[maat.toLowerCase()] ?? null,
+                                    variatieId: s.maatIds?.[maatSleutel(maat)] ?? null,
                                   })
                                 }
                                 className="knop shrink-0 rounded-full border border-bos px-3 py-1.5 text-[12px] font-bold text-bos transition hover:bg-bos hover:text-white"

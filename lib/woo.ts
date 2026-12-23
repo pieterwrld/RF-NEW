@@ -683,6 +683,35 @@ function echteRij<T extends { type?: string; variations?: unknown[] }>(
   return keuze[0] ?? null;
 }
 
+/** Het variantnummer van één maat, rechtstreeks bij WooCommerce opgevraagd
+ *  op productnummer. Laatste redmiddel voor de kassa: ligt er een regel in
+ *  de winkelwagen zonder variantnummer, dan is dat nummer hier alsnog te
+ *  halen. Zonder dit valt zo'n regel bij het afrekenen weg met
+ *  "Ontbrekende attributen voor variabel product", en dat ziet de klant
+ *  pas als zijn bestelling ineens korter is. */
+export async function variantVoorMaat(productId: number, maat: string): Promise<number | null> {
+  const gezocht = maatSleutel(maat);
+  if (!gezocht) return null;
+  try {
+    const res = await fetch(`${BASE}/products/${productId}?_fields=id,type,variations`, {
+      next: { revalidate: TTL, tags: ["catalogus"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const rij = (await res.json()) as {
+      variations?: { id: number; attributes?: { value?: string }[] }[];
+    } | null;
+    for (const v of rij?.variations ?? []) {
+      const w = v.attributes?.[0]?.value;
+      if (w && maatSleutel(w) === gezocht) return v.id;
+    }
+    return null;
+  } catch (e) {
+    console.warn("[kassa] variantnummer niet gevonden voor", productId, maat, e);
+    return null;
+  }
+}
+
 export async function maatVoorraad(slug: string): Promise<MaatVoorraad> {
   try {
     const res = await fetch(

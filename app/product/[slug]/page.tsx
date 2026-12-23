@@ -22,6 +22,7 @@ import { content, getCatalog, merkTegels, toCard, type Product } from "@/lib/cat
 import { haalArtikel, maatVoorraad } from "@/lib/woo";
 import { getTikTok } from "@/lib/tiktok";
 import { discount, euro, stripBrand } from "@/lib/format";
+import { maatSleutel } from "@/lib/maat";
 
 export const dynamicParams = true;
 
@@ -80,6 +81,36 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
      dat bewust buiten de etalage is gehouden. */
   const p = products.find((x) => x.slug === slug) ?? (await haalArtikel(slug));
   if (!p) notFound();
+
+  /* De voorraad per maat komt uit twee bronnen, en de pagina mag nooit
+     ruimer zijn dan de minst ruime.
+
+     1. `perMaat` hierboven: rechtstreeks bij WooCommerce opgehaald, per
+        variant. Dat is de verse stand, maar ging dat verzoek één keer
+        mis, dan kwam er niets terug — en dan stonden alle maten gewoon
+        te koop, ook de maten die er niet meer zijn. Die pagina bleef
+        dan een uur staan.
+     2. De catalogus: `matenOpVoorraad` en `maatIds`, uit de bewaarde
+        voorraadlijst. Die staat ook onder de kaartjes in de collectie.
+
+     Hieronder liggen ze over elkaar heen: wat WooCommerce zelf zei gaat
+     voor, en voor elke maat waarover hij zweeg geldt de catalogus. Zo
+     staat op de productpagina nooit een maat te koop die op de kaart al
+     uitverkocht is, en reist het variantnummer altijd mee tot in de
+     winkelwagen. */
+  const liggenEr = new Set(p.matenOpVoorraad.map(maatSleutel));
+  const maten: typeof perMaat = {};
+  for (const m of p.sizes) {
+    const sleutel = maatSleutel(m);
+    const id = p.maatIds[sleutel];
+    if (id !== undefined) maten[sleutel] = { id, opVoorraad: liggenEr.has(sleutel) };
+  }
+  for (const [sleutel, stand] of Object.entries(perMaat)) {
+    /* Het variantnummer uit de catalogus blijft staan als WooCommerce er
+       zelf geen gaf; zonder dat nummer valt de regel bij het afrekenen
+       weg. */
+    maten[sleutel] = { id: stand.id || (maten[sleutel]?.id ?? stand.id), opVoorraad: stand.opVoorraad };
+  }
 
   /* De productgegevens in de taal die Google leest. Hiermee kan de prijs,
      de voorraad en de merknaam in het zoekresultaat zelf staan in plaats
@@ -234,7 +265,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 sizes: p.sizes,
                 sizeKind: p.sizeKind,
                 inStock: p.inStock,
-                perMaat,
+                perMaat: maten,
               }}
             />
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { STORE_API, wpUrl } from "./wp";
 import { leesbaar } from "./tekst";
+import { variantVoorMaat } from "./woo";
 
 /* ==========================================================================
    De kassa.
@@ -32,7 +33,17 @@ import { leesbaar } from "./tekst";
 
 const BASIS = STORE_API;
 
-export type Regel = { variatieId: number | null; productId: number; aantal: number };
+export type Regel = {
+  variatieId: number | null;
+  productId: number;
+  aantal: number;
+  /** De gekozen maat, als die er is. Alleen nodig als het variantnummer
+   *  ontbreekt: dan zoeken we het hiermee alsnog op. */
+  maat?: string;
+  /** Hoe het artikel heet, zodat een regel die niet in de wagen past bij
+   *  naam genoemd kan worden in plaats van met een kale foutmelding. */
+  naam?: string;
+};
 
 export type Adres = {
   first_name: string;
@@ -97,8 +108,15 @@ async function praat<T>(
   let nonce = spoor?.nonce;
   let laatste = "De winkel is even niet bereikbaar. Probeer het zo nog eens.";
 
+  /* Hoe lang we na een mislukte poging wachten. Bij "te veel verzoeken"
+     (429) moet dat echt even duren: WordPress op Hostinger telt een paar
+     verzoeken per tien seconden, en een wagen met zes artikelen zit daar
+     zo overheen. Met 700 milliseconden viel er dan alsnog een artikel
+     weg, en dat is precies wat niet mag gebeuren. */
+  let wacht = 700;
+
   for (let poging = 1; poging <= POGINGEN; poging++) {
-    if (poging > 1) await new Promise((r) => setTimeout(r, (poging - 1) * 700));
+    if (poging > 1) await new Promise((r) => setTimeout(r, wacht * (poging - 1)));
     try {
       const res = await fetch(`${BASIS}${pad}`, {
         method: methode,
@@ -121,6 +139,7 @@ async function praat<T>(
       const versSpoor: Spoor = { token, nonce };
 
       if (!res.ok && nogmaals(res.status)) {
+        if (res.status === 429) wacht = 3000;
         laatste = `De winkel is even overbelast (${res.status}). Probeer het zo nog eens.`;
         console.warn(`[kassa] ${pad} gaf ${res.status}, poging ${poging} van ${POGINGEN}`);
         continue;
@@ -287,15 +306,29 @@ export async function bouwWagen(
   const mislukt: string[] = [];
   for (const r of regels) {
     if (r.aantal < 1) continue;
+
+    /* Zonder variantnummer wordt het ouderproduct zelf naar WooCommerce
+       gestuurd, en dat weigert hij met "Ontbrekende attributen voor
+       variabel product": hij weet dan niet welke maat het is. Dat kon
+       gebeuren bij een artikel dat al in de winkelwagen lag voordat de
+       maten bekend waren. Hier halen we dat nummer alsnog op, zodat de
+       regel gewoon meegaat in plaats van stil weg te vallen. */
+    let variatie = r.variatieId;
+    if (!variatie && r.maat) variatie = await variantVoorMaat(r.productId, r.maat);
+
     const res = await praat<WooWagen>("/cart/add-item", {
       methode: "POST",
       spoor,
-      body: r.variatieId
-        ? { id: r.variatieId, quantity: r.aantal }
+      body: variatie
+        ? { id: variatie, quantity: r.aantal }
         : { id: r.productId, quantity: r.aantal },
     });
     if (!res.ok) {
-      mislukt.push(res.fout);
+      /* Met de naam van het artikel erbij. "Ontbrekende attributen voor
+         variabel product" zegt een klant niets, en al helemaal niet welk
+         van zijn zes artikelen eruit is gevallen. */
+      const wie = [r.naam, r.maat && `maat ${r.maat}`].filter(Boolean).join(", ");
+      mislukt.push(wie ? `${wie}: ${res.fout}` : res.fout);
       continue;
     }
     spoor = res.spoor;
